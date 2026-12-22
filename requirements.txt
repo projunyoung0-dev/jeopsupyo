@@ -1,4 +1,7 @@
 Jinja2>=3.1
 Pillow>=10
+# OG 이미지용 TTF가 없는 CI 환경에서 static/fonts/*.woff2 서브셋을 TTF로 변환할 때
+fonttools>=4.50
+brotli>=1.1
 # 선택: 로컬에서 스크린샷·브라우저 점검을 돌릴 때만
 # playwright>=1.50

@@ -176,6 +176,44 @@ def excerpt_around(text: str, name: str, width: int = 220) -> str:
 
 
 # ---------------------------------------------------------------- OG images
+_OG_FONT_CACHE: dict[str, str] | None = None
+
+
+def og_fonts() -> dict[str, str]:
+    """OG 이미지용 TTF 경로.
+
+    환경에 CJK TTF(`/usr/share/fonts/pickle-hwp`, 또는 `JEOPSUPYO_OG_FONT_DIR`)가 있으면
+    그대로 쓰고, 없으면(GitHub Actions 등) 저장소 `static/fonts/*.woff2` 서브셋을
+    fontTools로 TTF로 변환해 임시 폴더에 둔다. 값은 커밋하지 않는다.
+    """
+    global _OG_FONT_CACHE
+    if _OG_FONT_CACHE is not None:
+        return _OG_FONT_CACHE
+    sys_dir = Path(os.environ.get("JEOPSUPYO_OG_FONT_DIR", "/usr/share/fonts/pickle-hwp"))
+    spec = {
+        "serif": ("NotoSerifCJKkr-Regular.ttf", "NotoSerifKR-Regular.subset.woff2"),
+        "sans": ("NotoSansCJKkr-Regular.ttf", "NotoSansKR-Regular.subset.woff2"),
+        "mono": ("NotoSansMonoCJKkr-Regular.ttf", "NotoSansMonoKR-Regular.subset.woff2"),
+    }
+    if all((sys_dir / ttf).is_file() for ttf, _ in spec.values()):
+        _OG_FONT_CACHE = {k: str(sys_dir / ttf) for k, (ttf, _) in spec.items()}
+        return _OG_FONT_CACHE
+    import tempfile
+    from fontTools.ttLib import TTFont
+
+    tmp = Path(tempfile.mkdtemp(prefix="jeopsupyo-ogfonts-"))
+    out: dict[str, str] = {}
+    for key, (ttf, woff2) in spec.items():
+        font = TTFont(str(STATIC / "fonts" / woff2))
+        font.flavor = None
+        dest = tmp / ttf
+        font.save(str(dest))
+        font.close()
+        out[key] = str(dest)
+    _OG_FONT_CACHE = out
+    return out
+
+
 def _wrap_text(draw, text: str, font, max_width: int) -> list[str]:
     lines, cur = [], ""
     for ch in text:
@@ -195,7 +233,7 @@ def _wrap_text(draw, text: str, font, max_width: int) -> list[str]:
 
 
 def make_og(out_path: Path, title: str, sub: str, big: str | None, small: str, stamp_text: str,
-            sample: bool = False, font_dir: str = "/usr/share/fonts/pickle-hwp"):
+            sample: bool = False, font_dir: str | None = None):
     from PIL import Image, ImageDraw, ImageFont
 
     W, H = 1200, 630
@@ -206,9 +244,10 @@ def make_og(out_path: Path, title: str, sub: str, big: str | None, small: str, s
     SOFT = (88, 86, 78)
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
-    serif = os.path.join(font_dir, "NotoSerifCJKkr-Regular.ttf")
-    sans = os.path.join(font_dir, "NotoSansCJKkr-Regular.ttf")
-    mono = os.path.join(font_dir, "NotoSansMonoCJKkr-Regular.ttf")
+    fonts = og_fonts()
+    serif = fonts["serif"]
+    sans = fonts["sans"]
+    mono = fonts["mono"]
     f_brand = ImageFont.truetype(serif, 46)
     f_small = ImageFont.truetype(sans, 22)
     f_mono = ImageFont.truetype(mono, 22)
