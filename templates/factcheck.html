@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import src %}
+{% block page_key %}factcheck{% endblock %}
+{% block title %}AI 6곳 성적표 — 2027 접수표를 얼마나 맞혔나 | 접수표{% endblock %}
+{% block description %}GenRank.com 2026-W52 6문항·6모델·{{ fc.responses_total }}응답 원문을 2027 큐넷·시행기관 공식 공고와 대조한 성적표. 원서접수 언급 {{ fc.reg_word_total }}/{{ fc.responses_total }}, 응시료 금액 {{ fc.fee_claim_answers }}/{{ fc.responses_total }}, 응시자격 누락 {{ fc.prereq_missed }}/{{ fc.prereq_mentions }}. 모델별 매트릭스와 Diff 비교기. 출처: GenRank.com{% endblock %}
+
+{% block main %}
+<article class="fc">
+  <p class="crumbs"><a href="{{ bp }}/">접수표</a> <span aria-hidden="true">›</span> <span>팩트체크</span></p>
+
+  <header class="fc-head">
+    <p class="tags"><span class="tag tag--solid">팩트체크 영수증</span><span class="tag">측정 {{ gr.week_code }} · {{ gr.week_start }}</span><span class="tag tag--line">{{ fc.questions_total }}문항 · {{ fc.models_total }}모델 · {{ fc.responses_total }}응답</span></p>
+    <h1 class="q-title">AI 6곳 성적표 —<br>2027 접수표를 얼마나 맞혔나</h1>
+    <p class="q-lede">GenRank.com API v2로 저장한 {{ fc.responses_total }}개 응답 원문(그중 상황 질문 2개 × 6모델 = {{ fc.audience_responses }}답변)을 큐넷·시행기관의 2027년 공식 공고와 나란히 놓았습니다. AI가 <strong>말한 것</strong>은 공식 값과 대조하고, <strong>말하지 않은 것</strong>은 원문에서 낱말·숫자를 세어 확인했습니다.</p>
+
+    <div class="finding-row fc-totals">
+      <div class="finding">
+        <p class="finding__num"><span class="num">{{ fc.reg_word_total }}</span><span class="finding__of">/{{ fc.responses_total }}</span></p>
+        <p class="finding__label"><strong>2027 원서접수 일정</strong>을 말한 답변 — ‘원서접수·접수일·접수 시작’ 낱말 0회</p>
+      </div>
+      <div class="finding">
+        <p class="finding__num"><span class="num">{{ fc.fee_claim_answers }}</span><span class="finding__of">/{{ fc.responses_total }}</span></p>
+        <p class="finding__label"><strong>응시료 금액</strong>을 숫자로 적은 답변 — 그 1건은 공식과 일치</p>
+      </div>
+      <div class="finding">
+        <p class="finding__num"><span class="num">{{ fc.prereq_covered }}</span><span class="finding__of">/{{ fc.prereq_mentions }}</span></p>
+        <p class="finding__label">선행조건 자격 언급 중 <strong>같은 답변에 조건</strong>이 있던 횟수 — 누락 {{ fc.prereq_missed }}회</p>
+      </div>
+      <div class="finding">
+        <p class="finding__num"><span class="num">{{ fc.claims_match }}</span><span class="finding__of">/{{ fc.claims_total }}건</span></p>
+        <p class="finding__label">공식과 대조한 AI 주장 <strong>일치</strong> — 확인 불가 {{ fc.claims_unverified }} · 불일치 {{ fc.claims_mismatch }} · 우리 접수표 정정 {{ fc.corrected_us }}</p>
+      </div>
+    </div>
+    <p class="cert-note">출처: GenRank.com API v2 ({{ gr.week_code }} · {{ gr.week_start }} 측정, 방법론 {{ gr.methodology_version }}) · 공식 값 확인일 2026-12-22 (요양보호사 교육시간은 2026-12-23 재검증으로 320시간 정정). {{ src(gr_methodology_url, sample) }}</p>
+  </header>
+
+  <section class="cert-sec" id="scorecard" aria-labelledby="scorecard-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="scorecard-title">6모델 성적표 — 지표별 매트릭스</h2>
+      <p class="sec-src">상황 질문 2개 · 모델별 답변 {{ fc.audience_responses }}개 기준 · 모델 이름을 누르면 아래 주장 대조가 그 모델로 걸러집니다</p>
+    </div>
+    <div class="table-wrap">
+      <table class="scorecard" id="scorecard-table">
+        <caption class="visually-hidden">AI 모델 6곳의 원서접수·응시료·응시자격 지표 매트릭스</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="scorecard__metric">지표</th>
+            {% for s in fc.scorecard %}
+            <th scope="col">
+              <button type="button" class="modelbtn" data-model-filter="{{ s.name }}" aria-pressed="false">{{ s.name }}</button>
+              <span class="modelbtn__prov">{{ s.provider }} · {{ s.weight_pct }}%</span>
+            </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">원서접수·접수일 낱말 <span class="cell-note">답변 2개 중</span></th>
+            {% for s in fc.scorecard %}<td class="num{% if s.reg_word == 0 %} is-zero{% endif %}">{{ s.reg_word }}/{{ s.answers }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th scope="row">응시료 금액 정확도 <span class="cell-note">숫자로 적은 답변 중 공식 일치</span></th>
+            {% for s in fc.scorecard %}<td class="num">{% if s.fee_claims %}<b>{{ s.fee_claims_match }}</b>/{{ s.fee_claims }}{% else %}<span class="is-zero">— 말 안 함</span>{% endif %}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th scope="row">응시료·수수료 낱말 <span class="cell-note">답변 2개 중</span></th>
+            {% for s in fc.scorecard %}<td class="num{% if s.fee_word == 0 %} is-zero{% endif %}">{{ s.fee_word }}/{{ s.answers }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th scope="row">응시자격·선행조건 낱말 <span class="cell-note">답변 2개 중</span></th>
+            {% for s in fc.scorecard %}<td class="num">{{ s.elig_word }}/{{ s.answers }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th scope="row">선행조건 누락 <span class="cell-note">언급 중 조건 누락</span></th>
+            {% for s in fc.scorecard %}<td class="num{% if s.prereq_mentions == s.prereq_covered %} is-zero{% endif %}">{{ s.prereq_mentions - s.prereq_covered }}/{{ s.prereq_mentions }}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th scope="row">공식 대조 주장 <span class="cell-note">일치 / 전체</span></th>
+            {% for s in fc.scorecard %}<td class="num">{% if s.claims_total %}{{ s.fee_claims_match + s.elig_claims_match }}/{{ s.claims_total }}{% else %}—{% endif %}</td>{% endfor %}
+          </tr>
+          <tr>
+            <th scope="row">이름으로 든 서로 다른 자격증 <span class="cell-note">답변 2개 합산</span></th>
+            {% for s in fc.scorecard %}<td class="num">{{ s.unique_names }}</td>{% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">표를 옆으로 밀면 6개 모델이 모두 보입니다.</p>
+    <p class="cert-note">‘낱말’ 행은 <a href="{{ bp }}/method/#rules">정해진 낱말 규칙</a>으로 응답 원문 전체를 검색한 값입니다. ‘응시료 금액 정확도’와 ‘공식 대조 주장’은 응답 원문의 인용 문장을 사람이 공식 값과 짝지어 판정한 <a href="#claims">아래 대조표</a> 기준입니다.</p>
+  </section>
+
+  <section class="cert-sec" id="claims" aria-labelledby="claims-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="claims-title">AI 주장 vs 공식 공고 — Diff 비교기</h2>
+      <p class="sec-src">인용 문장은 응답 원문에 실제로 들어 있는 부분 문자열 · {{ src(gr_methodology_url, sample) }}</p>
+    </div>
+    <div class="claim-filter" role="group" aria-label="주장 종류 걸러 보기">
+      <button type="button" class="fbtn is-active" data-claim-type="all" aria-pressed="true">전체 {{ fc.claims_total }}</button>
+      <button type="button" class="fbtn" data-claim-type="fee" aria-pressed="false">응시료</button>
+      <button type="button" class="fbtn" data-claim-type="eligibility" aria-pressed="false">응시자격</button>
+      <button type="button" class="fbtn" data-claim-type="stat" aria-pressed="false">통계</button>
+      <button type="button" class="fbtn fbtn--more" id="claim-filter-reset" hidden>모델 필터 해제</button>
+      <output class="filters__count" id="claim-filter-state" aria-live="polite">{{ fc.claims_total }}건</output>
+    </div>
+
+    <div class="claims" id="claim-list">
+      {% for cl in fc.claims %}
+      <article class="claim claim--{{ cl.verdict }}" data-claim-type="{{ cl.type }}" data-claim-model="{{ cl.model }}" id="{{ cl.id }}">
+        <header class="claim__head">
+          <p class="claim__who"><strong class="claim__model">{{ cl.model }}</strong> <span class="claim__q">“{{ cl.qtext }}”</span></p>
+          <span class="stamp claim__verdict">{{ cl.verdict_label }}{% if cl.corrected_us %} · 정정{% endif %}</span>
+        </header>
+        <div class="claim__diff">
+          <div class="claim__side claim__ai">
+            <p class="claim__label">AI 주장 <span class="claim__type">{% if cl.type == 'fee' %}응시료{% elif cl.type == 'eligibility' %}응시자격{% else %}통계{% endif %}</span></p>
+            <blockquote class="claim__quote">{{ cl.quote }}</blockquote>
+            <p class="claim__val">{{ cl.ai_value }}</p>
+          </div>
+          <div class="claim__side claim__official">
+            <p class="claim__label">공식 공고 · 공시</p>
+            <p class="claim__val">{{ cl.official_value }}</p>
+            {% if cl.official_url %}<p class="claim__src"><a href="{{ cl.official_url }}" target="_blank" rel="noopener">{{ cl.official_label or '공식 원문' }}</a></p>{% else %}<p class="claim__src">공식 2027 자료에 대조할 값 없음</p>{% endif %}
+          </div>
+        </div>
+        <p class="claim__note">{{ cl.note }}</p>
+        <p class="claim__links">
+          {% if cl.cert_url %}<a href="{{ bp }}/cert/{{ cl.cert }}/">{{ cl.cert_name }} 접수표 →</a> <span aria-hidden="true">·</span> {% endif %}
+          <a href="{{ cl.qurl }}" target="_blank" rel="noopener">GenRank.com 질문 원문</a> <span aria-hidden="true">·</span> 측정 {{ gr.week_code }} ({{ gr.week_start }})
+        </p>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="empty-note" id="claim-none" hidden>이 필터에 맞는 주장이 없습니다.</p>
+  </section>
+
+  <section class="cert-sec" id="missed" aria-labelledby="missed-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="missed-title">AI가 말하지 않은 것 · 우리가 고친 것</h2>
+      <p class="sec-src">{{ fc.responses_total }}개 응답 전수 · 상황 질문 {{ fc.audience_responses }}답변</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th scope="col">항목</th><th scope="col">값</th><th scope="col">어떻게 셌나</th></tr></thead>
+        <tbody>
+          <tr><td>‘원서접수·접수일·접수 시작’ 낱말이 나온 답변</td><td class="num"><strong>{{ fc.reg_word_total }}/{{ fc.responses_total }}</strong></td><td>낱말 규칙 (상황 질문만 보면 {{ fc.reg_word_audience }}/{{ fc.audience_responses }})</td></tr>
+          <tr><td>‘응시료·수수료·수험료·결제·납부’ 낱말이 나온 답변</td><td class="num"><strong>{{ fc.fee_word_total }}/{{ fc.responses_total }}</strong></td><td>낱말 규칙</td></tr>
+          <tr><td>응시료 금액을 숫자로 적은 답변</td><td class="num"><strong>{{ fc.fee_claim_answers }}/{{ fc.responses_total }}</strong></td><td>사람 확인 — Naver AI Tab의 컴퓨터활용능력 2급(20,500원+25,000원)</td></tr>
+          <tr><td>‘응시자격·선행조건’ 낱말이 나온 답변</td><td class="num"><strong>{{ fc.elig_word_total }}/{{ fc.responses_total }}</strong></td><td>낱말 규칙 (학력·경력·교육 이수·학점은행 포함)</td></tr>
+          <tr><td>‘주관기관’ 이름이 나온 답변</td><td class="num"><strong>{{ fc.organizer_word_total }}/{{ fc.responses_total }}</strong></td><td>낱말 규칙</td></tr>
+          <tr><td>선행조건 자격 4종(요양보호사·사회복지사 2급·산업안전기사·정보처리기사)을 이름으로 든 횟수</td><td class="num"><strong>{{ fc.prereq_mentions }}</strong></td><td>상황 질문 {{ fc.audience_responses }}답변의 엔티티에서</td></tr>
+          <tr><td>— 그중 같은 답변에 선행조건 낱말이 있던 횟수 / 누락</td><td class="num"><strong>{{ fc.prereq_covered }}/{{ fc.prereq_mentions }}</strong> · 누락 {{ fc.prereq_missed }}</td><td>낱말 규칙</td></tr>
+        </tbody>
+      </table>
+    </div>
+    {% if fc.prereq_missed_list %}
+    <div class="missed-list">
+      <p class="missed-list__label">선행조건을 말하지 않은 유일한 답변</p>
+      <ul>
+        {% for m in fc.prereq_missed_list %}
+        <li><strong>{{ m.model }}</strong> · “{{ m.qtext }}”에서 <a href="{{ bp }}/cert/{{ m.cert_slug }}/">{{ m.cert_name }}</a>을(를) 이름으로 들면서 선행조건 언급 없음 · <a href="{{ m.qurl }}" target="_blank" rel="noopener">GenRank.com 질문</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="correction" id="correction">
+      <p class="correction__label">정정 — AI가 맞았고, 접수표 1차본이 틀렸습니다</p>
+      <p class="correction__big">요양보호사 표준교육과정 <span class="num">240시간</span> → <span class="num">320시간</span></p>
+      <p class="correction__text">2023-07-17 개정(시행 2024-01-01, 보건복지부령 제953호)으로 요양보호사 표준교육과정이 240시간에서 <strong>320시간(이론 126·실기 114·현장실습 80)</strong>으로 늘었습니다. AI 답변(네이버 AI탭)이 적은 320시간이 공식과 맞았고, 1차 제출본(2026-12-22)이 2022년 별표 기준 240시간을 적은 것을 이번 대조에서 발견해 정정했습니다. <a href="{{ bp }}/cert/care-worker/">요양보호사 접수표</a> · <a href="{{ bp }}/cert/care-worker/#correction">정정 기록</a> · <a href="{{ bp }}/cert/care-worker/#sources">공식 원문</a></p>
+    </div>
+  </section>
+
+  <section class="cert-sec" id="how" aria-labelledby="how-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="how-title">어떻게 대조했나 · 내려받기</h2>
+      <p class="sec-src">{{ src(gr_methodology_url, sample) }}</p>
+    </div>
+    <p>{{ fc.method }}</p>
+    <ul class="elig-list">
+      {% for n in fc.notes %}<li>{{ n }}</li>{% endfor %}
+    </ul>
+    <p class="cert-note">내려받기: <a href="{{ bp }}/data/factcheck.json" download>factcheck.json</a> · <a href="{{ bp }}/data/claims.csv" download>claims.csv</a> · <a href="{{ bp }}/data/model-scorecard.csv" download>model-scorecard.csv</a> · <a href="{{ bp }}/data/">전체 내려받기 목록</a></p>
+    <ul class="qlinks">
+      {% for q in question_links %}
+      <li><a href="{{ bp }}/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label }} · <a href="{{ q.url }}" target="_blank" rel="noopener">GenRank.com 질문 원문</a> · 답변 원문과 낱말 집계</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+</article>
+{% endblock %}

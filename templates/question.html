@@ -36,6 +36,7 @@
             <td>
               {% if e.cert_slug %}<a href="{{ bp }}/cert/{{ e.cert_slug }}/"><strong>{{ e.name }}</strong></a>{% else %}{{ e.name }}{% endif %}
               {% if e.note %}<span class="cell-note">{{ e.note }}</span>{% endif %}
+              <a class="cell-note" href="{{ e.gr_url }}" target="_blank" rel="noopener">GenRank.com {{ e.name }} 페이지</a>
             </td>
             <td class="num">{{ e.score if e.score is not none else '—' }}</td>
             <td>{{ e.mention_n }}/{{ e.mention_of }}곳</td>
@@ -67,6 +68,7 @@
       </div>
       {% endfor %}
     </div>
+    <p class="cert-note">이 질문의 응답 원문에서 공식 값과 대조한 AI 주장은 <strong>{{ q.claims|length }}건</strong>입니다.{% if q.claims %} {% for cl in q.claims %}<a href="{{ bp }}/factcheck/#{{ cl.id }}">{{ cl.model }} · {{ cl.verdict_label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}{% endif %} <a href="{{ bp }}/factcheck/#claims">주장 대조표</a> · <a href="{{ bp }}/factcheck/">AI 6곳 성적표</a></p>
   </section>
 
   <section class="cert-sec" aria-labelledby="q-answers-title">
@@ -112,7 +114,7 @@
       <li><a href="{{ bp }}/q/{{ o.slug }}/">“{{ o.text }}”</a> <span class="cell-note">{{ o.role_label or 'GenRank.com 질문' }}</span></li>
       {% endfor %}
       {% for c in q.categories_view %}
-      <li><a href="{{ bp }}/c/{{ c.key }}/">{{ c.name }} 카테고리 순위</a></li>
+      <li><a href="{{ bp }}/c/{{ c.key }}/">{{ c.name }} 카테고리 순위</a>{% if c.url %} <span class="cell-note"><a href="{{ c.url }}" target="_blank" rel="noopener">GenRank.com 카테고리 원문</a></span>{% endif %}</li>
       {% endfor %}
     </ul>
   </section>

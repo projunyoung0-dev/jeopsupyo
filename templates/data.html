@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block page_key %}data{% endblock %}
+{% block title %}내려받기 — 팩트체크·성적표·발견 데이터 (JSON·CSV) | 접수표{% endblock %}
+{% block description %}《접수표》의 AI 주장 대조, 6모델 성적표, 발견 수치를 그대로 내려받아 검증할 수 있는 JSON·CSV 파일 목록. GenRank.com {{ gr.week_code }} 실측 응답 기반.{% endblock %}
+
+{% block main %}
+<article class="data-page">
+  <p class="crumbs"><a href="{{ bp }}/">접수표</a> <span aria-hidden="true">›</span> <span>내려받기</span></p>
+  <header class="q-head">
+    <p class="tags"><span class="tag tag--solid">공개 데이터</span><span class="tag">측정 {{ gr.week_code }} · {{ gr.week_start }}</span></p>
+    <h1 class="q-title">내려받기 — 팩트체크·성적표·발견</h1>
+    <p class="q-lede">화면에 보이는 숫자를 그대로 검증할 수 있도록 계산에 쓴 값과 판정을 JSON·CSV로 공개합니다. 원문 응답은 GenRank.com API v2에서 받아 <code>data/genrank/{{ gr.week_start }}.json</code>에 저장했습니다.</p>
+  </header>
+
+  <section class="cert-sec" aria-labelledby="dl-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="dl-title">파일 목록</h2>
+      <p class="sec-src">UTF-8 · CSV는 엑셀에서 열 수 있음 · 출처: GenRank.com</p>
+    </div>
+    <ul class="link-list">
+      {% for f in data_files %}
+      <li>
+        <a href="{{ bp }}/data/{{ f.name }}" download><strong>{{ f.name }}</strong></a>
+        <span class="cell-note">{{ (f.bytes / 1024) | round(1) }} KB · {{ f.desc }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="cert-sec" aria-labelledby="dl-how-title">
+    <h2 class="sec-title" id="dl-how-title">계산 방법</h2>
+    <ul class="elig-list">
+      <li>응답 원문: GenRank.com API v2 <code>/questions/{slug}/results</code> · 측정 {{ gr.week_code }} ({{ gr.week_start }}) · {{ fc.questions_total }}문항 × {{ fc.models_total }}모델 = {{ fc.responses_total }}응답.</li>
+      <li>낱말 집계: <code>data/rules.json</code>의 낱말 규칙(문자열 포함 검사). <a href="{{ bp }}/method/#rules">규칙 원문</a></li>
+      <li>주장 대조: <code>data/factcheck.json</code>의 인용 문장이 응답 원문에 실제로 들어 있는지 빌드 때 확인한 뒤 공식 값과 판정. <a href="{{ bp }}/factcheck/#claims">대조표</a></li>
+      <li>공식 값: <code>data/official/certs.json</code> (확인일 2026-12-22, 요양보호사 교육시간은 2026-12-23 재검증으로 320시간 정정).</li>
+      <li>출처 표기: 이 데이터를 인용할 때 <strong>출처: GenRank.com</strong>과 측정 주차({{ gr.week_code }}, {{ gr.week_start }})를 함께 적어 주세요.</li>
+    </ul>
+    <p class="cert-note"><a href="{{ bp }}/factcheck/">AI 6곳 성적표</a> · <a href="{{ bp }}/findings/">발견 5건</a> · <a href="{{ bp }}/method/">방법론 전체</a></p>
+  </section>
+</article>
+{% endblock %}

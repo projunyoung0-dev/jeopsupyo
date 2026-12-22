@@ -25,7 +25,7 @@
           {% for r in cat.rankings_view %}
           <tr>
             <td class="num"><strong>{{ r.rank }}</strong></td>
-            <td>{{ r.name }}</td>
+            <td>{{ r.name }} <span class="cell-note"><a href="{{ r.gr_url }}" target="_blank" rel="noopener">GenRank.com 페이지</a></span></td>
             <td class="num">{{ r.score }}</td>
             <td class="num">{{ r.prev }}</td>
             <td>{% if r.cert_slug %}<a href="{{ bp }}/cert/{{ r.cert_slug }}/">{{ r.cert_name }} 접수표 →</a>{% else %}<span class="cell-note">자격증 외(학원·서비스)</span>{% endif %}</td>

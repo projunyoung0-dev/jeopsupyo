@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import src %}
+{% block page_key %}findings{% endblock %}
+{% block title %}AI가 놓친 2027 접수표 — 6모델 36응답에서 찾은 발견 5건 | 접수표{% endblock %}
+{% block description %}GenRank.com 2026-W52 실데이터(6문항·6모델·{{ fc.responses_total }}응답)에서 뽑은 발견 5건: 원서접수 {{ fc.reg_word_total }}/{{ fc.responses_total }}, 응시료 {{ fc.fee_claim_answers }}/{{ fc.responses_total }}, 모델 합의·불일치, 선행조건 누락 {{ fc.prereq_missed }}/{{ fc.prereq_mentions }}, 요양보호사 교육시간 정정. 공유 문구와 JSON·CSV 내려받기. 출처: GenRank.com{% endblock %}
+
+{% block main %}
+<article class="fd">
+  <p class="crumbs"><a href="{{ bp }}/">접수표</a> <span aria-hidden="true">›</span> <span>발견</span></p>
+
+  <header class="fc-head">
+    <p class="tags"><span class="tag tag--solid">발견 리포트</span><span class="tag">측정 {{ gr.week_code }} · {{ gr.week_start }}</span><span class="tag tag--line">{{ fc.questions_total }}문항 · {{ fc.models_total }}모델 · {{ fc.responses_total }}응답</span></p>
+    <h1 class="q-title">AI가 놓친 2027 접수표 —<br>36개 응답에서 찾은 발견 5건</h1>
+    <p class="q-lede">GenRank.com API v2로 받아 저장한 응답 원문과, 큐넷·시행기관의 2027년 공식 공고를 대조해 <strong>이 서비스가 아니면 알 수 없는 숫자</strong>만 골랐습니다. 모든 발견은 <a href="{{ bp }}/data/">원본 JSON·CSV</a>로 내려받아 확인할 수 있습니다.</p>
+  </header>
+
+  <!-- 1 -->
+  <section class="finding-card" id="f1" aria-labelledby="f1-title">
+    <p class="finding-card__kicker">발견 1 · 36답변 전수</p>
+    <h2 class="finding-card__title" id="f1-title">AI 36개 답변에서 ‘원서접수’는 <span class="num--big">0번</span> 나왔다</h2>
+    <p class="finding-card__lead">자격증을 묻는 6개 질문에 6개 모델이 답한 {{ fc.responses_total }}개 응답 원문 전체에서 ‘원서접수·원서 접수·접수 기간·접수일·접수 시작·접수 마감’에 해당하는 낱말이 한 번도 나오지 않았습니다. 2027년 접수 날짜를 알려 준 답변은 {{ fc.reg_word_total }}/{{ fc.responses_total }}입니다.</p>
+    <div class="chart" role="img" aria-label="모델별 원서접수 언급 막대그래프 — 6개 모델 모두 0/2">
+      {% for s in fc.scorecard %}
+      <div class="hbar">
+        <span class="hbar__name">{{ s.name }}</span>
+        <span class="hbar__track"><span class="hbar__fill" style="width: {{ (s.reg_word / s.answers * 100) | round(1) }}%"></span></span>
+        <span class="hbar__val">{{ s.reg_word }}/{{ s.answers }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="finding-card__note">상황 질문 2개·모델별 답변 2개 기준. <a href="{{ bp }}/method/#rules">낱말 규칙</a> · 출처: <a href="https://www.genrank.com/ko-kr/q/learning-best-general-2" target="_blank" rel="noopener">GenRank.com 질문 원문(중장년)</a> · <a href="https://www.genrank.com/ko-kr/q/learning-best-general" target="_blank" rel="noopener">직장인</a> · {{ gr.week_code }}</p>
+    <div class="insight">
+      <p class="insight__label">공유·보도용 문구</p>
+      <p class="insight__text" id="f1-copy">AI 6곳({{ fc.responses_total }}개 답변) 중 2027년 원서접수 일정을 말한 답변은 {{ fc.reg_word_total }}개. ‘원서접수’라는 말 자체가 {{ fc.responses_total }}개 답변에 0번 나왔다. 출처: GenRank.com {{ gr.week_code }} ({{ gr.week_start }} 측정) · {{ site.url }}/findings/</p>
+      <button type="button" class="btn btn--ghost copy-btn" data-copy-target="f1-copy">문구 복사</button>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="finding-card" id="f2" aria-labelledby="f2-title">
+    <p class="finding-card__kicker">발견 2 · 36답변 전수</p>
+    <h2 class="finding-card__title" id="f2-title">응시료 금액을 적은 답변은 36개 중 <span class="num--big">1개</span> — 그 1개는 공식과 맞았다</h2>
+    <p class="finding-card__lead">응답 원문에서 원 단위 금액을 적은 답변은 Naver AI Tab의 직장인 질문 답변 하나뿐이었습니다. “컴퓨터활용능력 2급은 … 필기 응시료는 20,500원, 실기는 25,000원”이라고 적었고, 대한상공회의소 공시 수험료(필기 20,500원 + 실기 25,000원 = 45,500원)와 일치했습니다. ‘응시료·수수료’라는 낱말 자체가 나온 답변도 {{ fc.fee_word_total }}/{{ fc.responses_total }}입니다.</p>
+    <div class="chart">
+      <div class="hbar">
+        <span class="hbar__name">금액을 적은 답변</span>
+        <span class="hbar__track"><span class="hbar__fill hbar__fill--stamp" style="width: {{ (fc.fee_claim_answers / fc.responses_total * 100) | round(1) }}%"></span></span>
+        <span class="hbar__val">{{ fc.fee_claim_answers }}/{{ fc.responses_total }}</span>
+      </div>
+      <div class="hbar">
+        <span class="hbar__name">‘응시료’ 낱말 답변</span>
+        <span class="hbar__track"><span class="hbar__fill" style="width: {{ (fc.fee_word_total / fc.responses_total * 100) | round(1) }}%"></span></span>
+        <span class="hbar__val">{{ fc.fee_word_total }}/{{ fc.responses_total }}</span>
+      </div>
+    </div>
+    <p class="finding-card__note">금액 1건은 <a href="{{ bp }}/factcheck/#fc-01">주장 대조 fc-01</a>(일치)에서 인용문과 공식 값을 나란히 볼 수 있습니다. 출처: GenRank.com · 대한상공회의소 컴퓨터활용능력 시험안내(2026-12-22 확인)</p>
+    <div class="insight">
+      <p class="insight__label">공유·보도용 문구</p>
+      <p class="insight__text" id="f2-copy">AI 6곳의 {{ fc.responses_total }}개 답변에서 응시료 금액을 숫자로 적은 답변은 {{ fc.fee_claim_answers }}개(네이버 AI탭, 컴퓨터활용능력 2급 필기 20,500원+실기 25,000원). 공식 합계 45,500원과 일치. 나머지 {{ fc.responses_total - fc.fee_claim_answers }}개 답변엔 금액이 없었다. 출처: GenRank.com {{ gr.week_code }} · {{ site.url }}/findings/</p>
+      <button type="button" class="btn btn--ghost copy-btn" data-copy-target="f2-copy">문구 복사</button>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="finding-card" id="f3" aria-labelledby="f3-title">
+    <p class="finding-card__kicker">발견 3 · 모델 합의와 불일치</p>
+    <h2 class="finding-card__title" id="f3-title">같은 질문, 6개 모델이 든 이름은 재취업 <span class="num--big">25개 중 3개</span> · 직장인 <span class="num--big">30개 중 1개</span>만 공통</h2>
+    <p class="finding-card__lead">모델 6곳이 같은 질문에 이름으로 든 서로 다른 이름은 중장년 재취업 질문 {{ fc.consensus[0].unique }}개, 직장인 질문 {{ fc.consensus[1].unique }}개였습니다. 6개 모델 모두가 함께 든 이름은 각각 {{ fc.consensus[0].all6|length }}개, {{ fc.consensus[1].all6|length }}개뿐이고, 한 모델만 말한 이름은 {{ fc.consensus[0].only1_n }}개, {{ fc.consensus[1].only1_n }}개입니다. 두 질문을 합친 {{ fc.combined_unique }}개 이름 가운데 2027 접수표 18종목과 이어지는 건 {{ fc.matched_cert_count }}종목이고, 나머지 {{ fc.unmatched_name_count }}개는 공식 접수표를 확인하지 않은 이름입니다.</p>
+    {% for cs in fc.consensus %}
+    <div class="cons">
+      <p class="cons__q">“{{ cs.text }}” <span class="cons__meta">{{ cs.answers }}답변 · 서로 다른 이름 {{ cs.unique }}개 · <a href="{{ cs.qurl }}" target="_blank" rel="noopener">GenRank.com 질문</a></span></p>
+      <div class="cons__bar" role="img" aria-label="{{ cs.text }}: 6개 모델 공통 {{ cs.all6|length }}개, 한 모델만 {{ cs.only1_n }}개, 나머지 {{ cs.unique - cs.all6|length - cs.only1_n }}개">
+        <span class="cons__seg cons__seg--all" style="width: {{ (cs.all6|length / cs.unique * 100) | round(1) }}%"></span>
+        <span class="cons__seg cons__seg--one" style="width: {{ (cs.only1_n / cs.unique * 100) | round(1) }}%"></span>
+        <span class="cons__seg cons__seg--etc" style="width: {{ ((cs.unique - cs.all6|length - cs.only1_n) / cs.unique * 100) | round(1) }}%"></span>
+      </div>
+      <p class="cons__legend"><span class="key key--all"></span> 6곳 모두: {% for n in cs.all6 %}<strong>{{ n }}</strong>{% if not loop.last %} · {% endif %}{% endfor %} <span class="key key--one"></span> 1곳만: {{ cs.only1_n }}개</p>
+    </div>
+    {% endfor %}
+    <p class="finding-card__note">GenRank.com 응답의 엔티티(이름) 목록에서 모델별로 센 값. 두 질문에 모두 나온 이름은 {{ fc.combined_both }}개입니다. {{ src(gr_methodology_url, sample) }}</p>
+    <div class="insight">
+      <p class="insight__label">공유·보도용 문구</p>
+      <p class="insight__text" id="f3-copy">같은 질문에 6개 AI 모델이 든 자격증 이름은 재취업 질문 {{ fc.consensus[0].unique }}개 중 {{ fc.consensus[0].all6|length }}개, 직장인 질문 {{ fc.consensus[1].unique }}개 중 {{ fc.consensus[1].all6|length }}개만 모든 모델이 함께 언급했다. 두 질문 12답변의 {{ fc.combined_unique }}개 이름 중 2027 접수표와 연결되는 건 {{ fc.matched_cert_count }}종목뿐. 출처: GenRank.com {{ gr.week_code }} · {{ site.url }}/findings/</p>
+      <button type="button" class="btn btn--ghost copy-btn" data-copy-target="f3-copy">문구 복사</button>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="finding-card" id="f4" aria-labelledby="f4-title">
+    <p class="finding-card__kicker">발견 4 · 응시자격 누락</p>
+    <h2 class="finding-card__title" id="f4-title">선행조건 자격 {{ fc.prereq_mentions }}번 언급 중 <span class="num--big">{{ fc.prereq_covered }}번</span>은 조건을 함께 적었다 — 누락 1번</h2>
+    <p class="finding-card__lead">학위·교육이 먼저 필요한 자격 4종(요양보호사·사회복지사 2급·산업안전기사·정보처리기사)은 상황 질문 {{ fc.audience_responses }}개 답변에서 모두 {{ fc.prereq_mentions }}번 이름으로 나왔습니다. 그중 {{ fc.prereq_covered }}번은 같은 답변 안에 ‘응시자격·학력·경력·교육 이수·학점은행’ 같은 선행조건 낱말이 있었고, {{ fc.prereq_missed }}번은 이름만 들고 조건을 말하지 않았습니다.</p>
+    <div class="chart">
+      <div class="hbar">
+        <span class="hbar__name">조건을 함께 적음</span>
+        <span class="hbar__track"><span class="hbar__fill" style="width: {{ (fc.prereq_covered / fc.prereq_mentions * 100) | round(1) }}%"></span></span>
+        <span class="hbar__val">{{ fc.prereq_covered }}/{{ fc.prereq_mentions }}</span>
+      </div>
+      <div class="hbar">
+        <span class="hbar__name">조건 누락</span>
+        <span class="hbar__track"><span class="hbar__fill hbar__fill--stamp" style="width: {{ (fc.prereq_missed / fc.prereq_mentions * 100) | round(1) }}%"></span></span>
+        <span class="hbar__val">{{ fc.prereq_missed }}/{{ fc.prereq_mentions }}</span>
+      </div>
+    </div>
+    {% for m in fc.prereq_missed_list %}
+    <p class="finding-card__note"><strong>누락된 1번:</strong> {{ m.model }} · “{{ m.qtext }}”에서 <a href="{{ bp }}/cert/{{ m.cert_slug }}/">{{ m.cert_name }}</a>을(를) 들면서 선행조건을 말하지 않음 · <a href="{{ m.qurl }}" target="_blank" rel="noopener">GenRank.com 질문</a></p>
+    {% endfor %}
+    <p class="finding-card__note">‘조건을 함께 적음’은 뜻을 판정한 것이 아니라 낱말 규칙 결과입니다. 구체적인 시간·과목까지 맞는지는 <a href="{{ bp }}/factcheck/#claims">주장 대조 12건</a>에서 확인했습니다.</p>
+    <div class="insight">
+      <p class="insight__label">공유·보도용 문구</p>
+      <p class="insight__text" id="f4-copy">선행조건이 필요한 자격 4종(요양보호사·사회복지사 2급·산업안전기사·정보처리기사)은 12개 답변에서 {{ fc.prereq_mentions }}번 불렸고, {{ fc.prereq_covered }}번은 같은 답변에 조건 얘기가 있었다. 누락 1번은 구글 AI 개요(직장인 질문)의 산업안전기사. 출처: GenRank.com {{ gr.week_code }} · {{ site.url }}/findings/</p>
+      <button type="button" class="btn btn--ghost copy-btn" data-copy-target="f4-copy">문구 복사</button>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="finding-card" id="f5" aria-labelledby="f5-title">
+    <p class="finding-card__kicker">발견 5 · 대조가 우리도 고쳤다</p>
+    <h2 class="finding-card__title" id="f5-title">요양보호사 교육시간은 AI가 맞았고, 접수표 1차본이 틀렸다 — <span class="num--big">240 → 320시간</span></h2>
+    <p class="finding-card__lead">네이버 AI탭은 “일반 신규 응시자는 지정 교육기관에서 320시간의 표준교육과정을 이수해야 하며”라고 적었습니다. 1차 제출본은 2022년 별표 기준 240시간을 적었는데, 2023-07-17 개정(시행 2024-01-01, 보건복지부령 제953호)으로 표준교육과정이 <strong>320시간(이론 126·실기 114·현장실습 80)</strong>으로 늘어난 것을 이번 대조에서 확인해 정정했습니다. 공식 2027 자료로 대조한 AI 주장 {{ fc.claims_total }}건 중 불일치는 {{ fc.claims_mismatch }}건입니다.</p>
+    <div class="chart" role="img" aria-label="요양보호사 교육시간 240시간에서 320시간으로 정정">
+      <div class="hbar">
+        <span class="hbar__name">1차본 (2022 별표)</span>
+        <span class="hbar__track"><span class="hbar__fill hbar__fill--stamp" style="width: 75%"></span></span>
+        <span class="hbar__val">240시간</span>
+      </div>
+      <div class="hbar">
+        <span class="hbar__name">현행 (2024 개정)</span>
+        <span class="hbar__track"><span class="hbar__fill" style="width: 100%"></span></span>
+        <span class="hbar__val">320시간</span>
+      </div>
+    </div>
+    <p class="finding-card__note"><a href="{{ bp }}/factcheck/#fc-08">주장 대조 fc-08</a> · <a href="{{ bp }}/cert/care-worker/#correction">요양보호사 접수표 정정 기록</a> · 노인복지법 시행규칙 별표 10의2(2024-01-01 개정) · 국시원 요양보호사 시험정보</p>
+    <div class="insight">
+      <p class="insight__label">공유·보도용 문구</p>
+      <p class="insight__text" id="f5-copy">요양보호사 표준교육과정은 2024-01-01부터 320시간(이론 126·실기 114·현장 80). 네이버 AI탭의 320시간이 맞았고, 접수표 1차본의 240시간(2022년 별표)을 AI 답변과 공식 자료를 대조하다 발견해 320시간으로 정정했다. 출처: GenRank.com {{ gr.week_code }} · {{ site.url }}/findings/</p>
+      <button type="button" class="btn btn--ghost copy-btn" data-copy-target="f5-copy">문구 복사</button>
+    </div>
+  </section>
+
+  <section class="cert-sec" id="data" aria-labelledby="fd-data-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="fd-data-title">데이터 내려받기</h2>
+      <p class="sec-src">{{ src(gr_methodology_url, sample) }}</p>
+    </div>
+    <ul class="link-list">
+      <li><a href="{{ bp }}/data/findings.json" download>findings.json</a> — 발견 수치·합의·누락 목록·정정 기록</li>
+      <li><a href="{{ bp }}/data/findings.csv" download>findings.csv</a> — 발견 수치 표</li>
+      <li><a href="{{ bp }}/data/factcheck.json" download>factcheck.json</a> — 주장 대조 12건 + 모델 성적표</li>
+      <li><a href="{{ bp }}/data/claims.csv" download>claims.csv</a> · <a href="{{ bp }}/data/model-scorecard.csv" download>model-scorecard.csv</a></li>
+      <li><a href="{{ bp }}/data/">전체 내려받기 목록과 설명</a></li>
+    </ul>
+    <ul class="qlinks">
+      {% for q in question_links %}
+      <li><a href="{{ bp }}/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label }} · <a href="{{ q.url }}" target="_blank" rel="noopener">GenRank.com 질문 원문</a></span></li>
+      {% endfor %}
+    </ul>
+  </section>
+</article>
+{% endblock %}

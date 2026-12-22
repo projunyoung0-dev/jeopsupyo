@@ -1,19 +1,77 @@
 {% extends 'base.html' %}
 {% from 'macros.html' import src, stamp, fee_figure, dday %}
 {% block page_key %}home{% endblock %}
-{% block title %}접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로{% endblock %}
-{% block description %}GenRank.com AI 추천 자격증 순위를 큐넷 2027년 시험 공고와 응시료에 연결한 2027 접수표. 자격증별 응시료·원서접수·응시자격과 D-day를 한 장에. 측정 {{ gr.week_code }} ({{ gr.week_start }}). 출처: GenRank.com{% endblock %}
+{% block title %}접수표 — AI가 놓친 2027 시험 D-day, 한 장의 수험표로{% endblock %}
+{% block description %}GenRank.com AI 추천 자격증 순위를 큐넷 2027년 시험 공고와 응시료에 연결한 2027 접수표. 6모델 36답변에서 AI가 말하지 않은 원서접수·응시료를 대조한 팩트체크 영수증과 3단계 내 수험표(PNG·ICS·인쇄). 측정 {{ gr.week_code }} ({{ gr.week_start }}). 출처: GenRank.com{% endblock %}
 
 {% block main %}
 <section class="hero" aria-labelledby="hero-title">
-  <p class="kicker">2027년 1월 · 자격증 접수를 앞둔 40~50대 재취업 준비자와 직장인을 위한 한 장의 접수표</p>
-  <h1 class="hero__h1" id="hero-title">AI가 뽑은 자격증 1위,<br>2027년 접수표로.</h1>
-  <p class="hero__sub">AI는 이름만 알려 줍니다. 응시료·접수일·응시자격은 큐넷 2027 공고에서 확인했습니다.</p>
-  <div class="hero__chips" role="group" aria-label="상황 선택">
-    {% for a in audiences %}
-    <button type="button" class="chip{% if a.key == default_audience %} is-active{% endif %}" data-chip="{{ a.key }}" aria-pressed="{{ 'true' if a.key == default_audience else 'false' }}">{{ a.label }}</button>
-    {% endfor %}
+  <p class="kicker">2027년 1월 접수를 앞둔 40~50대 재취업·직장인을 위한 한 장의 수험표</p>
+  <h1 class="hero__h1" id="hero-title">AI가 놓친 2027 접수 <span class="nb">D-day,</span><br>한 장의 수험표로.</h1>
+  <p class="hero__sub">AI 6곳(36개 답변)은 자격증 이름만 알려 줬습니다. 2027 원서접수·응시료·응시자격은 큐넷·시행기관 공식 공고에서 확인해 접수표로 묶었습니다.</p>
+
+  <div class="receipt" id="receipt" aria-labelledby="receipt-title">
+    <div class="receipt__head">
+      <h2 class="receipt__title" id="receipt-title">팩트체크 영수증</h2>
+      <span class="receipt__meta">{{ gr.week_code }} · {{ fc.questions_total }}문항 · {{ fc.models_total }}모델 · {{ fc.responses_total }}답변 · 출처: GenRank.com</span>
+    </div>
+    <ul class="receipt__rows">
+      <li><span class="receipt__k">2027 <b>원서접수</b> 일정을 말한 AI 답변</span><span class="receipt__v"><b>{{ fc.reg_word_total }}</b>/{{ fc.responses_total }}</span></li>
+      <li><span class="receipt__k"><b>응시료 금액</b>을 숫자로 적은 AI 답변</span><span class="receipt__v"><b>{{ fc.fee_claim_answers }}</b>/{{ fc.responses_total }}</span></li>
+      <li><span class="receipt__k">선행조건 자격 {{ fc.prereq_mentions }}회 언급 중 조건을 함께 적은 횟수</span><span class="receipt__v"><b>{{ fc.prereq_covered }}</b>/{{ fc.prereq_mentions }}</span></li>
+      <li><span class="receipt__k">공식 공고로 대조한 AI 주장 {{ fc.claims_total }}건 — 일치 {{ fc.claims_match }} · 확인 불가 {{ fc.claims_unverified }} · 불일치 {{ fc.claims_mismatch }}</span><span class="receipt__v">정정 <b>{{ fc.corrected_us }}</b></span></li>
+    </ul>
+    <p class="receipt__more"><a href="{{ bp }}/factcheck/">AI 6곳 성적표 · 주장 대조 전문</a> <span aria-hidden="true">·</span> <a href="{{ bp }}/findings/">발견 5건</a> <span aria-hidden="true">·</span> <a href="{{ bp }}/data/">JSON·CSV 내려받기</a></p>
   </div>
+</section>
+
+<section class="maker" id="maker" aria-labelledby="maker-title">
+  <div class="sec-head">
+    <h2 class="sec-title" id="maker-title">내 2027 수험표 만들기</h2>
+    <p class="sec-src">3가지만 고르면 1순위 자격증과 다음 접수 D-day를 수험표로 저장합니다 <span aria-hidden="true">·</span> 이 기기에만 저장</p>
+  </div>
+  <div class="maker__q">
+    <div class="maker__row">
+      <span class="maker__label">누구</span>
+      <div class="hero__chips" role="group" aria-label="상황 선택">
+        {% for a in audiences %}
+        <button type="button" class="chip{% if a.key == default_audience %} is-active{% endif %}" data-chip="{{ a.key }}" aria-pressed="{{ 'true' if a.key == default_audience else 'false' }}">{{ a.label }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="maker__row">
+      <span class="maker__label">예산</span>
+      <div class="maker__opts" role="group" aria-label="예산 선택">
+        <button type="button" class="bchip is-active" data-budget="all" aria-pressed="true">상관없음</button>
+        <button type="button" class="bchip" data-budget="40000" aria-pressed="false">4만 이하</button>
+        <button type="button" class="bchip" data-budget="60000" aria-pressed="false">6만 이하</button>
+        <button type="button" class="bchip" data-budget="100000" aria-pressed="false">10만 이하</button>
+      </div>
+    </div>
+    <div class="maker__row">
+      <span class="maker__label">선행</span>
+      <label class="check"><input type="checkbox" id="b-noprereq"> 학위·교육 선행 없는 것만</label>
+    </div>
+  </div>
+
+  <div class="suheom" id="suheom" aria-live="polite">
+    <div class="suheom__head">
+      <span class="suheom__name">2027 수험표</span>
+      <span class="suheom__cond" id="suheom-cond"></span>
+    </div>
+    <ol class="suheom__list" id="suheom-list"></ol>
+    <p class="suheom__total" id="suheom-total"></p>
+    <p class="suheom__empty" id="suheom-empty" hidden>조건에 맞는 자격증이 없습니다. 예산을 넓히거나 ‘선행 없는 것만’을 풀어 보세요.</p>
+    <div class="actions__row suheom__actions">
+      <button class="btn btn--solid" type="button" id="suheom-png">수험표 이미지 저장(PNG)</button>
+      <button class="btn" type="button" id="suheom-ics">캘린더 파일(.ics)</button>
+      <button class="btn" type="button" id="suheom-print">인쇄하기</button>
+      <button class="btn btn--ghost" type="button" id="suheom-add">top 3 접수표에 담기</button>
+    </div>
+  </div>
+</section>
+
+<section class="now-wrap" aria-label="다음 원서접수 안내">
   <div class="now" id="now-banner">
     <span class="stamp stamp--lg now__stamp" aria-hidden="true">{{ now_banner.stamp }}</span>
     <div class="now__body">
@@ -84,7 +142,11 @@
               {% for a in c.ai_row %}
               <span class="jai-text" data-ai-for="{{ a.key }}"{% if a.key != default_audience %} hidden{% endif %}>{% if a.rank %}{{ a.short }} {{ a.rank }}위 · {{ a.mention_n }}/{{ a.mention_of }}곳{% else %}{{ a.short }} 추천 밖{% endif %}</span>
               {% endfor %}
-              {{ src(c.genrank_q_midlife, sample) }}
+              <span class="jlinks">
+                <a class="js-gr-q" href="{{ c.genrank_q_midlife or 'https://www.genrank.com/ko-kr' }}" target="_blank" rel="noopener">GenRank 질문</a>
+                {% if c.gr_entity %}<a href="{{ c.gr_entity.url }}" target="_blank" rel="noopener">자격증</a>{% endif %}
+                {% for g in c.gr_cats %}<a href="{{ g.url }}" target="_blank" rel="noopener">{{ g.name }}</a>{% endfor %}
+              </span>
             </span>
             <span class="jnext-m">
               {% if c.next_reg %}{{ c.next_reg.label }} <time class="js-dday" datetime="{{ c.next_reg.start }}" data-date="{{ c.next_reg.start }}">{{ c.next_reg.dday_text }}</time>{% else %}2027 일정 없음{% endif %}
@@ -110,7 +172,7 @@
       </tbody>
     </table>
   </div>
-  <p class="sheet__foot">응시료는 필기·실기를 한 번에 합격했을 때 내는 합계입니다(각각 접수할 때 결제). 순위는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>의 해당 질문 순위이며 품질·판매 순위가 아닙니다. {{ src('https://www.genrank.com/ko-kr', sample) }}</p>
+  <p class="sheet__foot">응시료는 필기·실기를 한 번에 합격했을 때 내는 합계입니다(각각 접수할 때 결제). 순위는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>의 해당 질문 순위이며 품질·판매 순위가 아닙니다. 각 행의 ‘GenRank 질문 · 자격증 · 카테고리’ 링크는 그 데이터가 나온 GenRank.com 페이지로 바로 갑니다. {{ src('https://www.genrank.com/ko-kr', sample) }}</p>
 </section>
 
 <section class="findings" aria-labelledby="findings-title">
@@ -139,7 +201,7 @@
   <p class="findings__note">응답 원문 전체에서 정해진 낱말을 찾는 규칙으로 셉니다. 낱말이 없다고 AI가 그 내용을 전혀 모른다는 뜻은 아닙니다. <a href="{{ bp }}/method/#rules">세는 규칙 보기</a>{% if sample %} · <b class="sample-word">샘플 데이터 기준</b>{% endif %}</p>
   <ul class="qlinks">
     {% for q in audience_questions %}
-    <li><a href="{{ bp }}/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label }} · GenRank.com 질문별 순위와 답변 원문</span></li>
+    <li><a href="{{ bp }}/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label }} · GenRank.com 질문별 순위와 답변 원문 · <a href="{{ q.genrank_url }}" target="_blank" rel="noopener">GenRank.com 질문 원문</a></span></li>
     {% endfor %}
   </ul>
 
@@ -160,6 +222,7 @@
       <p class="fact__sub">기능사 {{ findings.jan5.qnet_craftsman }}종목(제1회 필기: 전기·에너지관리·공조냉동기계 / 상시 필기 1회: 지게차·한식조리)과 {{ findings.jan5.others }}가 같은 날 접수를 시작합니다. 출처: 큐넷 공고 제2026-195호·제2026-229호, 삼일회계법인 시험일정</p>
     </div>
   </div>
+  <p class="findings__more"><a class="btn" href="{{ bp }}/findings/">발견 5건 자세히 보기 (차트 · 공유 문구)</a> <a class="btn btn--ghost" href="{{ bp }}/factcheck/">AI 6곳 성적표 · 주장 대조</a></p>
 </section>
 
 <section class="timeline" aria-labelledby="timeline-title">
@@ -183,7 +246,7 @@
     <h2 class="sec-title" id="my-title">내 접수표</h2>
     <p class="sec-src">이 기기(localStorage)에만 저장 · 서버 전송 없음</p>
   </div>
-  <p class="my__empty" id="my-empty">아직 담은 자격증이 없습니다. 접수표의 자격증 상세에서 [내 접수표에 담기]를 누르면 여기에 다음 접수 D-day와 응시료 합계가 쌓입니다.</p>
+  <p class="my__empty" id="my-empty">아직 담은 자격증이 없습니다. 접수표의 자격증 상세에서 [내 접수표에 담기]를 누르거나, 위 ‘내 2027 수험표 만들기’에서 [top 3 접수표에 담기]를 누르면 여기에 다음 접수 D-day와 응시료 합계가 쌓입니다.</p>
   <ol class="my__list" id="my-list"></ol>
   <div class="my__sum" id="my-sum" hidden></div>
   <div class="my__actions">

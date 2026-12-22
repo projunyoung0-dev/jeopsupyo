@@ -1,91 +1,155 @@
-# 접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로
+# 접수표 — AI가 놓친 2027 접수 D-day, 한 장의 수험표로
 
 **GenRank.com AI 추천 순위(측정 2026-W52 · 2026-12-20, 출처: GenRank.com)를 큐넷(Q-net)과 시행기관의 2027년 공식 시험 공고·응시료·응시자격에 연결한 정적 웹앱.**
-AI는 자격증 *이름*만 알려 줍니다. "1월 5일(화) 10시에 접수 열립니다 · 응시료 120,700원 · 다음 접수 D-14"까지를 한 장의 수험표처럼 보여 줍니다.
+AI는 자격증 *이름*만 알려 줍니다. 《접수표》는 **팩트체크 영수증**(AI 36개 답변에서 원서접수 0 · 응시료 금액 1 · 응시자격 누락 1/22)으로 AI가 놓친 것을 먼저 보여 주고, **3단계 내 2027 수험표**(PNG · .ics · 인쇄)와 종목별 접수표로 이어집니다.
 
-- 개발 부문 출품작 《접수표》 (GenRank.com 개발 트랙, 마감 2027-01-11 23:59)
-- 18종목(국가기술자격·국가전문자격·국가자격·국가공인 민간자격) · 22건 공식 자료 원문 확인(2026-12-22 KST)
-- 빌드: Python 3.12 + Jinja2 + Pillow (+ fontTools·brotli: OG용 TTF가 없는 CI에서 `static/fonts/*.woff2`를 TTF로 변환) → `dist/` 완전 정적 → GitHub Pages (`--site-url`의 `/저장소` 하위 경로를 모든 내부 링크·자산에 자동 반영)
-- **배포: https://projunyoung0-dev.github.io/jeopsupyo/** (저장소: https://github.com/projunyoung0-dev/jeopsupyo, GitHub Actions 소스)
-- **지금 상태: 실데이터(`mode: "api"`, 2026-W52 · 2026-12-20 측정)** — `scripts/fetch_genrank.py`가 GenRank.com API v2에서 6문항·6모델·28회 호출로 받아 저장했습니다(2026-12-22 21:48 KST). 저장소 Secret `GENRANK_API_KEY`가 등록되어 매주 월요일 08:00 KST에 자동 갱신됩니다. 레이아웃 확인용 샘플(`sample-2026-52.json`)도 남겨 두었고, 샘플로 빌드할 때만 파란 `샘플` 배지·상단 띠가 붙습니다.
+- 개발 부문 출품작 《접수표》 — 참가번호 **0457** (GenRank.com 개발 트랙, 마감 2027-01-11 23:59)
+- 라이브: **https://projunyoung0-dev.github.io/jeopsupyo/** · 저장소: https://github.com/projunyoung0-dev/jeopsupyo
+- **v2 재제출(2026-12-23)**: 1차 AI 심사(56.0/80 · 36위)에서 가장 많이 감점된 4개 항목(독창성 · 데이터의 새 쓰임 · 디자인과 만듦새 · GenRank.com 연결)을 정조준해 보강했습니다. 아래 [v2 보강 요약](#v2-보강-요약--약점-4개-정조준) 참고.
+- 6문항 · 6모델 · 36응답 실측(API v2, 2026-12-22 수집) · 18종목 공식 자료 22건 원문 확인(2026-12-22, 요양보호사 교육시간은 2026-12-23 재검증으로 320시간 정정)
+- 빌드: Python 3.12 + Jinja2 + Pillow (+ fontTools·brotli) → `dist/` 완전 정적 → GitHub Pages
 
 ---
 
-## 1초 확인 (스크린샷)
+## 1초 확인 (실제 스크린샷 · 390×844 모바일 / 1280×720 데스크톱)
 
-| 모바일 390px 홈 (첫 화면) | 상황 칩 '직장인 자기계발' | 종목 상세(전기기능사) | 데스크톱 1280px 홈 |
+| 모바일 390×844 첫 화면 (`/`) | 내 2027 수험표 만들기 (같은 화면 아래) | AI 6곳 성적표 (`/factcheck/`) | 발견 5건 (`/findings/`) |
 |---|---|---|---|
-| ![모바일 홈](docs/shots/m390-home.png) | ![직장인 칩](docs/shots/m390-home-worker.png) | ![전기기능사](docs/shots/m390-cert-electrician-top.png) | ![데스크톱 홈](docs/shots/d1280-home.png) |
+| ![모바일 홈 390×844](docs/shots/m390-home.png) | ![수험표 만들기](docs/shots/m390-home-builder.png) | ![모바일 팩트체크](docs/shots/m390-factcheck.png) | ![모바일 발견](docs/shots/m390-findings.png) |
 
-| 일정표 `/schedule` | 방법론 `/method` | 상태 화면 `?state=error` | 질문별 `/q/learning-best-general-2/` |
+| 데스크톱 1280×720 첫 화면 | 데스크톱 1280×720 팩트체크 | 데스크톱 1280×720 발견 | 요양보호사 정정 기록 (`/cert/care-worker/`) |
 |---|---|---|---|
-| ![일정표](docs/shots/m390-schedule.png) | ![방법론](docs/shots/m390-method.png) | ![오류 상태](docs/shots/m390-state-error.png) | ![질문별](docs/shots/m390-q-midlife.png) |
+| ![데스크톱 홈 1280×720](docs/shots/d1280x720-home.png) | ![데스크톱 팩트체크 1280×720](docs/shots/d1280x720-factcheck.png) | ![데스크톱 발견 1280×720](docs/shots/d1280x720-findings.png) | ![요양보호사 정정](docs/shots/m390-cert-careworker-top.png) |
 
-전체 25장(360·375·390 모바일, 1280 데스크톱, 전체 스크롤 캡처, 상태 3종, 404)은 [`docs/shots/`](docs/shots/) 에 있고, 캡처별 가로 넘침·콘솔 오류 측정값은 [`docs/shots/report.json`](docs/shots/report.json) 에 있습니다.
+| 접수표 표 (모바일 첫 화면 아래) | 상황 칩 ‘직장인 자기계발’ | 종목 상세(전기기능사) | 일정표 `/schedule` | 방법론 `/method` |
+|---|---|---|---|---|
+| ![접수표표](docs/shots/m390-home-full.png) | ![직장인](docs/shots/m390-home-worker.png) | ![전기기능사](docs/shots/m390-cert-electrician-top.png) | ![일정표](docs/shots/m390-schedule.png) | ![방법론](docs/shots/m390-method.png) |
 
-스크린샷을 한 번에 다시 만들려면:
+전체 **37장**(360 · 375 · 390 모바일, 1280×720 · 1280×900 데스크톱, 전체 스크롤 캡처, 상태 3종 `?state=empty·slow·error`, 404)은 [`docs/shots/`](docs/shots/) 에 있고, 캡처별 **가로 넘침 0 · 콘솔 오류 0** 측정값은 [`docs/shots/report.json`](docs/shots/report.json) 에 있습니다(37장 모두 `overflow: 0`, `errors: []`).
 
 ```bash
-python build.py && python scripts/shots.py     # → docs/shots/*.png, report.json
+python build.py --today 2026-12-23 && python scripts/shots.py   # → docs/shots/*.png, report.json
 ```
 
 ---
 
-## 무엇이 들어 있나
+## v2 보강 요약 — 약점 4개 정조준
+
+1차 심사(6명 AI 심사위원, 56.0/80)에서 가장 많이 놓친 조건 4개와, 이번 판에서 바꾼 것을 1:1로 적습니다.
+
+| 1차 감점 (심사평 원문 요지) | v2에서 만든 것 | 어디서 보나 |
+|---|---|---|
+| **독창성** 3/10 — “핵심이 AI 추천 순위표… 새 형식 아님(0.5/3), 알리고 싶은 참신함(0.8/5)” | 첫 화면을 **팩트체크 영수증** + **내 2027 수험표 만들기**(누구·예산·선행 3단계 → 1순위·다음 접수 D-day·응시료 → PNG/ICS/인쇄)로 바꿈. `/factcheck/`에 **6모델 성적표 매트릭스**(모델 버튼으로 주장 필터)와 **AI 주장 vs 공식 공고 Diff 비교기**, `/findings/`에 차트 5건·공유 문구 복사 | `/`, `/factcheck/`, `/findings/` |
+| **데이터의 새 쓰임** 5.8/10 — “응답 낱말 집계는 있으나 뉴스급 사실이 아님(0.8/5)” | 실데이터(36응답)에서 뽑은 **발견 5건**: 원서접수 **0/36**, 응시료 금액 **1/36**, 같은 질문 6모델 공통 추천 **25개 중 3개 · 30개 중 1개**, 선행조건 누락 **1/22**, 요양보호사 교육시간 **240→320 정정**. 막대·합의 차트, **공유·보도용 문구 복사 버튼**, **JSON·CSV 내려받기**(`/data/`) | `/findings/`, `/data/`, `/factcheck/` |
+| **디자인과 만듦새** 6.2/10 — “모바일 완성도·반응형 꾸밈 코드를 확인할 자료 부족(1.7/5)” | **390×844 · 1280×720 실제 스크린샷 37장**과 측정값(report.json), 아래 **CSS·아키텍처 해설**(섹션 6), 인쇄용 수험표 CSS, **고대비 토글**(`[data-theme=dark]`), 마이크로 인터랙션(탭 필터·복사·수험표 생성) | 이 README, `docs/shots/`, `static/css/main.css` |
+| **GenRank.com 연결** 6.7/10 — “첫 HTML의 GenRank 링크가 홈 주소 위주(1.7/5)” | 데이터마다 **GenRank.com 실제 딥링크** 연결: 질문 `/ko-kr/q/{slug}` · 브랜드(자격증) `/ko-kr/e/{slug}` · 카테고리 `/ko-kr/c/{key}` · 방법론 `/methodology`. 첫 HTML에 브랜드 링크 19개(홈 표 행마다 질문·자격증·카테고리), 종목 페이지·질문 페이지·카테고리 페이지·발견 카드마다 해당 데이터 원문 링크 | `/`, `/cert/*`, `/q/*`, `/c/*`, `/factcheck/` |
+
+### GenRank.com 딥링크가 붙은 곳 (가짜 URL 없음 — 모두 실제로 열리는 페이지)
+
+| 화면 | 붙은 GenRank.com 링크 |
+|---|---|
+| 홈 접수표 표 (18행) | 행마다 **GenRank 질문**(상황 칩에 따라 `learning-best-general-2` 또는 `learning-best-general`) · **자격증 브랜드 페이지**(`/ko-kr/e/전기기능사` 등 18종목) · **카테고리**(`/ko-kr/c/activities-learning`) |
+| 종목 페이지 `/cert/{slug}/` | 그 자격증이 나온 **질문 원문**(질문별) · **브랜드 페이지** · **카테고리** · GenRank 방법론 v7.2 |
+| 질문 페이지 `/q/{slug}/` | 질문 원문 · 순위표의 **모든 브랜드 페이지**(자격증이 아닌 이름 포함) · 카테고리 원문 |
+| 카테고리 페이지 `/c/{key}/` | 카테고리 원문 · 10개 브랜드 페이지 |
+| 성적표·발견 카드 | 발견 1–4의 근거 질문 원문, 주장 대조 12건 각각의 질문 원문, 모델별 주장 필터 |
+
+*(URL 형식은 2026-12-23에 genrank.com 라이브 페이지에서 직접 확인: 질문 `/ko-kr/q/learning-best-general-2`, 브랜드 `/ko-kr/e/전기기능사`, 카테고리 `/ko-kr/c/activities-learning`, 방법론 `/methodology`.)*
+
+---
+
+## 실데이터 발견 5건 (2026-W52 · 6문항 · 6모델 · 36응답)
+
+| # | 발견 | 숫자 | 근거·계산 |
+|---|---|---|---|
+| 1 | AI 36개 답변에서 ‘원서접수’는 **0번** 나왔다 | `0/36` | 낱말 규칙(`원서접수·원서 접수·접수 기간·접수일·접수 시작·접수 마감`)으로 응답 원문 36개 전수 검색. ‘마감’도 0회 |
+| 2 | 응시료 금액을 적은 답변은 **1/36**, 그 1건은 공식과 일치 | `1/36` | Naver AI Tab(직장인 질문): 컴퓨터활용능력 2급 “필기 20,500원, 실기 25,000원” = 대한상공회의소 공시 45,500원과 일치. ‘응시료·수수료·결제·납부’ 낱말 답변은 6/36 |
+| 3 | 같은 질문에 6개 모델이 든 이름 — 재취업 **25개 중 3개**, 직장인 **30개 중 1개**만 공통 | `3 / 1` | GenRank 엔티티 목록에서 모델별 집계. 재취업 공통: 전기기능사·지게차운전기능사·요양보호사 / 직장인 공통: SQLD. 두 질문 합치면 이름 46개(두 질문 모두 9개), 그중 2027 접수표 18종목과 이어지는 건 17종목, 나머지 29개는 공식 접수표를 확인하지 않은 이름 |
+| 4 | 선행조건 자격 22번 언급 중 **21번**은 조건을 함께 적었다 — 누락 1번 | `21/22` | 요양보호사·사회복지사 2급·산업안전기사·정보처리기사를 이름으로 든 횟수(상황 질문 12답변). 누락 1번: Google AI Overviews(직장인 질문)의 산업안전기사 |
+| 5 | 요양보호사 교육시간은 **AI가 맞았고 접수표 1차본이 틀렸다** | `240 → 320시간` | 2023-07-17 개정(시행 2024-01-01, 보건복지부령 제953호)으로 320시간(이론 126·실기 114·현장실습 80). 네이버 AI탭의 “320시간”이 공식과 일치. 1차 제출본의 2022년 별표 기준 240시간을 이번 대조에서 정정 |
+
+내려받기: [`/data/findings.json`](https://projunyoung0-dev.github.io/jeopsupyo/data/findings.json) · [`findings.csv`](https://projunyoung0-dev.github.io/jeopsupyo/data/findings.csv) · [`factcheck.json`](https://projunyoung0-dev.github.io/jeopsupyo/data/factcheck.json) · [`claims.csv`](https://projunyoung0-dev.github.io/jeopsupyo/data/claims.csv) · [`model-scorecard.csv`](https://projunyoung0-dev.github.io/jeopsupyo/data/model-scorecard.csv)
+
+### 주장 대조 12건 (팩트체크)
+
+`data/factcheck.json`에 손으로 고른 인용 문장 12건을 두고, **빌드 때 응답 원문(`response_text`)에 실제로 들어 있는지 문자열 포함 검사를 통과해야** 페이지에 실립니다(없으면 빌드 실패).
+
+- **일치 10건** — 응시료 1(컴활 2급 20,500+25,000), 응시자격 9(전기기능사 제한 없음 · 산업안전기사 제한 · 사회복지사 2급 학력·과목 · 요양보호사 320시간 포함)
+- **확인 불가 2건** — 취업률 수치 2건(응답이 인용한 자료는 블로그·고용정보원 통계, 2027 공식 공고에 없음)
+- **불일치 0건** · **우리 접수표 정정 1건**(요양보호사 240→320)
+- **말하지 않은 것** — 원서접수 0/36 · 응시료 금액 1/36 · 응시자격 낱말 11/36 · 주관기관 낱말 7/36
+
+---
+
+## 무엇이 들어 있나 (페이지 지도)
 
 | 주소 | 내용 |
 |---|---|
-| `/` | **2027 접수표 한 장** — 상황 칩(40~50대 재취업 ↔ 직장인 자기계발), 예산(4·6·10만 이하), '학위·교육 선행 없음', 'Q-net 국가기술자격만', '1월에 접수 시작', 정렬(순위·마감 임박·응시료 낮은순), '추천 밖 8종목 더 보기'. 다음 원서접수 D-day 배너. **AI가 말해 주지 않은 것**(응답 원문 낱말 검사 0/12 · 0/12 등), 공식 자료 비교 사실 3개, 다음 원서접수 타임라인, **내 접수표**(localStorage: 담기·합계·`.ics`·PNG 카드). |
-| `/cert/{slug}/` (18개) | 종목별 접수표: AI 추천 순위(질문별 순위·언급 AI 수·원문 링크), 2027 회차별 원서접수·필기·발표·실기 일정, 응시료(합계·구성·비교), 응시자격, 이 자격증을 언급한 AI 응답 발췌와 '말한 것/말하지 않은 것', 원문 출처, .ics, 내 접수표 담기, 공유 이미지. |
-| `/q/{slug}/` (6개) | GenRank.com 질문별 AI 순위 표(공식 2027 접수표로 연결), 이 질문 답변의 낱말 검사, 모델별 응답 원문, 최근 9주 주별 1위. |
-| `/c/{key}/` (2개) | GenRank.com 카테고리 순위(학습 및 스킬 개발 / 공무원 및 자격증 학원)와 연결된 질문·접수표. |
-| `/schedule/` | 2027년 월별 접수·시험·발표 달력. 전체 및 그룹(Q-net 정기/상시/그 외) `.ics` 다운로드. |
-| `/method/` | 방법론·데이터 투명성: 측정 주, API v2 경로, 패널 6곳, 낱말 규칙 원문, 공식 자료 22건, 확인 못 한 것, 재현 명령, 한계. |
-| `/?state=empty` `slow` `error` | 빈 결과 · 느린 응답 · API 오류 때의 화면 (정상 화면 위에 안내 패널·닫기·다시 불러오기). |
-| `/404.html`, `/robots.txt`, `/sitemap.xml` | 정적 호스팅용. |
-
-### 모든 수치의 표기 규칙
-
-- GenRank.com에서 온 값(순위·점수·언급 수·답변 발췌·주별 1위) 옆에는 항상 **`출처: GenRank.com`** 과 측정 주차 **`2026-W52` (2026-12-20 측정)** 를 붙였습니다. 샘플(`sample-2026-52.json`)로 빌드할 때만 파란 `샘플` 배지가 붙습니다.
-- 공식 값(일정·응시료·응시자격) 옆에는 **확인일 2026-12-22** 와 시행기관 원문 링크를 붙였습니다.
-- 소스 코드·HTML·JSON 어디에도 API 키를 넣지 않았습니다. `scripts/check_site.py --static`이 `grk_…` 패턴을 전체 검사합니다.
+| `/` | **팩트체크 영수증**(0/36 · 1/36 · 21/22 · 정정 1) → **내 2027 수험표 만들기**(상황 칩·예산·선행 없음 → top 3 · 합계 · 가장 급한 접수 D-day → PNG·.ics·인쇄·접수표에 담기) → 다음 원서접수 배너 → **2027 접수표**(필터·정렬, 행마다 GenRank 질문·자격증·카테고리 링크) → ‘AI가 말해 주지 않은 것’ → 타임라인 → 내 접수표(localStorage) |
+| `/factcheck/` | **AI 6곳 성적표**(지표 × 6모델 매트릭스, 모델 버튼 클릭 → 주장 필터) · **AI 주장 vs 공식 공고 Diff 비교기**(종류 필터: 전체·응시료·응시자격·통계) · ‘말하지 않은 것’ 표 · 정정 기록 · 방법론·내려받기 |
+| `/findings/` | **발견 5건** — 막대·합의 차트, 누락 1번 카드, 정정 카드, **공유·보도용 문구 복사 버튼** 5개, 질문 원문 링크, 데이터 내려받기 |
+| `/data/` | 공개 데이터 5개 파일(factcheck.json · claims.csv · model-scorecard.csv · findings.json · findings.csv) 목록·크기·설명·계산 방법 |
+| `/cert/{slug}/` (18개) | 종목별 접수표: AI 추천 순위(질문·브랜드·카테고리 딥링크), AI 주장 대조(해당 종목), 2027 회차별 일정, 응시료(합계·구성·비교), 응시자격, AI 답변 발췌, .ics·담기·공유 이미지, 출처. 요양보호사는 **정정 기록** 블록 |
+| `/q/{slug}/` (6개) | GenRank.com 질문별 AI 순위(모든 브랜드 → GenRank 브랜드 페이지), 낱말 검사, 이 질문의 주장 대조 건수, 모델별 응답 원문, 최근 9주 1위 |
+| `/c/{key}/` (3개) | GenRank.com 카테고리 순위와 연결된 질문·접수표, 브랜드 페이지 링크 |
+| `/schedule/` | 2027년 월별 접수·시험·발표 달력. 전체·그룹별 `.ics` 21개 |
+| `/method/` | 방법론 9장: API 경로, 낱말 규칙, 공식 자료 22건, **주장 대조 방법(4번)**, 정정 기록, 다시 계산, 한계, 상태 시험, 기록 |
+| `/?state=empty` `slow` `error` · `/404.html` | 빈 결과 · 느린 응답 · API 오류 화면 |
+| `/data/*.json` · `*.csv` | 정적 데이터 파일 5개 |
 
 ---
 
-## 빠르게 실행
+## 팩트체크 · 성적표는 이렇게 계산합니다
 
-```bash
-cd projects/jeopsupyo
-pip install -r requirements.txt
+1. **응답 원문**: GenRank.com API v2 `/questions/{slug}/results` → `data/genrank/2026-12-20.json` (6문항 × 6모델 = 36응답).
+2. **낱말 규칙**: `data/rules.json` (응시료·원서접수·시험일·응시자격·주관기관의 낱말 목록, 버전 2026-12-22). 응답 원문 전체에서 하나라도 나오면 그 답변이 ‘말한 것’.
+3. **모든 응답 집계(36)**: 원서접수 0 · 응시료·수수료·결제·납부 6 · 응시자격 11 · 주관기관 7 (36개 중). 화면 상단 숫자는 **사람이 확인한 금액·누락**과 낱말 규칙 숫자를 구분해 표기합니다.
+4. **상황 질문 12답변**: 6모델 성적표는 상황 질문 2개 × 모델별 2답변 기준. `원서접수 낱말 0/2` · `응시료 금액 정확도`(숫자를 적은 답변만) · `응시자격 낱말` · `선행조건 누락` · `공식 대조 주장`.
+5. **주장 대조 12건**: `data/factcheck.json`의 인용이 응답 원문에 있는지 빌드 때 확인 → 공식 값과 나란히 판정(`일치`/`확인 불가`/`불일치`). 인용은 **손으로 고른 문장만** 넣고, 자동 판정이 아닌 사람 대조임을 화면에 적었습니다.
+6. **합의·불일치**: 응답별 엔티티 목록(GenRank API가 준 이름)에서 모델별로 같은 이름을 셉니다.
 
-# 1) 빌드 (dist/)
-python build.py --site-url https://<계정>.github.io/<저장소> --today 2026-12-22
+---
 
-# 2) 로컬에서 보기
-python -m http.server 8000 --directory dist
-#   http://127.0.0.1:8000/?state=error  등으로 상태 화면도 확인
+## CSS · 아키텍처 — 코드만으로 모바일 완성도를 확인할 수 있게
 
-# 3) 점검
-python scripts/check_site.py --static     # 링크·메타·출처 문구·ICS·OG·sitemap·키 유출(의존성 없음)
-python scripts/check_site.py --browser    # Playwright 필요: 200·가로 넘침 0·상태 3종·필터·내 접수표·명암비
+**빌드 (정적 생성)** — `build.py` 하나가 데이터 → HTML·OG PNG·ICS·sitemap·JSON/CSV까지 만듭니다. 템플릿은 `templates/*.html` (Jinja2, `base.html` 상속), 스타일은 `static/css/main.css` 한 파일, 동작은 `static/js/app.js` 한 파일(프레임워크·CDN·외부 요청 0).
 
-# 4) 스크린샷 다시 캡처 (Playwright)
-python scripts/shots.py
+```
+build.py (약 1,270줄)
+ ├─ 공식 자료(data/official/certs.json) → 회차 이벤트·다음 접수 D-day·응시료 문구·출처 목록
+ ├─ GenRank 데이터(data/genrank/latest.json) → 질문·엔티티·응답 원문·주장 대조(포함 검사)·성적표·합의 집계
+ ├─ OG 이미지 22장(1200×630, Pillow + 저장소 woff2→TTF 변환), .ics 21개(CRLF)
+ ├─ HTML 34장: index · cert×18 · q×6 · c×3 · schedule · method · factcheck · findings · data · 404
+ └─ data/*.json·csv 5개 + _build_report.json (점검 스크립트가 읽는 빌드 보고서)
 ```
 
-- `--today YYYY-MM-DD` 를 주지 않으면 **오늘(KST)** 기준으로 D-day를 계산합니다(브라우저에서도 JS가 KST 기준으로 다시 계산).
-- `--site-url` 기본값은 `SITE_URL` 환경변수, 그다음 `https://jeopsupyo.github.io`.
-- 로컬 Playwright가 없다면 `pip install playwright` 후 브라우저가 있어야 `--browser`·`shots.py`가 동작합니다. CI 워크플로우는 의존성을 줄이려고 `--static`만 돌립니다.
+**디자인 토큰** (`static/css/main.css` `:root`)
 
-### 환경변수
-
-| 이름 | 쓰는 곳 | 설명 |
+| 토큰 | 값 | 쓰임 |
 |---|---|---|
-| `GENRANK_API_KEY` | `scripts/fetch_genrank.py` | GenRank.com API v2 키(`grk_…`). **저장소 Secret / 로컬 환경변수로만.** 없으면 fetch는 아무것도 바꾸지 않고 종료(코드 0)해서 저장된 데이터로 빌드합니다. |
-| `SITE_URL` | `build.py` | 절대 URL(canonical·og:url·sitemap·ics URL). GitHub Actions에서는 `actions/configure-pages`의 `origin + base_path`를 넣습니다. |
-| `GENRANK_API_BASE` | `scripts/fetch_genrank.py` | 기본 `https://www.genrank.com/api/v2` (테스트용 목 서버 주소로 바꿀 수 있음). |
+| `--paper` / `--paper-2` / `--paper-3` | `#f4efe2` / `#ece5d3` / `#e3dbc6` | 종이 바탕, 답변 발췌·수험표 박스, 차트 트랙 |
+| `--ink` / `--ink-soft` / `--soft` | `#15161a` / `#3a3b40` / `#58564e` | 먹 글자, 본문 보조, 캡션 |
+| `--navy` / `--stamp` / `--marker` | `#1d3a5f` / `#c8322b` / `#f4d35e` | 잉크 네이비(링크·축), 마감 도장 빨강(숫자), 형광펜 |
+| 고대비 `[data-theme="dark"]` | `--paper #101114` · `--ink #f5f1e6` · `--stamp #ff8a7f` · `--navy #a6c4ea` | 헤더 **고대비** 버튼(`localStorage: jeopsupyo.theme`) |
 
-`.gitignore`가 `.env`, `dist/`, `__pycache__/`를 제외합니다. `.env.example`조차 키를 담지 말고 빈 값만 두세요.
+**반응형** — 모바일 우선(기준 360/375/390px), `@media (min-width: 640px)`(2열 표·팩트체크 Diff 2단·수험표 폭) / `780px`(접수표 ‘다음 접수’ 열 표시) / `1024px`(마스트헤드 확대). 모든 화면에서 `document.documentElement.scrollWidth === innerWidth`(넘침 0, 360·375·390·1280 실측). 터치 대상 최소 36~44px, `:focus-visible` 윤곽, `prefers-reduced-motion`, `aria-pressed`·`aria-live`·`role="img"` 차트 설명.
+
+**새 컴포넌트** (CSS 클래스 → 마크업)
+
+- `.receipt` 팩트체크 영수증: 6px 머리 규칙선 + 줄마다 점선 구분, 숫자는 모노·도장 빨강(`0/36`).
+- `.maker` + `.suheom`: 3단계 칩(`.chip`·`.bchip`·`#b-noprereq`) → JS가 `JEOPSU.certs`(인라인 JSON)에서 필터·정렬 → `#suheom-list`에 top 3, 합계·가장 급한 접수. `drawShareCard()` 캔버스(1080×1350)로 **수험표 PNG**, `buildICS()`로 `.ics`, `window.print()` + 인쇄 CSS(`@media print`에서 `body[data-page="home"]`의 다른 섹션을 숨겨 수험표만 출력).
+- `.scorecard`: 지표×모델 매트릭스(가로 스크롤 `.table-wrap`, 390px에서는 표 최소폭 860px). 모델 버튼(`.modelbtn`) → `initFactcheck()`가 `.claim[data-claim-model]` 필터.
+- `.claim`: Diff 비교기 — 왼쪽 `AI 주장`(인용문 + 값, 빨간 왼쪽 띠) / 오른쪽 `공식 공고`(값 + 원문 링크, 네이비 띠), `.claim--match/.claim--unverified/.claim--mismatch` 도장.
+- `.finding-card` + `.hbar`/`.cons__bar`: CSS 막대 차트(폭 % 인라인), 모델 합의 3색 스택 바, `.insight` 공유 문구 + 복사(`initCopy`, clipboard + fallback).
+- `.correction`: 체크 무늬 아닌 2px 도장 테두리 정정 상자(종목 페이지·방법론·팩트체크·발견에 같은 문구).
+- `.gr-links`: “이 데이터가 나온 GenRank.com 페이지” 블록(질문·브랜드·카테고리·방법론).
+- 다크(고대비)는 변수 교체만으로 전체 적용, `color-scheme: dark`, 종이결 이미지 숨김.
+
+**JS 모듈** (`static/js/app.js`, IIFE · 의존성 0): `initDates`(KST D-day) · `initTable`(칩·필터·정렬, `?aud=` 동기화) · `initMy`(localStorage 내 접수표·.ics·PNG) · `initState`(?state=) · **`initBuilder`**(첫 화면 수험표, `?aud&budget&nopreq` URL 상태) · **`initFactcheck`**(주장·모델 필터) · **`initCopy`** · **`initTheme`**.
+
+**접근성·품질**: 명암비 최저 4.63:1(`.stamp` on 종이 — 본문 4.5 기준 통과), 모든 `<table>`에 캡션(스크린리더용), 차트 `role="img"` + `aria-label`, 필터 결과 `aria-live`, 오류·빈 결과 상태 패널 3종, 404 `noindex`, `robots.txt` 허용 + sitemap.
+
+**금지 요소 없음**: 보라/파랑 그라데이션 ✗ · 이모지 아이콘 ✗(문자 기호 `▸ · ↗ ›`만) · 색 띠 카드 ✗ · 카드 격자 ✗ · 유리 상자(blur) ✗ · 빈 수식어 ✗. 글꼴은 Noto Sans/Serif KR + Noto Sans Mono KR 자체 호스팅 woff2(외부 CDN 0).
 
 ---
 
@@ -97,15 +161,14 @@ python scripts/shots.py
 - 현재 저장본: [`data/genrank/latest.json`](data/genrank/latest.json) = [`2026-12-20.json`](data/genrank/2026-12-20.json) — **`mode: "api"`** (2026-12-22 21:48 KST 수집, 28회 API 호출, 질문 6개 · 모델 6개 · 응답 36건 · 카테고리 3개).
   - 순위·언급 수·답변 원문·인용은 GenRank.com API v2 실측값입니다. 모든 수치 옆에 `출처: GenRank.com` 과 측정 주차 `2026-W52`(2026-12-20 측정)를 붙였습니다.
   - 레이아웃 확인용 [`sample-2026-52.json`](data/genrank/sample-2026-52.json)은 남겨 두었고, 이 파일로 빌드할 때만 파란 `샘플` 배지와 상단 띠가 붙습니다.
-  - 공식 일정·응시료·응시자격은 **실제 원문 확인값**입니다.
 - 수집 경로(전부 빌드 타임 서버 호출, CORS가 없어 브라우저 직접 호출 없음):
   `/runs?language=ko&weeks=6` → 최신 `completed` 주 · `/categories?language=ko&q=…` → `/categories/{key}/questions` → `/questions/{slug}/results?language=ko&week=…` (모델별 응답 원문·언급 엔티티·인용) + `/questions/{slug}/history?language=ko&weeks=9` (주별 교차모델 순위 → 순위·9주 1위) · `/categories/{key}` · `/categories/{key}/rankings` · `/models` · `/methodology`.
-- 질문 설정은 [`data/questions.json`](data/questions.json): 상황 2개(중장년 재취업 → `learning-best-general-2`, 직장인 → `learning-best-general`) + 공부 질문 3개(학원·인강 `education-best-general-3`, 기출 앱 `education-study-best-general-3`, 9급 공무원 학원 `education-certification-best-general`) + 보충 1개(`education-certification-best-general-2`, 경찰·소방 공무원 학원, `study:extra`). 실제 API에서는 고정 slug가 없으면 `match_keywords`로 후보 질문을 고르고, 카테고리 검색어(`자격증`, `자격증 학원`, `자격증 기출문제`, `자격증 인강`)와 질문 낱말(`자격증`, `재취업`, `직장인`, `공무원`)로 찾은 질문을 씁니다.
-- **실제 API 수집·빌드 완료(2026-12-22)**: `fetch_genrank.py` 28회 호출 → `mode: "api"` 데이터셋 → `build.py` → `check_site.py` 오류 0. 샘플 띠·배지 없음, 질문 페이지 6개(`/q/`), 'AI가 말해 주지 않은 것' 실측 계산값 표시. (목 서버로 5문항·26회 호출·401 처리 경로도 검증됨.)
+- 질문 설정은 [`data/questions.json`](data/questions.json): 상황 2개(중장년 재취업 → `learning-best-general-2`, 직장인 → `learning-best-general`) + 공부 질문 3개(학원·인강, 기출 앱, 9급 공무원 학원) + 보충 1개(경찰·소방 학원).
+- 실제 API 수집·빌드 완료(2026-12-22): `fetch_genrank.py` 28회 호출 → `mode: "api"` → `build.py` → `check_site.py` 오류 0.
 
 ### B. 공식 자료 (2026-12-22 KST 원문 확인, [`data/official/certs.json`](data/official/certs.json))
 
-| 자격증 | 종류 | 주관 | 2027 응시료 합계 | 다음 원서접수(2026-12-22 기준) | slug |
+| 자격증 | 종류 | 주관 | 2027 응시료 합계 | 다음 원서접수(2026-12-23 기준) | slug |
 |---|---|---|---|---|---|
 | 전기기능사 | 국가기술자격 · 기능사 | 한국산업인력공단 | 120,700원 | 1.5(화)~1.8(금) | `electrician-craftsman` |
 | 요양보호사 | 국가자격 | 보건복지부 · 한국보건의료인국가시험원 | 35,000원 | 1.4(월)~1.11(월) | `care-worker` |
@@ -126,78 +189,59 @@ python scripts/shots.py
 | 전산회계 2급 | 국가공인 민간자격 · 2급 | 한국세무사회 | 30,000원 | 1.1(금)~1.8(금) | `computerized-accounting-2` |
 | 한식조리기능사 | 국가기술자격 · 기능사 | 한국산업인력공단 | 41,400원 | 1.5(화)~1.6(수) | `korean-cuisine-craftsman` |
 
-- 수수료: Q-net은 **종목별 수수료조회**(`rcv011.do … jmCd=`)에서 직접 확인한 필기·실기 금액(예: 전기기능사 14,500 + 106,200 = 120,700 / 지게차 14,500 + 25,200 = 39,700 / 직업상담사2급 19,400 + 20,800 = 40,200 / 산업안전기사 19,400 + 34,600 = 54,000). 민간자격은 각 주관처 공시 금액(수험료 20,500+25,000 컴활, 30,000 전산회계, 50,000 SQLD·ADsP, 70,000 재경관리사).
-- 일정: 큐넷 **2027년도 국가기술자격검정 시행공고(공고 제2026-195호, 2026-11-27, 최종수정 11-30)** 의 기능사 4회·기사/서비스 3회·종목별 시행회, **상시검정 시행계획(공고 제2026-229호, 2026-12-22)** 의 상시 14종목(지게차·한식조리 등) 필기 36회·실기 20회, **국가전문자격 사전공고(공고 제2026-192호)** 의 주택관리사 제30회, 국시원 **요양보호사 제2026-127호**, 데이터자격검정·대한상공회의소·한국세무사회·삼일회계법인의 2027 일정.
-- 응시자격: 기능사(전기·지게차·에너지관리·공조냉동·한식조리)는 **제한 없음**; 기사(산업안전·정보처리)는 관련학과 대학 졸업(예정)·전문대+실무·기능사 후 3년 등 10개 호; 직업상담사 2급·주택관리사(보)·SQLD·ADsP·컴활·전산회계·재경관리사는 제한 없음; **요양보호사는 240시간 교육 선행(이론 80·실기 80·현장실습 80)**, **사회복지사 2급은 국가시험 없이 학위+17과목(51학점, 현장실습 160시간 포함)**.
+- 응시자격: 기능사(전기·지게차·에너지관리·공조냉동·한식조리)는 **제한 없음**; 기사(산업안전·정보처리)는 관련학과 대학 졸업(예정)·전문대+실무·기능사 후 3년 등; 직업상담사 2급·주택관리사(보)·SQLD·ADsP·컴활·전산회계·재경관리사는 제한 없음; **요양보호사는 표준교육과정 320시간 선행(이론 126·실기 114·현장실습 80, 2024-01-01 개정)** — 1차본의 240시간(2022년 별표)을 정정; **사회복지사 2급은 국가시험 없이 학위+17과목(51학점, 현장실습 160시간 포함)**.
 
-**확인하지 못했거나 비워 둔 것** (화면에도 같은 목록이 표시됩니다):
+**확인하지 못했거나 비워 둔 것** (화면에도 같은 목록):
 
-- 2027년 **청년 응시료 지원**(만 34세 이하 50%, 연 3회) — 2027년 공지 미확인, 수치 미표시(2026년 기준 제도).
-- 요양보호사 3~12월 **월별 세부 시험일정**(센터·시험일 배정) — 시행계획의 월별 기간만 반영, 세부 일정표는 시험 2개월 전 공개.
-- 컴퓨터활용능력 **지역 상공회의소별 시험 개설 일정**(날짜·좌석) — 접수 화면에서 확인 필요.
-- **시험장·시험 시간·빈자리접수** — 원서접수 화면에서 확인.
-- 사회복지사 2급 발급 수수료 50,000원 — 협회 안내 기준(협회 회원증·연회비 포함).
-- 2027년 시험일정은 시행기관 사정으로 바뀔 수 있음 — 접수 전 원문 재확인 안내를 화면·푸터·README에 명시.
+- 2027년 청년 응시료 지원(만 34세 이하 50%, 연 3회) — 2027년 공지 미확인, 수치 미표시(2026년 기준 제도).
+- 요양보호사 3~12월 월별 세부 시험일정 — 시행계획의 월별 기간만 반영.
+- 컴퓨터활용능력 지역 상공회의소별 시험 개설 일정.
+- 시험장·시험 시간·빈자리접수.
+- 사회복지사 2급 발급 수수료 50,000원 — 협회 안내 기준.
+- 2027년 시험일정은 시행기관 사정으로 바뀔 수 있음 — 접수 전 원문 재확인 안내.
 
-원문 22건 전체 목록은 [`/method/`](templates/method.html) 화면과 `data/official/certs.json`의 `sources`에 있습니다.
+원문 23건 전체 목록은 [`/method/#sources`](templates/method.html) 화면과 `data/official/certs.json`의 `sources`에 있습니다.
 
 ---
 
 ## 매주 자동 갱신 (`.github/workflows/sync-genrank.yml`)
 
 - 트리거: `cron: "0 23 * * 0"` (월요일 08:00 KST) · `workflow_dispatch`(수동) · `main` push(`data/genrank/**`, `docs/**`, `README.md`, `dist/**` 제외).
-- 권한: `contents: write`(데이터 커밋), `pages: write`, `id-token: write`(Pages 배포).
-- 순서: checkout → setup-python 3.12 → `pip install -r requirements.txt` → `actions/configure-pages@v5` → **Secret `GENRANK_API_KEY` 있으면 `python scripts/fetch_genrank.py`**(없으면 경고만 남기고 저장본 유지) → `SITE_URL=origin+base_path python build.py` → `python scripts/check_site.py --static` → `data/genrank` 변경 시 자동 커밋 → `upload-pages-artifact` → `deploy-pages`.
-- `data/genrank/**`가 `push` 트리거에서 빠져 있어 자동 커밋이 워크플로우를 다시 부르지 않습니다(무한 루프 방지).
+- 순서: checkout → setup-python 3.12 → `pip install -r requirements.txt` → `configure-pages` → Secret `GENRANK_API_KEY` 있으면 `fetch_genrank.py` → `SITE_URL=origin+base_path python build.py` → `check_site.py --static` → `data/genrank` 변경 시 자동 커밋 → Pages 배포.
+- `data/genrank/**`가 `push` 트리거에서 빠져 자동 커밋이 워크플로우를 다시 부르지 않습니다.
 
-### GitHub에 올리고 배포하는 절차
+### 다시 빌드·배포
 
-1. 저장소 만들기(예: `jeopsupyo`) 후 이 폴더(`projects/jeopsupyo/`)를 루트로 push. `.github/workflows/sync-genrank.yml` 이 함께 올라갑니다.
-2. GitHub 저장소 → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. **Settings → Secrets and variables → Actions → New repository secret**: 이름 `GENRANK_API_KEY`, 값 GenRank.com API 키(`grk_…`). — **등록 완료(2026-12-22)**. 키가 없어도 배포는 되며 샘플 데이터로 빌드됩니다 — 이 경우 상단에 샘플 띠가 보입니다.
-4. **Actions → sync-genrank → Run workflow** 로 한 번 수동 실행. `configure-pages` 가 `https://<계정>.github.io/<저장소>` 를 `SITE_URL` 로 넣습니다. — **`main` push 로 자동 실행 완료.**
-5. 배포 후 확인: 홈·`/schedule/`·`/method/`·`/cert/electrician-craftsman/`·`/?state=error`, `robots.txt`, `sitemap.xml`, `og/home.png`. — **https://projunyoung0-dev.github.io/jeopsupyo/ HTTP 200 확인.**
-6. 이후부터는 일요일 측정이 끝난 뒤 월요일 08:00 KST에 자동으로 새 주 데이터가 반영됩니다. 새 응답 원문에 낯선 한글 음절이 있어도 본문 글꼴(Noto Sans KR 서브셋)은 한글 전체를 포함하므로 깨지지 않습니다.
-
-### GenRank.com 개발 부문 출품 체크리스트 (다음 단계)
-
-- [x] `GENRANK_API_KEY` 발급(Google 로그인 + 전화 인증) 후 Secret 등록, `fetch_genrank.py` 실측 수집 확인 — **완료(2026-12-22)**
-- [x] GitHub 저장소 생성·push, Pages 배포, 배포 URL 확인 — **완료: https://projunyoung0-dev.github.io/jeopsupyo/**
-- [ ] 출품 폼: 배포 URL, GitHub 커밋 URL, 공개 시연 영상 URL, 이름·한 줄 설명 제출 (마감 2027-01-11 23:59)
-- [ ] 시연 영상 공개(예: YouTube·Drive 링크) — 아래 구성안 참고
-
-**시연 영상 구성안 (약 75초, 세로 9:16 권장)**
-
-1. 0:00–0:08 "AI가 추천한 자격증 1위, 접수는 언제·얼마일까?" → 모바일 홈 첫 화면, D-day 도장 클로즈업.
-2. 0:08–0:20 상황 칩을 '직장인 자기계발'로 바꾸면 순위·응시료·다음 접수가 통째로 바뀌는 화면. 예산 '6만 이하' + '선행 없음' 필터.
-3. 0:20–0:35 전기기능사 상세: AI 순위 → 2027 4회차 일정표 → 응시료 120,700원과 "지게차 실기의 4.2배" 비교 → 응시자격.
-4. 0:35–0:45 '내 접수표에 담기' → 홈 '내 접수표'의 합계·D-day → `.ics` 저장·PNG 카드 저장.
-5. 0:45–0:58 방법론: "AI가 말해 주지 않은 것" 낱말 규칙과 0/12, 공식 자료 22건 확인일, `?state=error` 오류 화면.
-6. 0:58–1:15 GitHub Actions가 월요일 08:00 KST에 새 측정 주를 받아 커밋·배포하는 화면과 `GENRANK_API_KEY` Secret(값은 가림), 마무리 아이콘.
+```bash
+cd projects/jeopsupyo
+pip install -r requirements.txt
+python build.py --site-url https://projunyoung0-dev.github.io/jeopsupyo --today 2026-12-23
+python scripts/check_site.py --static
+python scripts/check_site.py --browser
+python scripts/shots.py          # (루트 site-url 빌드로 캡처) → docs/shots/
+```
 
 ---
 
-## 품질 점검 결과 (2026-12-22, 실데이터 `mode: "api"` · `--today 2026-12-22` 빌드)
+## 품질 점검 결과 (2026-12-23, 실데이터 `mode: "api"` · `--today 2026-12-23` 빌드)
 
 ```
-$ python scripts/check_site.py
-[static] html pages checked: 31, sitemap urls: 30, ics: 21, og: 20
+$ python scripts/check_site.py --static
+[static] html pages checked: 34, sitemap urls: 33, ics: 21, og: 22
 [static] errors: 0
-[browser] checked 31 pages @390 + 5 pages @360/375/1280 + 3 states + filters + my list
+$ python scripts/check_site.py --browser
+[browser] checked 34 pages @390 + 8 pages @360/375/1280 + 3 states + builder + filters + my list + factcheck filters + theme
 [browser] min contrast: 4.63 (.stamp)
 [browser] errors: 0
 [check] OK
 ```
 
-- **가로 넘침 0**: 360·375·390·1280px 모두 `scrollWidth == innerWidth`. 360~390px 첫 화면에 제호·핵심 문장·상황 칩·다음 원서접수 D-day 배너·접수표 머리와 필터까지 들어오고, 표 첫 줄은 바로 아래에 이어집니다.
-- **콘솔 오류 0 · 실패 요청 0**: 모든 페이지에서 폰트(`/static/fonts/*.woff2`)·CSS·JS 로컬 로드, 외부 요청 없음(GenRank 링크는 클릭 전까지).
-- **명암비**: 점검한 모든 텍스트 요소 ≥ 4.63:1 (본문 16px 4.5 기준 통과). 도장 빨강 `#c8322b` on 종이 `#f4efe2` 4.63.
-- **상태 화면 3종**: `?state=empty` → "조건에 맞는 자격증이 없습니다", `?state=slow` → 2.6초 뒤 안내 문구 갱신, `?state=error` → "GenRank 데이터를 불러오지 못했습니다" + 마지막 저장본 안내. 닫기 시 URL 파라미터 제거.
-- **동작 검증**: 칩 전환 시 첫 행 `전기기능사 → SQLD`, 예산 6만+선행 없음 → 4종목, '추천 밖 더 보기' 시 증가, 자격증 상세에서 '담기' → `localStorage` 저장 → 홈 '내 접수표' 1건·합계 표시.
-- **ICS**: 21개 파일(전체 1 + 그룹 3 + 종목 17; 사회복지사 2급은 국가시험 없음이라 미생성) — VCALENDAR/VEVENT/DTSTART/CRLF 확인. 전기기능사 4회차 28개 이벤트(접수·필기·발표·실기접수·실기시험·최종발표).
-- **OG 이미지 20장**: 1200×630 PNG(홈·기본·종목 18), 종이+먹+도장 디자인. 모든 페이지 `og:image`·`og:title`·`og:description`·`canonical`·`lang=ko`·`h1` 1개.
-- **키 유출 0**: `dist/`·`data/`·`scripts/`·`templates/`·`static/`·`.github/` 전체에서 `grk_[A-Za-z0-9]{8,}` 0건.
-- **실데이터 경로 검증(목 서버)**: `fetch_genrank.py` → `mode: "api"` 데이터셋 → `build.py` → `check_site.py --static` 0 오류. 샘플 띠 없음, 칩 2개, 'AI가 말해 주지 않은 것' 실계산값 표시.
+- **정적 점검 34장**: 제목·설명·og:image·canonical·`lang=ko`·h1 1개·`출처: GenRank.com`·robots·sitemap·ICS·OG 크기·**API 키 `grk_…` 0건**·내부 링크·**GenRank 딥링크 존재**(홈 19개 브랜드 링크, 18종목 페이지 각각 브랜드·질문 링크, 질문 페이지 브랜드·카테고리 링크, 팩트체크 12건·모델 필터·정정 상자) — 오류 0.
+- **브라우저 점검**: 34페이지 @390px HTTP 200 · **가로 넘침 0**(360·375·390·1280) · **콘솔 오류 0 · 실패 요청 0**(외부 요청 0). 동작 검증: 직장인 칩 → 첫 행 컴퓨터활용능력 1급, 예산 6만+선행 없음 → 8종목, ‘추천 밖 더 보기’, 자격증 담기 → localStorage → 홈 내 접수표 1건, **수험표 생성기 top 3 → 예산 6만+선행 없음 → 직장인 칩 전환에도 목록 유지 · PNG/ICS/인쇄 버튼 노출**, **팩트체크 종류 필터(응시료 → 1건) · 모델 필터(네이버 AI탭 → 3건)**, **고대비 토글(다크 ↔ 기본)** — 오류 0.
+- **스크린샷 37장**: `overflow: 0`, `errors: []` 전부 (`docs/shots/report.json`).
+- **ICS 21개**: 전체 1 + 그룹 3 + 종목 17 (사회복지사 2급은 국가시험 없음) — VCALENDAR/VEVENT/DTSTART/CRLF.
+- **OG 22장**: 1200×630 PNG(홈·기본·팩트체크·발견·종목 18).
+- **빌드 타임 검증**: 주장 대조 12건 인용문이 응답 원문에 모두 존재(포함 검사) — 하나라도 없으면 빌드 실패.
 
 ---
 
@@ -205,26 +249,26 @@ $ python scripts/check_site.py
 
 ```
 projects/jeopsupyo/
-├─ build.py                     정적 사이트 빌더 (Jinja2 + Pillow; OG PNG·ICS·sitemap 생성)
-├─ requirements.txt / .gitignore
+├─ build.py                     정적 사이트 빌더 (Jinja2 + Pillow; OG·ICS·sitemap·JSON/CSV·성적표·집계)
 ├─ README.md
 ├─ data/
-│  ├─ official/certs.json       공식 자료 18종목 + 원문 22건 (수동 검증값, 확인일 2026-12-22)
-│  ├─ genrank/latest.json       현재 빌드에 쓰는 GenRank 데이터 (2026-12-20.json 과 동일, mode: api · sample-2026-52.json 은 레이아웃용 샘플)
+│  ├─ official/certs.json       공식 자료 18종목 + 원문 23건 (확인일 2026-12-22; 요양보호사 320시간 정정 2026-12-23)
+│  ├─ factcheck.json            AI 주장 대조 12건 (인용·판정·공식 값) — 손으로 큐레이션
+│  ├─ genrank/latest.json       현재 빌드 데이터 (2026-12-20.json 과 동일, mode: api)
 │  ├─ genrank/sample-2026-52.json
 │  ├─ questions.json            상황 칩 2개 · 공부 질문 3개 · 검색 설정
 │  └─ rules.json                'AI가 말해 주지 않은 것' 낱말 규칙 5개 항목
 ├─ scripts/
-│  ├─ fetch_genrank.py          API v2 수집 → data/genrank/{주}.json + latest.json (mode: api)
-│  ├─ check_site.py             --static / --browser 점검
-│  └─ shots.py                  Playwright 스크린샷 → docs/shots/
-├─ templates/                   base, home, cert, question, category, schedule, method, 404, macros, partials/state_panel
+│  ├─ fetch_genrank.py          API v2 수집 → data/genrank/{주}.json + latest.json
+│  ├─ check_site.py             --static / --browser 점검 (딥링크·수험표 생성기·필터·고대비 포함)
+│  └─ shots.py                  Playwright 스크린샷 37장 → docs/shots/ (390×844 · 1280×720 · 1280×900)
+├─ templates/                   base · home · cert · question · category · schedule · method · factcheck · findings · data · 404 · macros · partials/state_panel
 ├─ static/
-│  ├─ css/main.css              수험표/접수증 편집 타이포그래피 (종이·먹·네이비·도장 빨강·형광펜)
-│  ├─ js/app.js                 D-day(KST), 필터·정렬, 내 접수표(localStorage), .ics, PNG 카드, 상태 패널
-│  ├─ fonts/                    Noto Sans/Serif KR (한글 전체 서브셋 woff2) · Noto Sans Mono KR(숫자)
+│  ├─ css/main.css              디자인 토큰·컴포넌트·반응형·고대비·인쇄 CSS (약 940줄)
+│  ├─ js/app.js                 D-day, 필터, 내 접수표, 수험표 생성기, 성적표 필터, 복사, 고대비
+│  ├─ fonts/                    Noto Sans/Serif KR · Noto Sans Mono KR (woff2 서브셋, 자체 호스팅)
 │  └─ img/                      favicon.svg · paper-grain.png
-├─ docs/shots/                  스크린샷 25장 + report.json
+├─ docs/shots/                  스크린샷 37장 + report.json
 ├─ .github/workflows/sync-genrank.yml
 └─ dist/                        빌드 산출물 (gitignore)
 ```
@@ -233,22 +277,21 @@ projects/jeopsupyo/
 
 - 배경 `#f4efe2` 종이 + 미세한 종이결(`paper-grain.png`) · 먹 `#15161a` · 잉크 네이비 `#1d3a5f` · 형광펜 `#f4d35e` · 마감 도장 빨강 `#c8322b`.
 - 제목 = Noto Serif KR(명조) / 본문 = Noto Sans KR / 숫자·날짜 = Noto Sans Mono (전부 자체 호스팅 woff2, 외부 CDN 없음).
-- 괘선 표(2px 머리 + 1px 줄), 이중선 머리, 절취선(`border-top: 3px double`), 기울어진 빨간 도장(`D-14`·`접수 중`·`2027`), 형광펜 밑줄 링크.
-- **금지 요소 없음**: 보라/파랑 그라데이션 ✗ · 이모지 아이콘 ✗(문자 기호 `▸ · ↗`만) · 색 띠 카드 ✗ · 카드 격자 ✗ · 유리 상자(blur) ✗ · 빈 수식어("AI 기반·한눈에·인사이트·스마트한") ✗.
-- 터치 대상 최소 44px(버튼·칩·nav·요약), `:focus-visible` 2px 네이비 윤곽, `prefers-reduced-motion`, 표 캡션·`aria-label`·`aria-pressed`·`aria-live` 상태 안내, 404 `noindex`.
+- 괘선 표(2px 머리 + 1px 줄), 이중선 머리, 절취선(`border-top: 3px double`), 기울어진 빨간 도장(`D-14`·`접수 중`·`2027`·`팩트체크 영수증`).
+- 고대비 모드는 같은 레이아웃에서 변수만 바꿔 검은 바탕·밝은 먹·밝은 도장 빨강으로 전환(헤더 버튼, `localStorage`).
 
 ## 한계
 
-- **AI 추천 데이터는 GenRank.com API v2 실측값(2026-W52 · 2026-12-20 측정)** 입니다. 다만 점수(`score`)는 `/questions/{slug}/results` 응답에 없어 질문 페이지에서 `—` 로 두고, 순위는 `/questions/{slug}/history`의 최신 주 교차모델 포인트에서 가져옵니다(동점 순위 다수). 공식 일정·응시료·응시자격은 실제 값입니다.
-- GenRank.com 실측 순위에는 동점자(같은 순위)가 여러 종목 있습니다. 표 정렬은 순위 → 응시료 순입니다.
-- 'AI가 말해 주지 않은 것'은 낱말 검색입니다. 다른 자격증을 두고 한 말일 수 있고, 낱말이 없다고 AI가 모른다는 뜻이 아닙니다 — 화면에 같은 한계를 적어 두었습니다.
-- 자격증 이름이 GenRank 엔티티와 정확히 일치하지 않으면(예: 별칭) 접수표 연결이 빠지고 "2027 접수표에 없는 이름"으로 표시됩니다. `data/official/certs.json`의 `aliases`로 보완합니다.
+- **AI 추천 데이터는 GenRank.com API v2 실측값(2026-W52 · 2026-12-20 측정)** 입니다. 질문별 응답은 API v2가 준 모델별 1건(총 36건)이며, genrank.com 화면의 24답변 집계와 순위가 조금 다를 수 있습니다(순위는 `history` 최신 주 교차모델 포인트).
+- ‘말한 것/말하지 않은 것’은 낱말 검색입니다. 낱말이 없다고 AI가 모른다는 뜻이 아니고, 있어도 다른 자격증을 두고 한 말일 수 있습니다.
+- 주장 대조 12건은 응답 원문에서 숫자·조건이 분명한 문장만 사람이 골라 공식 값과 짝지은 것입니다(자동 판정 아님).
+- 자격증 이름이 GenRank 엔티티와 정확히 일치하지 않으면(별칭) 접수표 연결이 빠지고 "2027 접수표에 없는 이름"으로 표시됩니다. `aliases`로 보완합니다.
 - 요양보호사·사회복지사 2급·주택관리사·민간자격은 법적 성격과 시험 구조가 달라 같은 잣대로 비교하지 않았습니다(표기만 나란히).
-- 시험 일정·응시료는 2026-12-22 확인값입니다. 접수 전 시행기관 원문 확인이 필요합니다.
+- 시험 일정·응시료는 2026-12-22 확인값(요양보호사 교육시간 2026-12-23 재검증)입니다. 접수 전 시행기관 원문 확인이 필요합니다.
 
 ## 출처와 크레딧
 
 - AI 추천 데이터: **GenRank.com** API v2 (한국어 에디션) — 모든 수치 옆/푸터에 `출처: GenRank.com` 표기. 전체 인덱스 재배포나 사이트 HTML 스크래핑 없음.
-- 공식 자료: 한국산업인력공단 큐넷(Q-net) 공고 제2026-195호·제2026-229호·제2026-192호, 한국보건의료인국가시험원 제2026-127호, 법제처 노인복지법 시행규칙 별표 10의2, 국가평생교육진흥원·한국사회복지사협회, 한국데이터산업진흥원(데이터자격검정), 대한상공회의소, 한국세무사회, 삼일회계법인 — 22건 전체 링크는 `data/official/certs.json`.
+- 공식 자료: 한국산업인력공단 큐넷(Q-net) 공고 제2026-195호·제2026-229호·제2026-192호, 한국보건의료인국가시험원 제2026-127호, 법제처 노인복지법 시행규칙 별표 10의2(2024-01-01 개정), 국가평생교육진흥원·한국사회복지사협회, 한국데이터산업진흥원(데이터자격검정), 대한상공회의소, 한국세무사회, 삼일회계법인 — 23건 전체 링크는 `data/official/certs.json`.
 - 글꼴: Noto Sans KR / Noto Serif KR / Noto Sans Mono KR (SIL Open Font License 1.1, 서브셋 재배포).
 - 제작: 개인 출품작 《접수표》 2026.

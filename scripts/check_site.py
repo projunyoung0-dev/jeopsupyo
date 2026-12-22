@@ -116,13 +116,16 @@ def check_static(report: dict) -> list[str]:
     must = ["index.html", "404.html", "robots.txt", "sitemap.xml", "static/css/main.css", "static/js/app.js",
             "static/fonts/NotoSansKR-Regular.subset.woff2", "static/fonts/NotoSerifKR-Regular.subset.woff2",
             "static/fonts/NotoSansMonoKR-Regular.subset.woff2", "static/img/paper-grain.png", "static/img/favicon.svg",
-            "ics/all-2027.ics", "og/home.png", "og/default.png"]
+            "ics/all-2027.ics", "og/home.png", "og/default.png", "og/factcheck.png", "og/findings.png",
+            "factcheck/index.html", "findings/index.html", "data/index.html",
+            "data/factcheck.json", "data/claims.csv", "data/model-scorecard.csv", "data/findings.json", "data/findings.csv"]
     for m in must:
         if not (DIST / m).is_file():
             err(f"missing {m}")
 
     pages = ["/"] + report["pages"]["certs"] + report["pages"]["questions"] + report["pages"]["categories"] + \
-            [report["pages"]["schedule"], report["pages"]["method"]]
+            [report["pages"]["schedule"], report["pages"]["method"], report["pages"]["factcheck"],
+             report["pages"]["findings"], report["pages"]["data"]]
     html_files = [DIST / "index.html"] + [DIST / resolve_internal(p) for p in pages[1:]] + [DIST / "404.html"]
 
     # 2) HTML 메타·본문
@@ -190,12 +193,39 @@ def check_static(report: dict) -> list[str]:
 
     # 3) 홈 페이지 핵심 요소
     home = (DIST / "index.html").read_text(encoding="utf-8")
-    for needle in ["AI가 뽑은 자격증 1위", "2027년 접수표로", "출처: GenRank.com", "2026-W52",
-                   'data-chip="midlife"', 'data-chip="worker"', 'id="jeopsu-table"', "?state=empty", "?state=error"]:
+    for needle in ["AI가 놓친 2027 접수", "D-day", "한 장의 수험표로", "출처: GenRank.com", "2026-W52",
+                   'data-chip="midlife"', 'data-chip="worker"', 'id="jeopsu-table"', "?state=empty", "?state=error",
+                   "팩트체크 영수증", 'id="suheom"', 'id="b-noprereq"', 'id="suheom-png"', 'id="suheom-ics"',
+                   "genrank.com/ko-kr/q/", "genrank.com/ko-kr/e/", "genrank.com/ko-kr/c/"]:
         if needle not in home:
             err(f"index.html: missing '{needle}'")
     if home.count('class="jrow"') < 12:
         err("index.html: cert rows < 12")
+    if home.count("genrank.com/ko-kr/e/") < 12:
+        err(f"index.html: GenRank entity links too few ({home.count('genrank.com/ko-kr/e/')})")
+
+    # 3-2) 팩트체크 · 발견 · 내려받기 페이지
+    fc_html = (DIST / "factcheck" / "index.html").read_text(encoding="utf-8")
+    for needle in ["AI 6곳 성적표", 'id="scorecard-table"', 'id="claims"', 'data-claim-type="fee"',
+                   'data-model-filter="Naver AI Tab"', "genrank.com/ko-kr/q/", "genrank.com/methodology",
+                   'id="correction"', "320시간"]:
+        if needle not in fc_html:
+            err(f"factcheck: missing '{needle}'")
+    if fc_html.count('class="claim claim--') < 12:
+        err(f"factcheck: claims < 12 ({fc_html.count('class=\"claim claim--')})")
+    fd_html = (DIST / "findings" / "index.html").read_text(encoding="utf-8")
+    for needle in ["발견 1", "발견 5", "data-copy-target=", "genrank.com/ko-kr/q/", "/data/findings.json"]:
+        if needle not in fd_html:
+            err(f"findings: missing '{needle}'")
+    for f in ("factcheck.json", "claims.csv", "model-scorecard.csv", "findings.json", "findings.csv"):
+        if not (DIST / "data" / f).is_file() or (DIST / "data" / f).stat().st_size < 200:
+            err(f"data/{f}: missing or tiny")
+    try:
+        j = json.loads((DIST / "data" / "factcheck.json").read_text(encoding="utf-8"))
+        if len(j.get("claims", [])) < 10 or len(j.get("scorecard", [])) != 6:
+            err("data/factcheck.json: claims/scorecard count")
+    except Exception as e:
+        err(f"data/factcheck.json: parse failed {e}")
 
     # 3-1) CSS 안의 상대 자산(폰트·배경) 확인 — 하위 경로 배포에서도 맞아야 한다
     for css_file in sorted((DIST / "static" / "css").glob("*.css")):
@@ -215,6 +245,10 @@ def check_static(report: dict) -> list[str]:
         h = (DIST / resolve_internal(u)).read_text(encoding="utf-8")
         if "genrank.com" not in h:
             err(f"{u}: no genrank link")
+        if "genrank.com/ko-kr/e/" not in h:
+            err(f"{u}: no GenRank entity deep link")
+        if "genrank.com/ko-kr/q/" not in h:
+            err(f"{u}: no GenRank question deep link")
         if ".ics" not in h and "/cert/social-worker-2/" not in u:
             err(f"{u}: no .ics link")
         if "응시료" not in h or "응시자격" not in h or "2027 접수표" not in h:
@@ -223,6 +257,8 @@ def check_static(report: dict) -> list[str]:
         h = (DIST / resolve_internal(u)).read_text(encoding="utf-8")
         if "genrank.com" not in h or "GenRank.com 원문" not in h:
             err(f"{u}: missing GenRank original link")
+        if "genrank.com/ko-kr/e/" not in h or "genrank.com/ko-kr/c/" not in h:
+            err(f"{u}: missing GenRank entity/category deep link")
 
     # 5) robots / sitemap / ics / og
     robots = (DIST / "robots.txt").read_text(encoding="utf-8")
@@ -358,7 +394,8 @@ def check_browser(report: dict) -> list[str]:
     exe = os.environ.get("CHROME_PATH", DEFAULT_CHROME)
 
     pages = ["/"] + report["pages"]["certs"] + report["pages"]["questions"] + report["pages"]["categories"] + \
-            [report["pages"]["schedule"], report["pages"]["method"], "/404.html"]
+            [report["pages"]["schedule"], report["pages"]["method"], report["pages"]["factcheck"],
+             report["pages"]["findings"], report["pages"]["data"], "/404.html"]
 
     CONTRAST_JS = r"""
     () => {
@@ -441,7 +478,8 @@ def check_browser(report: dict) -> list[str]:
 
         # 2) 다른 폭에서 넘침 확인 (360, 375, 1280)
         for w, h in [(360, 800), (375, 812), (1280, 900)]:
-            for path in ["/", "/cert/electrician-craftsman/", "/q/learning-best-general-2/", "/schedule/", "/method/"]:
+            for path in ["/", "/cert/electrician-craftsman/", "/q/learning-best-general-2/", "/schedule/", "/method/",
+                         "/factcheck/", "/findings/", "/data/"]:
                 ctx, page, errs, resp = open_page(path, w, h)
                 m = page.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth})")
                 if m["sw"] > m["iw"]:
@@ -498,11 +536,68 @@ def check_browser(report: dict) -> list[str]:
             errors.append(f"my list on home: count={cnt} items={my_items}")
         ctx.close()
 
+        # 6) 첫 화면 수험표 만들기 (상황·예산·선행 → top 3, PNG/ICS/인쇄 버튼)
+        ctx, page, errs, resp = open_page("/")
+        n_top = page.evaluate("() => document.querySelectorAll('#suheom-list li').length")
+        if n_top != 3:
+            errors.append(f"builder: default top items {n_top} != 3")
+        first_name = page.evaluate("() => { const a = document.querySelector('#suheom-list .suheom__name'); return a ? a.textContent : null; }")
+        if not first_name:
+            errors.append("builder: no first name")
+        page.click(".bchip[data-budget='60000']")
+        page.check("#b-noprereq")
+        page.wait_for_timeout(200)
+        names = page.evaluate("() => Array.from(document.querySelectorAll('#suheom-list .suheom__name')).map(a => a.textContent)")
+        if not names:
+            errors.append("builder: empty after budget+noprereq")
+        if page.is_hidden("#suheom-png") or page.is_hidden("#suheom-ics") or page.is_hidden("#suheom-print"):
+            errors.append("builder: action buttons hidden")
+        page.click(".chip[data-chip='worker']")
+        page.wait_for_timeout(200)
+        w_first = page.evaluate("() => { const a = document.querySelector('#suheom-list .suheom__name'); return a ? a.textContent : null; }")
+        if not w_first:
+            errors.append("builder: worker chip cleared list")
+        ctx.close()
+
+        # 7) 팩트체크 필터·모델 필터
+        ctx, page, errs, resp = open_page("/factcheck/")
+        total_claims = page.evaluate("() => document.querySelectorAll('#claim-list .claim').length")
+        if total_claims < 12:
+            errors.append(f"factcheck: claims {total_claims} < 12")
+        page.click("[data-claim-type='fee']")
+        page.wait_for_timeout(150)
+        vis = page.evaluate("() => Array.from(document.querySelectorAll('#claim-list .claim')).filter(a => !a.hidden).length")
+        if vis != 1:
+            errors.append(f"factcheck: fee filter shows {vis} claims (expect 1)")
+        page.click("[data-claim-type='all']")
+        page.click(".modelbtn[data-model-filter='Naver AI Tab']")
+        page.wait_for_timeout(150)
+        vis2 = page.evaluate("() => Array.from(document.querySelectorAll('#claim-list .claim')).filter(a => !a.hidden).length")
+        if vis2 != 3:
+            errors.append(f"factcheck: Naver AI Tab filter shows {vis2} claims (expect 3)")
+        if errs:
+            errors.append(f"factcheck: console errors {errs[:2]}")
+        ctx.close()
+
+        # 8) 고대비 토글
+        ctx, page, errs, resp = open_page("/")
+        page.click("#theme-toggle")
+        page.wait_for_timeout(100)
+        th = page.evaluate("() => document.documentElement.getAttribute('data-theme')")
+        if th != "dark":
+            errors.append(f"theme toggle: data-theme={th}")
+        page.click("#theme-toggle")
+        page.wait_for_timeout(100)
+        th2 = page.evaluate("() => document.documentElement.getAttribute('data-theme')")
+        if th2 is not None:
+            errors.append(f"theme toggle: did not revert ({th2})")
+        ctx.close()
+
         browser.close()
     srv.shutdown()
     if base_path:
         shutil.rmtree(serve_root, ignore_errors=True)
-    print(f"[browser] checked {len(pages)} pages @390 + 5 pages @360/375/1280 + 3 states + filters + my list")
+    print(f"[browser] checked {len(pages)} pages @390 + 8 pages @360/375/1280 + 3 states + builder + filters + my list + factcheck filters + theme")
     print(f"[browser] min contrast: {min_contrast['ratio']} ({min_contrast['sel']})")
     print(f"[browser] errors: {len(errors)}")
     for e in errors[:40]:

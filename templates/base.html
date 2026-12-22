@@ -42,12 +42,15 @@
     <div class="masthead__meta">
       <span class="masthead__today">오늘 <time id="today-date" datetime="{{ today }}">{{ today_long }}</time></span>
       <span class="masthead__week">측정 {{ gr.week_code }} · {{ gr.week_start }} · 출처: GenRank.com</span>
+      <button class="theme-btn" type="button" id="theme-toggle" aria-pressed="false" title="고대비(검은 바탕) 화면으로 전환">고대비</button>
     </div>
   </div>
   <nav class="nav" aria-label="주요 메뉴">
     <a href="{{ bp }}/"{% if page_key == 'home' %} aria-current="page"{% endif %}>접수표</a>
+    <a href="{{ bp }}/factcheck/"{% if page_key == 'factcheck' %} aria-current="page"{% endif %}>팩트체크</a>
+    <a href="{{ bp }}/findings/"{% if page_key == 'findings' %} aria-current="page"{% endif %}>발견</a>
     <a href="{{ bp }}/schedule/"{% if page_key == 'schedule' %} aria-current="page"{% endif %}>일정표</a>
-    <a href="{{ bp }}/method/"{% if page_key == 'method' %} aria-current="page"{% endif %}>방법론·데이터</a>
+    <a href="{{ bp }}/method/"{% if page_key == 'method' %} aria-current="page"{% endif %}>방법론</a>
     <a href="{{ bp }}/#my" data-my-link>내 접수표 <span class="nav-count" id="nav-my-count" aria-label="담은 자격증 수">0</span></a>
   </nav>
 </header>
@@ -65,9 +68,12 @@
     <div class="colophon__links">
       <p class="colophon__label">원문과 근거</p>
       <ul>
+        <li><a href="{{ bp }}/factcheck/">AI 6곳 성적표 · 주장 대조</a></li>
+        <li><a href="{{ bp }}/findings/">6모델 36응답에서 찾은 발견 5건</a></li>
+        <li><a href="{{ bp }}/data/">내려받기 (JSON · CSV)</a></li>
         <li><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com 한국어 에디션</a></li>
+        <li><a href="https://www.genrank.com/methodology" target="_blank" rel="noopener">GenRank.com 방법론</a></li>
         <li><a href="{{ bp }}/method/#sources">공식 자료 {{ sources_count }}건과 확인일</a></li>
-        <li><a href="{{ bp }}/schedule/">2027 접수 달력</a></li>
         <li><a href="{{ bp }}/method/#rules">'AI가 말해 주지 않은 것' 세는 규칙</a></li>
       </ul>
       <p class="colophon__label">화면 상태 시험</p>

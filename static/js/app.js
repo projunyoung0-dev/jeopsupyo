@@ -127,7 +127,7 @@
         row.querySelectorAll("[data-ai-for]").forEach(function (el) {
           el.hidden = el.getAttribute("data-ai-for") !== state.chip;
         });
-        var qlink = row.querySelector(".jai a");
+        var qlink = row.querySelector(".js-gr-q");
         if (qlink) {
           var q = row.getAttribute("data-q-" + state.chip);
           if (q) qlink.href = q;
@@ -328,7 +328,8 @@
   }
 
   // ------------------------------------------------------------ share card (canvas 1080x1350)
-  function drawShareCard(slugs, filename) {
+  function drawShareCard(slugs, filename, opts) {
+    opts = opts || {};
     var canvas = document.createElement("canvas");
     canvas.width = 1080; canvas.height = 1350;
     var ctx = canvas.getContext("2d");
@@ -354,13 +355,14 @@
     ctx.fillText("측정 " + ((JEOPSU.week && JEOPSU.week.code) || "") + " · 출처: GenRank.com", 1016, 80);
     ctx.textAlign = "left";
 
-    var title = slugs.length === 1 && JEOPSU.certs[slugs[0]] ? JEOPSU.certs[slugs[0]].name : "내 접수표";
+    var title = opts.heading || (slugs.length === 1 && JEOPSU.certs[slugs[0]] ? JEOPSU.certs[slugs[0]].name : "내 접수표");
     ctx.fillStyle = INK;
     var tsize = title.length > 14 ? 68 : 84;
     ctx.font = font(700, tsize, SERIF);
     ctx.fillText(title, 64, 206);
     ctx.fillStyle = SOFT; ctx.font = font(400, 28, SANS);
-    ctx.fillText((slugs.length === 1 ? "2027년 접수표" : "담은 자격증 " + slugs.length + "종목 · 2027년 접수표") + " · " + today.getUTCFullYear() + ". " + (today.getUTCMonth() + 1) + ". " + today.getUTCDate() + ".(" + WD[today.getUTCDay()] + ")", 64, 206 + tsize + 18);
+    var subline = opts.sub || ((slugs.length === 1 ? "2027년 접수표" : "담은 자격증 " + slugs.length + "종목 · 2027년 접수표") + " · " + today.getUTCFullYear() + ". " + (today.getUTCMonth() + 1) + ". " + today.getUTCDate() + ".(" + WD[today.getUTCDay()] + ")");
+    ctx.fillText(subline, 64, 206 + tsize + 18);
 
     // stamp
     ctx.save();
@@ -477,11 +479,281 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
   }
 
+  // ------------------------------------------------------------ exam slip builder (first screen)
+  function certList() {
+    var out = [];
+    Object.keys(JEOPSU.certs || {}).forEach(function (slug) {
+      var c = JEOPSU.certs[slug];
+      if (!c) return;
+      out.push({ slug: slug, c: c });
+    });
+    return out;
+  }
+
+  function initBuilder() {
+    var box = document.getElementById("suheom");
+    if (!box) return;
+    var listEl = document.getElementById("suheom-list");
+    var totalEl = document.getElementById("suheom-total");
+    var condEl = document.getElementById("suheom-cond");
+    var emptyEl = document.getElementById("suheom-empty");
+    var chips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-chip]"));
+    var budgetBtns = Array.prototype.slice.call(document.querySelectorAll(".bchip[data-budget]"));
+    var noPre = document.getElementById("b-noprereq");
+    var params = new URLSearchParams(location.search);
+    var state = {
+      chip: params.get("aud") || (chips[0] ? chips[0].getAttribute("data-chip") : "midlife"),
+      budget: params.get("budget") || "all",
+      nopreq: params.get("nopreq") === "1"
+    };
+    if (chips.every(function (c) { return c.getAttribute("data-chip") !== state.chip; }) && chips[0]) state.chip = chips[0].getAttribute("data-chip");
+    if (budgetBtns.every(function (b) { return b.getAttribute("data-budget") !== state.budget; })) state.budget = "all";
+    if (noPre && state.nopreq) noPre.checked = true;
+    var topSlugs = [];
+
+    function labelOf(el) { return (el.textContent || "").replace(/^▸\s*/, "").trim(); }
+
+    function syncControls() {
+      chips.forEach(function (c) {
+        var on = c.getAttribute("data-chip") === state.chip;
+        c.classList.toggle("is-active", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      budgetBtns.forEach(function (b) {
+        var on = b.getAttribute("data-budget") === state.budget;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      try {
+        var u = new URL(location.href);
+        if (state.chip) u.searchParams.set("aud", state.chip);
+        if (state.budget !== "all") u.searchParams.set("budget", state.budget); else u.searchParams.delete("budget");
+        if (state.nopreq) u.searchParams.set("nopreq", "1"); else u.searchParams.delete("nopreq");
+        history.replaceState(null, "", u.toString());
+      } catch (e) { /* noop */ }
+    }
+
+    function pick() {
+      var today = kstToday();
+      var rows = certList().filter(function (it) {
+        var c = it.c;
+        var r = c.rank ? c.rank[state.chip] : null;
+        if (r === null || r === undefined) return false;
+        if (state.budget !== "all") {
+          if (c.feeTotal === null || c.feeTotal === undefined) return false;
+          if (Number(c.feeTotal) > Number(state.budget)) return false;
+        }
+        if (state.nopreq && c.prereq) return false;
+        return true;
+      });
+      rows.sort(function (a, b) {
+        var ra = a.c.rank[state.chip], rb = b.c.rank[state.chip];
+        var fa = a.c.feeTotal == null ? 1e12 : a.c.feeTotal;
+        var fb = b.c.feeTotal == null ? 1e12 : b.c.feeTotal;
+        return ra - rb || fa - fb || a.c.name.localeCompare(b.c.name);
+      });
+      return rows.slice(0, 3);
+    }
+
+    function nextRegText(c, today) {
+      var nr = nextRegOf(c, today);
+      if (!nr) return "2027 일정 없음";
+      if (nr.ongoing) return "접수 중 · " + mdText(nr.e.start) + "~" + mdText(nr.e.end) + " · " + ddayText(nr.e.end, today) + " 마감";
+      return mdText(nr.e.start) + " 접수 시작 · " + ddayText(nr.e.start, today);
+    }
+
+    function render() {
+      var today = kstToday();
+      var picked = pick();
+      topSlugs = picked.map(function (x) { return x.slug; });
+      if (listEl) {
+        listEl.textContent = "";
+        picked.forEach(function (x, i) {
+          var c = x.c;
+          var li = document.createElement("li");
+          li.className = "suheom__item";
+          var no = document.createElement("span"); no.className = "suheom__rank"; no.textContent = String(i + 1);
+          var body = document.createElement("span"); body.className = "suheom__body";
+          var a = document.createElement("a"); a.className = "suheom__name"; a.href = c.url; a.textContent = c.name;
+          var meta = document.createElement("span"); meta.className = "suheom__meta";
+          meta.textContent = c.feeText + (c.feeTotal ? "" : " · 발급 별도") + " · " + nextRegText(c, today);
+          var gr = document.createElement("a"); gr.className = "suheom__gr"; gr.target = "_blank"; gr.rel = "noopener";
+          gr.href = (c.genrankQ && c.genrankQ[state.chip]) || c.genrankE || "https://www.genrank.com/ko-kr";
+          gr.textContent = "GenRank " + (c.rank[state.chip]) + "위";
+          body.appendChild(a); body.appendChild(meta); body.appendChild(gr);
+          li.appendChild(no); li.appendChild(body);
+          listEl.appendChild(li);
+        });
+      }
+      var total = 0, soonest = null, soonestName = "";
+      picked.forEach(function (x) {
+        if (x.c.feeTotal) total += x.c.feeTotal;
+        var nr = nextRegOf(x.c, today);
+        var d = nr ? (nr.ongoing ? nr.e.end : nr.e.start) : null;
+        if (d && (soonest === null || d < soonest)) { soonest = d; soonestName = x.c.name; }
+      });
+      if (totalEl) {
+        totalEl.textContent = picked.length ? ("응시료 합계 " + won(total) + " · 가장 급한 접수 " + soonestName + " " + mdText(soonest) + " " + ddayText(soonest, today)) : "";
+      }
+      if (emptyEl) emptyEl.hidden = picked.length > 0;
+      if (condEl) {
+        var parts = [labelOf(chips.filter(function (c) { return c.getAttribute("data-chip") === state.chip; })[0] || chips[0] || document.createElement("span"))];
+        var bb = budgetBtns.filter(function (b) { return b.getAttribute("data-budget") === state.budget; })[0];
+        parts.push("예산 " + (bb ? labelOf(bb) : "상관없음"));
+        parts.push(state.nopreq ? "선행 없음" : "선행 무관");
+        condEl.textContent = parts.join(" · ");
+      }
+    }
+
+    chips.forEach(function (c) {
+      c.addEventListener("click", function () { state.chip = c.getAttribute("data-chip"); syncControls(); render(); });
+    });
+    budgetBtns.forEach(function (b) {
+      b.addEventListener("click", function () { state.budget = b.getAttribute("data-budget"); syncControls(); render(); });
+    });
+    if (noPre) noPre.addEventListener("change", function () { state.nopreq = noPre.checked; syncControls(); render(); });
+
+    var pngBtn = document.getElementById("suheom-png");
+    if (pngBtn) pngBtn.addEventListener("click", function () {
+      if (!topSlugs.length) { toast("조건에 맞는 자격증이 없습니다."); return; }
+      drawShareCard(topSlugs, "jeopsupyo-suheompyo.png", {
+        heading: "2027 수험표",
+        sub: (condEl ? condEl.textContent : "") + " · " + todayText()
+      });
+    });
+    var icsBtn = document.getElementById("suheom-ics");
+    if (icsBtn) icsBtn.addEventListener("click", function () {
+      if (!topSlugs.length) { toast("조건에 맞는 자격증이 없습니다."); return; }
+      downloadBlob(new Blob([buildICS(topSlugs)], { type: "text/calendar;charset=utf-8" }), "jeopsupyo-suheompyo-2027.ics");
+      toast("수험표 " + topSlugs.length + "종목 일정을 .ics로 저장했습니다.");
+    });
+    var printBtn = document.getElementById("suheom-print");
+    if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+    var addBtn = document.getElementById("suheom-add");
+    if (addBtn) addBtn.addEventListener("click", function () {
+      if (!topSlugs.length) { toast("조건에 맞는 자격증이 없습니다."); return; }
+      var list = loadMy();
+      var added = 0;
+      topSlugs.forEach(function (s) { if (list.indexOf(s) < 0) { list.push(s); added += 1; } });
+      saveMy(list); renderMy();
+      toast(added ? ("수험표 " + topSlugs.length + "종목 중 " + added + "종목을 내 접수표에 담았습니다.") : "이미 모두 담겨 있습니다.");
+    });
+
+    syncControls();
+    render();
+  }
+
+  function todayText() {
+    var t = kstToday();
+    return t.getUTCFullYear() + ". " + (t.getUTCMonth() + 1) + ". " + t.getUTCDate() + ".(" + WD[t.getUTCDay()] + ")";
+  }
+
+  // ------------------------------------------------------------ factcheck page
+  function initFactcheck() {
+    var listEl = document.getElementById("claim-list");
+    if (!listEl) return;
+    var articles = Array.prototype.slice.call(listEl.querySelectorAll(".claim"));
+    var typeBtns = Array.prototype.slice.call(document.querySelectorAll("[data-claim-type]"));
+    var modelBtns = Array.prototype.slice.call(document.querySelectorAll(".modelbtn[data-model-filter]"));
+    var resetBtn = document.getElementById("claim-filter-reset");
+    var stateEl = document.getElementById("claim-filter-state");
+    var noneEl = document.getElementById("claim-none");
+    var state = { type: "all", model: null };
+
+    function apply() {
+      var shown = 0;
+      articles.forEach(function (a) {
+        var okType = state.type === "all" || a.getAttribute("data-claim-type") === state.type;
+        var okModel = !state.model || a.getAttribute("data-claim-model") === state.model;
+        var on = okType && okModel;
+        a.hidden = !on;
+        if (on) shown += 1;
+      });
+      typeBtns.forEach(function (b) {
+        if (b.id === "claim-filter-reset") return;
+        var on = b.getAttribute("data-claim-type") === state.type;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      modelBtns.forEach(function (b) {
+        var on = b.getAttribute("data-model-filter") === state.model;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      if (resetBtn) resetBtn.hidden = !state.model;
+      if (stateEl) stateEl.textContent = shown + "건" + (state.model ? " · " + state.model : "");
+      if (noneEl) noneEl.hidden = shown > 0;
+    }
+    typeBtns.forEach(function (b) {
+      if (b.id === "claim-filter-reset") return;
+      b.addEventListener("click", function () { state.type = b.getAttribute("data-claim-type"); apply(); });
+    });
+    modelBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = b.getAttribute("data-model-filter");
+        state.model = state.model === m ? null : m;
+        apply();
+        var target = document.getElementById("claims");
+        if (target && state.model) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () { state.model = null; apply(); });
+    apply();
+  }
+
+  // ------------------------------------------------------------ copy buttons
+  function initCopy() {
+    document.querySelectorAll(".copy-btn[data-copy-target]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var el = document.getElementById(btn.getAttribute("data-copy-target"));
+        if (!el) return;
+        var text = el.textContent.trim();
+        var done = function () { toast("공유 문구를 복사했습니다."); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+        } else { fallbackCopy(text, done); }
+      });
+    });
+  }
+  function fallbackCopy(text, done) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done();
+    } catch (e) { toast("복사하지 못했습니다. 문구를 길게 눌러 선택해 주세요."); }
+  }
+
+  // ------------------------------------------------------------ high-contrast theme
+  function initTheme() {
+    var btn = document.getElementById("theme-toggle");
+    if (!btn) return;
+    var KEY = "jeopsupyo.theme";
+    function setTheme(t) {
+      if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else document.documentElement.removeAttribute("data-theme");
+      btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      btn.textContent = t === "dark" ? "기본 화면" : "고대비";
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) { /* noop */ }
+    setTheme(saved === "dark" ? "dark" : "light");
+    btn.addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      var next = cur === "dark" ? "light" : "dark";
+      setTheme(next);
+      try { localStorage.setItem(KEY, next); } catch (e) { /* noop */ }
+    });
+  }
+
   function init() {
     initDates();
     initTable();
     initMy();
     initState();
+    initBuilder();
+    initFactcheck();
+    initCopy();
+    initTheme();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

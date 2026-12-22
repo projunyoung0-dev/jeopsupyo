@@ -14,14 +14,18 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import html
+import io
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import quote as urlquote
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
@@ -37,6 +41,26 @@ KST = ZoneInfo("Asia/Seoul")
 WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"]
 SITE_NAME = "접수표"
 TAGLINE = "AI가 뽑은 자격증 1위, 2027년 접수표로."
+
+GENRANK = "https://www.genrank.com"
+GR_METHODOLOGY_URL = f"{GENRANK}/methodology"
+
+
+def gr_q_url(slug: str) -> str:
+    return f"{GENRANK}/ko-kr/q/{slug}"
+
+
+def gr_e_url(slug: str) -> str:
+    """GenRank.com 브랜드(자격증) 엔티티 페이지. 한글 slug를 퍼센트 인코딩한다."""
+    return f"{GENRANK}/ko-kr/e/{urlquote(str(slug), safe='')}"
+
+
+def gr_c_url(key: str) -> str:
+    return f"{GENRANK}/ko-kr/c/{key}"
+
+
+def norm_name(s: str) -> str:
+    return re.sub(r"[\s()\[\]·・,.\-]+", "", (s or "")).lower()
 
 
 # ---------------------------------------------------------------- formatting
@@ -327,6 +351,29 @@ def make_ics(events: list[dict], calname: str, site_url: str) -> str:
     return "\r\n".join(out) + "\r\n"
 
 
+# ---------------------------------------------------------------- claims / scorecard
+def make_cert_matcher(certs: list[dict]):
+    amap: dict[str, str] = {}
+    for c in certs:
+        for a in [c["name"]] + c.get("aliases", []):
+            k = norm_name(a)
+            if k:
+                amap.setdefault(k, c["slug"])
+
+    def match(name: str):
+        k = norm_name(name)
+        if not k:
+            return None
+        if k in amap:
+            return amap[k]
+        for alias, slug in amap.items():
+            if len(alias) >= 4 and (alias in k or k in alias):
+                return slug
+        return None
+
+    return match
+
+
 # ---------------------------------------------------------------- main build
 def build(site_url: str, today: date | None = None):
     today = today or today_kst()
@@ -338,6 +385,7 @@ def build(site_url: str, today: date | None = None):
     official = json.loads((DATA / "official" / "certs.json").read_text(encoding="utf-8"))
     rules = json.loads((DATA / "rules.json").read_text(encoding="utf-8"))
     qcfg = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
+    factcheck = json.loads((DATA / "factcheck.json").read_text(encoding="utf-8"))
     gr = json.loads((DATA / "genrank" / "latest.json").read_text(encoding="utf-8"))
 
     SRC = official["sources"]
@@ -550,6 +598,7 @@ def build(site_url: str, today: date | None = None):
                 qslug=q["slug"], qtext=q["text"], qrole=q.get("role", ""),
                 qurl=q["genrank_url"], rank=e["rank"], score=e["score"], prev=e.get("previous_rank"),
                 mention_n=e["mention_n"], mention_of=e["mention_of"],
+                entity_slug=e.get("slug") or e["name"], entity_name=e["name"],
                 responses=resp_views, stat_cards=stat_cards,
             ))
 
@@ -561,6 +610,101 @@ def build(site_url: str, today: date | None = None):
         q["is_audience"] = q.get("audience_key") is not None
     questions_sorted = sorted(questions, key=lambda q: (0 if q.get("audience_key") else 1, q.get("order", 0)))
 
+    # GenRank.com 카테고리 딥링크 (질문 → 카테고리)
+    cat_name_by_key = {c["key"]: c.get("name_ko") or c["key"] for c in gr.get("categories", [])}
+    for q in questions:
+        q["gr_cats"] = [dict(key=k, name=cat_name_by_key.get(k, k), url=gr_c_url(k)) for k in q.get("categoryKeys", [])]
+
+    # --- fact-check claims (사람이 짝지은 주장 + 응답 원문 포함 검사)
+    match_cert = make_cert_matcher(certs)
+    resp_by_qm = {(q["slug"], (r.get("model_name") or r.get("model_id"))): r for q in questions for r in q.get("responses", [])}
+    claims = factcheck.get("claims", [])
+    for cl in claims:
+        key = (cl["qslug"], cl["model"])
+        if key not in resp_by_qm:
+            raise SystemExit(f"factcheck: no response for {key} ({cl['id']})")
+        if cl["quote"] not in (resp_by_qm[key].get("response_text") or ""):
+            raise SystemExit(f"factcheck: quote not found in response_text for {cl['id']} ({key})")
+        cl["qtext"] = q_by_slug[cl["qslug"]]["text"]
+        cl["qurl"] = gr_q_url(cl["qslug"])
+        cl["model_id"] = resp_by_qm[key].get("model_id")
+        cc = cert_by_slug.get(cl.get("cert") or "")
+        cl["cert_name"] = cc["name"] if cc else None
+        cl["cert_url"] = f"{base_path}/cert/{cc['slug']}/" if cc else None
+        osrc = SRC.get(cl.get("official_source") or "")
+        cl["official_url"] = osrc["url"] if osrc else None
+        cl["official_label"] = osrc["label"] if osrc else ""
+        cl["verdict_label"] = factcheck.get("verdicts", {}).get(cl["verdict"], cl["verdict"])
+    q_claims = {q["slug"]: [cl for cl in claims if cl["qslug"] == q["slug"]] for q in questions}
+    for q in questions:
+        q["claims"] = q_claims.get(q["slug"], [])
+    cert_claims = {c["slug"]: [cl for cl in claims if cl.get("cert") == c["slug"]] for c in certs}
+
+    # --- 모델 성적표 (상황 질문 2개 × 6모델 = 12답변 기준) + 36답변 전체 집계
+    aud_qs = [q for q in questions if q.get("audience_key")]
+    all_resp = [(q, r) for q in questions for r in q.get("responses", [])]
+    aud_resp = [(q, r) for q in aud_qs for r in q.get("responses", [])]
+    prereq_slugs = {c["slug"] for c in certs if c["prereq"]}
+
+    def prereq_names_in(r):
+        out = []
+        for e in r.get("entities", []):
+            s = match_cert(e.get("name") or "")
+            if s in prereq_slugs:
+                out.append(dict(name=e["name"], cert_slug=s))
+        return out
+
+    scorecard = []
+    for m in gr.get("models", []):
+        mname = m.get("name") or m.get("id")
+        rs = [(q, r) for q, r in aud_resp if (r.get("model_name") or r.get("model_id")) == mname]
+        pre_n = covered = 0
+        for q, r in rs:
+            pn = prereq_names_in(r)
+            pre_n += len(pn)
+            if r["_hits"].get("eligibility"):
+                covered += len(pn)
+        names = set()
+        for q, r in rs:
+            names |= {e["name"] for e in r.get("entities", [])}
+        m_claims = [cl for cl in claims if cl["model"] == mname]
+        fee_claims = [cl for cl in m_claims if cl["type"] == "fee"]
+        elig_claims = [cl for cl in m_claims if cl["type"] == "eligibility"]
+        scorecard.append(dict(
+            id=m.get("id"), name=mname, provider=m.get("provider", ""),
+            weight_pct=round((m.get("weight") or 0) * 100),
+            answers=len(rs),
+            reg_word=sum(1 for q, r in rs if r["_hits"].get("registration")),
+            fee_word=sum(1 for q, r in rs if r["_hits"].get("fee")),
+            fee_claims=len(fee_claims), fee_claims_match=sum(1 for cl in fee_claims if cl["verdict"] == "match"),
+            elig_word=sum(1 for q, r in rs if r["_hits"].get("eligibility")),
+            elig_claims=len(elig_claims), elig_claims_match=sum(1 for cl in elig_claims if cl["verdict"] == "match"),
+            prereq_mentions=pre_n, prereq_covered=covered,
+            unique_names=len(names),
+            names_total=sum(len(r.get("entities", [])) for q, r in rs),
+            claims_total=len(m_claims),
+        ))
+
+    # 동의어 겹침 (상황 질문별)
+    consensus = []
+    seen_in_both = set()
+    name_qs: dict[str, set] = {}
+    for q in aud_qs:
+        by_name: dict[str, set] = {}
+        for r in q.get("responses", []):
+            mn = r.get("model_name") or r.get("model_id")
+            for e in r.get("entities", []):
+                by_name.setdefault(e["name"], set()).add(mn)
+                name_qs.setdefault(e["name"], set()).add(q["slug"])
+        all6 = sorted([n for n, s in by_name.items() if len(s) == 6])
+        only1 = sorted([n for n, s in by_name.items() if len(s) == 1])
+        consensus.append(dict(slug=q["slug"], text=q["text"], qurl=gr_q_url(q["slug"]),
+                              unique=len(by_name), all6=all6, only1=only1, only1_n=len(only1),
+                              answers=len(q.get("responses", [])), models=6))
+    both_names = [n for n, qs in name_qs.items() if len(qs) > 1]
+    matched_names = sorted({match_cert(n) for n in name_qs if match_cert(n)})
+    unmatched_names = sorted([n for n in name_qs if not match_cert(n)], key=lambda x: (-len(x), x))
+
     # --- cert AI summary
     for c in certs:
         apps = cert_ai.get(c["slug"], [])
@@ -571,6 +715,26 @@ def build(site_url: str, today: date | None = None):
                 if key not in a_by_key:
                     a_by_key[key] = a
         c["ai_appearances"] = apps
+        for a in apps:
+            a["gr_q"] = gr_q_url(a["qslug"])
+            a["gr_e"] = gr_e_url(a["entity_slug"])
+            a["gr_cats"] = [dict(key=k, name=cat_name_by_key.get(k, k), url=gr_c_url(k))
+                             for k in q_by_slug[a["qslug"]].get("categoryKeys", [])]
+        if apps:
+            best = min(apps, key=lambda a: (a["rank"] if a["rank"] is not None else 10 ** 6))
+            c["gr_entity"] = dict(slug=best["entity_slug"], name=best["entity_name"], url=gr_e_url(best["entity_slug"]),
+                                   rank=best["rank"], qslug=best["qslug"], qurl=gr_q_url(best["qslug"]))
+        else:
+            c["gr_entity"] = None
+        c["gr_questions"] = [dict(qslug=a["qslug"], text=a["qtext"], url=gr_q_url(a["qslug"]), rank=a["rank"],
+                                   mention_n=a["mention_n"], mention_of=a["mention_of"],
+                                   entity_url=gr_e_url(a["entity_slug"])) for a in apps]
+        seen_cat: dict[str, dict] = {}
+        for a in apps:
+            for k in q_by_slug[a["qslug"]].get("categoryKeys", []):
+                seen_cat.setdefault(k, dict(key=k, name=cat_name_by_key.get(k, k), url=gr_c_url(k)))
+        c["gr_cats"] = list(seen_cat.values())
+        c["claims"] = cert_claims.get(c["slug"], [])
         c["rank_midlife"] = a_by_key.get("midlife", {}).get("rank")
         c["rank_worker"] = a_by_key.get("worker", {}).get("rank")
         c["mention_midlife"] = (f"{a_by_key['midlife']['mention_of']}곳 중 {a_by_key['midlife']['mention_n']}곳 추천" if "midlife" in a_by_key else "")
@@ -638,6 +802,56 @@ def build(site_url: str, today: date | None = None):
         fee_gap=fee_gap,
         jan5=dict(count=len(jan5_certs), qnet_craftsman=len(jan5_craftsman), others=" · ".join(jan5_others), date="2027-01-05"),
         question_href="https://www.genrank.com/ko-kr/q/" + (midlife_q["slug"] if midlife_q else ""),
+    )
+
+    # --- fact-check 집계 (36답변 전체 · 상황 질문 12답변)
+    missed = []
+    pre_total = pre_covered = 0
+    for q, r in aud_resp:
+        pn = prereq_names_in(r)
+        pre_total += len(pn)
+        if r["_hits"].get("eligibility"):
+            pre_covered += len(pn)
+        else:
+            for x in pn:
+                missed.append(dict(model=r.get("model_name"), qslug=q["slug"], qtext=q["text"],
+                                   qurl=gr_q_url(q["slug"]), name=x["name"], cert_slug=x["cert_slug"],
+                                   cert_name=cert_by_slug[x["cert_slug"]]["name"]))
+    fee_claim_resp = []
+    seen_fee = set()
+    for cl in claims:
+        if cl["type"] == "fee" and (cl["qslug"], cl["model"]) not in seen_fee:
+            seen_fee.add((cl["qslug"], cl["model"]))
+            fee_claim_resp.append(dict(model=cl["model"], qslug=cl["qslug"]))
+    fc = dict(
+        responses_total=len(all_resp),
+        audience_responses=len(aud_resp),
+        questions_total=len(questions),
+        models_total=len(gr.get("models", [])),
+        reg_word_total=sum(1 for q, r in all_resp if r["_hits"].get("registration")),
+        fee_word_total=sum(1 for q, r in all_resp if r["_hits"].get("fee")),
+        elig_word_total=sum(1 for q, r in all_resp if r["_hits"].get("eligibility")),
+        organizer_word_total=sum(1 for q, r in all_resp if r["_hits"].get("organizer")),
+        reg_word_audience=sum(1 for q, r in aud_resp if r["_hits"].get("registration")),
+        fee_word_audience=sum(1 for q, r in aud_resp if r["_hits"].get("fee")),
+        fee_claim_answers=len(fee_claim_resp),
+        fee_claim_list=fee_claim_resp,
+        claims_total=len(claims),
+        claims_match=sum(1 for cl in claims if cl["verdict"] == "match"),
+        claims_mismatch=sum(1 for cl in claims if cl["verdict"] == "mismatch"),
+        claims_unverified=sum(1 for cl in claims if cl["verdict"] == "unverified"),
+        corrected_us=sum(1 for cl in claims if cl.get("corrected_us")),
+        prereq_mentions=pre_total, prereq_covered=pre_covered, prereq_missed=pre_total - pre_covered,
+        prereq_missed_list=missed,
+        consensus=consensus,
+        combined_unique=len(name_qs), combined_both=len(both_names), both_names=sorted(both_names),
+        matched_cert_slugs=matched_names, matched_cert_count=len(matched_names),
+        unmatched_name_count=len(name_qs) - len(matched_names), unmatched_names=unmatched_names,
+        scorecard=scorecard,
+        claims=claims,
+        method=factcheck.get("method", ""),
+        notes=factcheck.get("notes", []),
+        version=factcheck.get("version", ""),
     )
 
     # --- all events, upcoming groups, months
@@ -713,6 +927,12 @@ def build(site_url: str, today: date | None = None):
             c["slug"]: {
                 "name": c["name"], "kind": c["kind"], "grade": c.get("grade", ""),
                 "feeTotal": c["fee"].get("total"), "feeText": c["fee_text"],
+                "prereq": c["prereq"], "qnet": c["qnet"], "jan": c["jan_reg"],
+                "rank": {"midlife": c["rank_midlife"], "worker": c["rank_worker"]},
+                "mention": {"midlife": c["mention_midlife"], "worker": c["mention_worker"]},
+                "next": (c["next_reg"]["start"] if c["next_reg"] else None),
+                "genrankE": (c["gr_entity"]["url"] if c["gr_entity"] else None),
+                "genrankQ": {"midlife": c["genrank_q_midlife"], "worker": c["genrank_q_worker"]},
                 "nextReg": c["next_reg"], "url": f"{base_path}/cert/{c['slug']}/", "ics": f"{base_path}/ics/{c['slug']}.ics",
                 "events": [dict(start=e["start"], end=e["end"], type=e["type"], label=e["label"]) for e in c["events"]],
             } for c in certs
@@ -722,7 +942,8 @@ def build(site_url: str, today: date | None = None):
 
     # --- Jinja env
     env = Environment(loader=FileSystemLoader(str(TEMPLATES)), autoescape=select_autoescape(["html", "xml"]))
-    env.globals.update(md=md, ymd=ymd, won=won, dday_text=lambda iso: dday_text(iso, today), today=today.isoformat())
+    env.globals.update(md=md, ymd=ymd, won=won, dday_text=lambda iso: dday_text(iso, today), today=today.isoformat(),
+                       gr_q_url=gr_q_url, gr_e_url=gr_e_url, gr_c_url=gr_c_url, gr_methodology_url=GR_METHODOLOGY_URL)
 
     def render(tpl_name: str, out_rel: str, ctx: dict):
         tpl = env.get_template(tpl_name)
@@ -743,7 +964,7 @@ def build(site_url: str, today: date | None = None):
     base_ctx = dict(
         site={"name": SITE_NAME, "tagline": TAGLINE, "url": site_url}, bp=base_path,
         gr=gr, sample=sample, today=today, today_long=f"{today.year}. {today.month}. {today.day}.({WEEKDAYS[today.weekday()]})",
-        client_json=client_json, sources_count=len(SRC),
+        client_json=client_json, sources_count=len(SRC), fc=fc,
     )
 
     # --- OG images
@@ -753,6 +974,14 @@ def build(site_url: str, today: date | None = None):
             "기능사 1회 접수 1.5(화)~1.8(금)", "GenRank.com AI 추천 × 큐넷·시행기관 2027 공고", "2027", sample=sample)
     make_og(DIST / "og" / "default.png", "접수표", "AI가 뽑은 자격증 1위, 2027년 접수표로.",
             "응시료 · 원서접수 · 응시자격", "GenRank.com AI 추천 × 2027 공식 시험 공고", "2027", sample=sample)
+    make_og(DIST / "og" / "factcheck.png", "AI 6곳 성적표",
+            "36개 답변에서 원서접수 0번 · 응시료 금액 1번 · 응시자격 누락 1/22",
+            f"원서접수 0/{fc['responses_total']} · 응시료 {fc['fee_claim_answers']}/{fc['responses_total']}",
+            "AI 주장 vs 큐넷·시행기관 공식 공고 대조 · 출처: GenRank.com", "팩트체크", sample=sample)
+    make_og(DIST / "og" / "findings.png", "AI가 놓친 2027 접수표",
+            f"6모델 · {fc['responses_total']}응답에서 찾은 발견 5건",
+            f"원서접수 0/{fc['responses_total']} · 공통 추천 3개·1개",
+            "GenRank.com 2026-W52 실측 데이터", "발견", sample=sample)
     for c in certs:
         big = f"{c['fee_text']}" + (f" · {c['next_reg']['label']} 접수" if c["next_reg"] else "")
         make_og(DIST / "og" / f"cert-{c['slug']}.png", c["name"],
@@ -781,7 +1010,7 @@ def build(site_url: str, today: date | None = None):
 
     # --- question views
     for idx, q in enumerate(questions_sorted):
-        q["categories_view"] = [dict(key=k, name=(next((c["name_ko"] for c in gr.get("categories", []) if c["key"] == k), k))) for k in q.get("categoryKeys", [])]
+        q["categories_view"] = [dict(key=k, name=(next((c["name_ko"] for c in gr.get("categories", []) if c["key"] == k), k)), url=gr_c_url(k)) for k in q.get("categoryKeys", [])]
         ev = []
         for e in q.get("entities", []):
             cslug = e.get("cert_slug")
@@ -789,11 +1018,13 @@ def build(site_url: str, today: date | None = None):
             if c:
                 ev.append(dict(rank=e["rank"], name=e["name"], score=e["score"], mention_n=e["mention_n"],
                                mention_of=e["mention_of"], cert_slug=cslug, fee_text=c["fee_text"],
-                               next_reg=c["next_reg"], note=c["kind"], cert_note=""))
+                               next_reg=c["next_reg"], note=c["kind"], cert_note="",
+                               gr_url=gr_e_url(e.get("slug") or e["name"])))
             else:
                 ev.append(dict(rank=e["rank"], name=e["name"], score=e["score"], mention_n=e["mention_n"],
                                mention_of=e["mention_of"], cert_slug=None, fee_text="—", next_reg=None, note="",
-                               cert_note="2027 접수표에 없는 이름(자격증 외)"))
+                               cert_note="2027 접수표에 없는 이름(자격증 외)",
+                               gr_url=gr_e_url(e.get("slug") or e["name"])))
         q["entities_view"] = ev
         q["first_cert_entity"] = next((x for x in ev if x["cert_slug"]), None)
         rv = []
@@ -822,13 +1053,14 @@ def build(site_url: str, today: date | None = None):
     categories = gr.get("categories", [])
     cat_by_key = {c["key"]: c for c in categories}
     for c in categories:
-        c["genrank_url"] = f"https://www.genrank.com/ko-kr/c/{c['key']}"
+        c["genrank_url"] = gr_c_url(c["key"])
         rv = []
         for r in c.get("rankings", [])[:10]:
             cslug = r.get("cert_slug")
             cert = cert_by_slug.get(cslug) if cslug else None
             rv.append(dict(rank=r["rank"], name=r["name"], score=r.get("score"), prev=r.get("previous_rank") or "—",
-                           cert_slug=cslug if cert else None, cert_name=cert["name"] if cert else ""))
+                           cert_slug=cslug if cert else None, cert_name=cert["name"] if cert else "",
+                           gr_url=gr_e_url(r.get("slug") or r["name"])))
         c["rankings_view"] = rv
         c["questions_view"] = [dict(slug=q["slug"], text=q["text"], role_label=q.get("role_label", ""))
                                for q in questions_sorted if c["key"] in q.get("categoryKeys", [])]
@@ -900,13 +1132,105 @@ def build(site_url: str, today: date | None = None):
         findings=findings, official_sources=official_sources, unverified_global=official["unverified_global"],
         update_log=update_log))
 
+    # --- render: factcheck
+    question_links = [dict(slug=q["slug"], text=q["text"], role_label=q.get("role_label", ""),
+                           url=gr_q_url(q["slug"]), internal=f"{base_path}/q/{q['slug']}/") for q in questions_sorted]
+    render("factcheck.html", "factcheck/index.html", dict(base_ctx, canonical=f"{site_url}/factcheck/",
+        og_image="/og/factcheck.png", question_links=question_links))
+
+    # --- render: findings
+    render("findings.html", "findings/index.html", dict(base_ctx, canonical=f"{site_url}/findings/",
+        og_image="/og/findings.png", question_links=question_links))
+
+    # --- public data downloads (JSON / CSV)
+    data_dir = DIST / "data"
+    data_dir.mkdir(exist_ok=True)
+    dl_fc = dict(
+        schema="jeopsupyo.factcheck.v1", version=fc["version"], week=gr["week_start"], week_code=wcode,
+        generated_at=gr["generated_at"],
+        source="GenRank.com API v2 (2026-W52 · 2026-12-20 측정) + data/official/certs.json (2026-12-22 확인)",
+        summary=dict(responses_total=fc["responses_total"], audience_responses=fc["audience_responses"],
+                     reg_word_total=fc["reg_word_total"], fee_word_total=fc["fee_word_total"],
+                     fee_claim_answers=fc["fee_claim_answers"], claims_total=fc["claims_total"],
+                     claims_match=fc["claims_match"], claims_mismatch=fc["claims_mismatch"],
+                     claims_unverified=fc["claims_unverified"], corrected_us=fc["corrected_us"],
+                     prereq_mentions=fc["prereq_mentions"], prereq_covered=fc["prereq_covered"],
+                     prereq_missed=fc["prereq_missed"], combined_unique=fc["combined_unique"],
+                     matched_cert_count=fc["matched_cert_count"], unmatched_name_count=fc["unmatched_name_count"]),
+        method=fc["method"], notes=fc["notes"], claims=claims, scorecard=scorecard, consensus=consensus,
+    )
+    (data_dir / "factcheck.json").write_text(json.dumps(dl_fc, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def write_csv(name: str, header: list, rows: list):
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(header)
+        w.writerows(rows)
+        (data_dir / name).write_text(buf.getvalue(), encoding="utf-8")
+
+    write_csv("claims.csv", ["id", "model", "qslug", "cert", "type", "verdict", "ai_value", "official_value", "quote", "note"],
+              [[cl["id"], cl["model"], cl["qslug"], cl.get("cert") or "", cl["type"], cl["verdict"],
+                cl["ai_value"], cl["official_value"], cl["quote"], cl.get("note", "")] for cl in claims])
+    write_csv("model-scorecard.csv", ["model", "provider", "weight_pct", "audience_answers", "reg_word", "fee_word", "fee_claims",
+                                       "fee_claims_match", "elig_word", "elig_claims", "elig_claims_match", "prereq_mentions",
+                                       "prereq_covered", "unique_names", "names_total"],
+              [[s["name"], s["provider"], s["weight_pct"], s["answers"], s["reg_word"], s["fee_word"], s["fee_claims"],
+                s["fee_claims_match"], s["elig_word"], s["elig_claims"], s["elig_claims_match"], s["prereq_mentions"],
+                s["prereq_covered"], s["unique_names"], s["names_total"]] for s in scorecard])
+    findings_rows = [
+        ["reg_word_total", "전체 응답에서 '원서접수' 낱말이 나온 답변", fc["reg_word_total"], fc["responses_total"], "낱말 규칙"],
+        ["fee_word_total", "전체 응답에서 '응시료·수수료' 낱말이 나온 답변", fc["fee_word_total"], fc["responses_total"], "낱말 규칙"],
+        ["fee_claim_answers", "응시료 금액을 숫자로 적은 답변", fc["fee_claim_answers"], fc["responses_total"], "사람 확인"],
+        ["elig_word_total", "전체 응답에서 '응시자격·선행조건' 낱말이 나온 답변", fc["elig_word_total"], fc["responses_total"], "낱말 규칙"],
+        ["prereq_mentions", "선행조건 자격 4종을 이름으로 든 횟수", fc["prereq_mentions"], fc["audience_responses"], "상황 질문 12답변"],
+        ["prereq_covered", "그중 같은 답변에 선행조건 낱말이 있던 횟수", fc["prereq_covered"], fc["prereq_mentions"], "낱말 규칙"],
+        ["prereq_missed", "선행조건 누락", fc["prereq_missed"], fc["prereq_mentions"], "구글 AI 개요 · 직장인 질문"],
+        ["combined_unique", "상황 질문 12답변에 나온 서로 다른 이름", fc["combined_unique"], 0, "GenRank.com 엔티티"],
+        ["matched_cert_count", "그중 2027 접수표 18종목과 이어지는 종목", fc["matched_cert_count"], fc["combined_unique"], "이름 별칭 대조"],
+        ["unmatched_name_count", "공식 접수표 없는 이름", fc["unmatched_name_count"], fc["combined_unique"], ""],
+        ["combined_both", "두 질문 모두에 나온 이름", fc["combined_both"], fc["combined_unique"], ""],
+    ]
+    for cs in consensus:
+        findings_rows.append([f"consensus_{cs['slug']}_unique", f"'{cs['text']}'에 나온 이름", cs["unique"], cs["answers"], ""]) 
+        findings_rows.append([f"consensus_{cs['slug']}_all6", f"'{cs['text']}'에서 6개 모델 모두 언급", len(cs["all6"]), cs["unique"], ", ".join(cs["all6"])]) 
+        findings_rows.append([f"consensus_{cs['slug']}_only1", f"'{cs['text']}'에서 1개 모델만 언급", cs["only1_n"], cs["unique"], ""]) 
+    write_csv("findings.csv", ["key", "metric", "value", "of", "note"], findings_rows)
+    dl_findings = dict(
+        schema="jeopsupyo.findings.v1", week=gr["week_start"], week_code=wcode,
+        source="GenRank.com API v2 (2026-W52 · 2026-12-20 측정) · 6문항 · 6모델 · 36응답",
+        summary=dl_fc["summary"],
+        consensus=consensus, both_names=fc["both_names"],
+        prereq_missed_list=fc["prereq_missed_list"],
+        correction=[dict(cert=c["name"], slug=c["slug"], **c["correction"]) for c in certs if c.get("correction")],
+        metrics=dict(reg_word_total=fc["reg_word_total"], fee_claim_answers=fc["fee_claim_answers"],
+                     fee_word_total=fc["fee_word_total"], elig_word_total=fc["elig_word_total"],
+                     prereq_mentions=fc["prereq_mentions"], prereq_covered=fc["prereq_covered"],
+                     combined_unique=fc["combined_unique"], matched_cert_count=fc["matched_cert_count"]),
+        source_questions=[dict(slug=q["slug"], text=q["text"], url=gr_q_url(q["slug"])) for q in questions_sorted],
+    )
+    (data_dir / "findings.json").write_text(json.dumps(dl_findings, ensure_ascii=False, indent=2), encoding="utf-8")
+    data_files = [
+        dict(name="factcheck.json", bytes=(data_dir / "factcheck.json").stat().st_size,
+             desc="주장 대조 12건(인용·판정·공식 값) + 6모델 성적표 + 합의 집계"),
+        dict(name="claims.csv", bytes=(data_dir / "claims.csv").stat().st_size,
+             desc="주장 대조 12건 표(스프레드시트용)"),
+        dict(name="model-scorecard.csv", bytes=(data_dir / "model-scorecard.csv").stat().st_size,
+             desc="모델 6곳 × 지표 14열 성적표"),
+        dict(name="findings.json", bytes=(data_dir / "findings.json").stat().st_size,
+             desc="발견 수치·합의·누락 목록·정정 기록"),
+        dict(name="findings.csv", bytes=(data_dir / "findings.csv").stat().st_size,
+             desc="발견 수치 표(스프레드시트용)"),
+    ]
+    render("data.html", "data/index.html", dict(base_ctx, canonical=f"{site_url}/data/",
+        og_image="/og/default.png", data_files=data_files))
+
     # --- render: 404
     render("404.html", "404.html", dict(base_ctx, canonical=f"{site_url}/404.html", og_image="/og/default.png"))
 
     # --- robots.txt & sitemap.xml
     (DIST / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n\nSitemap: " + site_url + "/sitemap.xml\n", encoding="utf-8")
-    urls = [("/", 1.0), ("/schedule/", 0.8), ("/method/", 0.8)]
+    urls = [("/", 1.0), ("/factcheck/", 0.9), ("/findings/", 0.9), ("/data/", 0.5), ("/schedule/", 0.8), ("/method/", 0.8)]
     urls += [(f"/q/{q['slug']}/", 0.8) for q in questions_sorted]
     urls += [(f"/c/{c['key']}/", 0.6) for c in categories]
     urls += [(f"/cert/{c['slug']}/", 0.7) for c in certs]
@@ -922,9 +1246,10 @@ def build(site_url: str, today: date | None = None):
         pages=dict(home="/", certs=[f"/cert/{c['slug']}/" for c in certs],
                    questions=[f"/q/{q['slug']}/" for q in questions_sorted],
                    categories=[f"/c/{c['key']}/" for c in categories],
-                   schedule="/schedule/", method="/method/", notfound="/404.html"),
+                   schedule="/schedule/", method="/method/", factcheck="/factcheck/",
+                   findings="/findings/", data="/data/", notfound="/404.html"),
         counts=dict(certs=len(certs), questions=len(questions), responses=len(all_responses),
-                    events=len(all_events), og=len(certs) + 2),
+                    events=len(all_events), og=len(certs) + 4),
     )
     (DIST / "_build_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[build] mode={gr['mode']} week={wcode} ({gr['week_start']}) today={today.isoformat()} site={site_url}")
