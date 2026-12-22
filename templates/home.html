@@ -2,11 +2,11 @@
 {% from 'macros.html' import src, stamp, fee_figure, dday %}
 {% block page_key %}home{% endblock %}
 {% block title %}접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics{% endblock %}
-{% block description %}AI 6모델 36답변에서 원서접수 날짜 0/36 (0%) · 응시료 금액 1/36 (2.8%) · 6모델 공통 추천 재취업 3/25·직장인 1/30 · 우리 1차본을 요양보호사 240→320시간(2024년 시행 개정)으로 정정. 큐넷·국시원 2027 공식 공고 23건(18종목)으로 대조해 3번 누르면 내 2027 수험표 PNG·달력(.ics)이 바로 나오는 정적 웹앱. 공식 원문 대조 배지·AI가 빠뜨린 항목 칩, 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
+{% block description %}AI 6모델 36답변에서 원서접수 날짜 0/36 (0%) · 응시료 금액 1/36 (2.8%) · 6모델 공통 추천 재취업 3/25·직장인 1/30 · 2027 공식 공고 23건엔 원서접수 90건(서로 다른 시작일 43일) · 우리 1차본을 요양보호사 240→320시간(2024년 시행 개정)으로 정정. 큐넷·국시원 2027 공식 공고 23건(18종목)으로 대조해 3번 누르면 내 2027 수험표 PNG·달력(.ics)이 바로 나오는 정적 웹앱. 공식 원문 대조 배지·AI가 빠뜨린 항목 칩, 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
 
 {% block main %}
 <section class="hero hero--first" aria-labelledby="hero-title">
-  <p class="kicker">2026-W52 GenRank.com API v2 6모델 36답변 × 2027 공식 공고 23건(18종목) · 측정 2026-12-20</p>
+  <p class="kicker">GenRank.com API v2 6모델 36답변엔 원서접수 날짜 {{ headline.reg_n }}개 · 2027 공식 공고 23건엔 원서접수 {{ headline.reg_events }}건(서로 다른 시작일 {{ headline.reg_event_dates }}일) · 측정 {{ gr.week_code }} ({{ gr.week_start }})</p>
   <h1 class="hero__h1" id="hero-title">AI가 놓친 <span class="hero__mark">시험 일정 영수증</span><span class="nb">.</span><br><span class="hero__h1b">3번 누르면 내 2027 수험표 PNG·달력(.ics)</span></h1>
   <p class="hero__sub"><b class="hero__when">여는 순간</b> 퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일·응시료가 안 나와 큐넷을 열기 직전에 여는 서비스입니다.</p>
 </section>
@@ -74,7 +74,7 @@
 
   <div class="suheom" id="suheom" aria-live="polite">
     <div class="suheom__head">
-      <span class="suheom__name">2027 수험표 <span class="suheom__ver">공식 공고 {{ sources_count }}건 대조</span></span>
+      <span class="suheom__name">2027 수험표 <span class="suheom__ver">공식 접수 {{ headline.reg_events }}건 대조</span></span>
       <span class="suheom__cond" id="suheom-cond">{{ builder_default.cond }}</span>
     </div>
     <p class="suheom__chips" id="suheom-chips">
@@ -184,6 +184,7 @@
       <p class="fact__label">2027-01-05(화) 한 번에 열리는 접수</p>
       <p class="fact__big">접수 시작 <span class="num">{{ findings.jan5.count }}</span>종목</p>
       <p class="fact__sub">기능사 {{ findings.jan5.qnet_craftsman }}종목(제1회 필기: 전기·에너지관리·공조냉동기계 / 상시 필기 1회: 지게차·한식조리)과 {{ findings.jan5.others }}가 같은 날 접수를 시작합니다. 출처: 큐넷 공고 제2026-195호·제2026-229호, 삼일회계법인 시험일정</p>
+      <p class="fact__sub">AI {{ headline.reg_of }}답변에서 원서접수 날짜를 말한 답변 {{ headline.reg_n }}개({{ headline.reg_pct }}) · 이 18종목 2027 공식 공고 23건의 원서접수 {{ headline.reg_events }}건(서로 다른 시작일 {{ headline.reg_event_dates }}일) — <a href="{{ bp }}/method/#rules">세는 규칙</a></p>
     </div>
   </div>
   <p class="findings__more"><a class="btn" href="{{ bp }}/findings/">발견 5건 자세히 보기 (차트 · 공유 문구)</a> <a class="btn btn--ghost" href="{{ bp }}/factcheck/">AI 6곳 성적표 · 주장 대조</a></p>

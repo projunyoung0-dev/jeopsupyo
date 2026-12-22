@@ -1,5 +1,5 @@
 {
-  "base": "http://127.0.0.1:40499",
+  "base": "http://127.0.0.1:43531",
   "shots": [
     {
       "name": "m390-home",
@@ -9,7 +9,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5647,
+      "scrollHeight": 5711,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -21,7 +21,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5647,
+      "scrollHeight": 5711,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -33,7 +33,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5555,
+      "scrollHeight": 5619,
       "visibleRows": 14,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -45,7 +45,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5647,
+      "scrollHeight": 5711,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -57,7 +57,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5555,
+      "scrollHeight": 5619,
       "visibleRows": 14,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -69,7 +69,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5555,
+      "scrollHeight": 5619,
       "visibleRows": 14,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -81,7 +81,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4926,
+      "scrollHeight": 4990,
       "visibleRows": 8,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -261,7 +261,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5647,
+      "scrollHeight": 5711,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -273,7 +273,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5647,
+      "scrollHeight": 5711,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -285,7 +285,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5647,
+      "scrollHeight": 5711,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -309,7 +309,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5749,
+      "scrollHeight": 5814,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -321,7 +321,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 6194,
+      "scrollHeight": 6258,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -345,7 +345,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4366,
+      "scrollHeight": 4430,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -381,7 +381,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4366,
+      "scrollHeight": 4430,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
@@ -393,7 +393,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4366,
+      "scrollHeight": 4430,
       "visibleRows": 15,
       "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },

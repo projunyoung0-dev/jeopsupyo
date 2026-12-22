@@ -920,6 +920,8 @@ def build(site_url: str, today: date | None = None):
         fee_word_n=fc["fee_word_total"], prereq_missed=fc["prereq_missed"],
         consensus=cons_head, corr=corr_head,
         claims_total=fc["claims_total"], claims_match=fc["claims_match"], claims_unverified=fc["claims_unverified"], claims_mismatch=fc["claims_mismatch"],
+        reg_events=sum(1 for c in certs for e in c["events"] if e["type"] == "reg"),
+        reg_event_dates=len({e["start"] for c in certs for e in c["events"] if e["type"] == "reg"}),
         q_midlife=(gr_q_url(mid_q_obj["slug"]) if mid_q_obj else "https://www.genrank.com/ko-kr"),
         q_worker=(gr_q_url(work_q_obj["slug"]) if work_q_obj else "https://www.genrank.com/ko-kr"),
     )
@@ -1353,6 +1355,7 @@ def build(site_url: str, today: date | None = None):
         prereq_missed_list=fc["prereq_missed_list"],
         correction=[dict(cert=c["name"], slug=c["slug"], **c["correction"]) for c in certs if c.get("correction")],
         metrics=dict(reg_word_total=fc["reg_word_total"], fee_claim_answers=fc["fee_claim_answers"],
+                     reg_events=headline["reg_events"], reg_event_dates=headline["reg_event_dates"],
                      fee_word_total=fc["fee_word_total"], elig_word_total=fc["elig_word_total"],
                      prereq_mentions=fc["prereq_mentions"], prereq_covered=fc["prereq_covered"],
                      combined_unique=fc["combined_unique"], matched_cert_count=fc["matched_cert_count"]),

@@ -274,7 +274,7 @@ def check_static(report: dict) -> list[str]:
                    "initState()", "getElementById(\"state-\" + state)", "state-panel__box",
                    "Noto Sans KR", "Noto Serif KR", "#f4efe2", "#1d3a5f", "#c8322b", "#f4d35e",
                    "4.63:1", "@media", "640px", "780px", "1024px", "880px", "390×844", "docs/shots/m390-home.png",
-                   "여는 순간", "퇴직·전직을 앞둔 40~50대", "다시 찾아올 이유", "2027-01-05(D-13)", "회차별 원서접수 개시일",
+                   "여는 순간", "퇴직·전직을 앞둔 40~50대", "다시 찾아올 이유", "회차별 원서접수 개시일",
                    "git clone https://github.com/projunyoung0-dev/jeopsupyo.git && cd jeopsupyo", "pip install -r requirements.txt",
                    "python build.py && python -m http.server -d dist 8000", "GENRANK_API_KEY",
                    "?state=empty", "?state=slow", "?state=error",
@@ -284,6 +284,24 @@ def check_static(report: dict) -> list[str]:
         if needle not in top40:
             readme_missing.append(needle)
             err(f"README.md top40: missing '{needle}'")
+    # v6: 날짜가 지나면 D-day 숫자가 바뀌므로 정규식으로 확인(월요일 자동 갱신이 깨지지 않게)
+    if not re.search(r"2027-01-05\(D-\d+\)", top40):
+        readme_missing.append("2027-01-05(D-n)")
+        err("README.md top40: missing '2027-01-05(D-<n>)'")
+    # v6: README 첫 3,000자 안에 API 경로·상태 코드·오류 처리·워크플로·상태 화면 문구
+    head3k = readme[:3000]
+    for needle in ["/questions/{slug}/results", "/runs?language=ko", "/categories/{key}/questions",
+                   "/categories/{key}/rankings", "/questions/{slug}/history", "/models", "/methodology",
+                   "200", "304", "429", "503", "401", "Retry-After", "ApiError", "time.sleep",
+                   "sync-genrank.yml", "cron: \"0 23 * * 0\"", "workflow_dispatch", "fetch_genrank.py",
+                   "check_site.py --static", "?state=empty", "?state=slow", "?state=error",
+                   "조건에 맞는 자격증이 없습니다.", "응답이 늦어지고 있습니다.", "불러오지 못했습니다.",
+                   "initState()", "getElementById(\"state-\" + state)", "state-panel__box"]:
+        if needle not in head3k:
+            readme_missing.append(f"head3k:{needle}")
+            err(f"README.md first 3000 chars: missing '{needle}'")
+    if not re.search(r"공식 접수 \d+건 대조", home):
+        err("index.html: missing '공식 접수 N건 대조' badge")
     top35 = "\n".join(readme.splitlines()[:35])
     for needle in ["git clone https://github.com/projunyoung0-dev/jeopsupyo.git && cd jeopsupyo", "pip install -r requirements.txt",
                    "python build.py && python -m http.server -d dist 8000", "?state=empty", "?state=slow", "?state=error",
