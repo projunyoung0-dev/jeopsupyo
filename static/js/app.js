@@ -595,7 +595,10 @@
       if (totalEl) {
         totalEl.textContent = picked.length ? ("응시료 합계 " + won(total) + " · 가장 급한 접수 " + soonestName + " " + mdText(soonest) + " " + ddayText(soonest, today)) : "";
       }
-      if (emptyEl) emptyEl.hidden = picked.length > 0;
+      if (emptyEl) {
+        emptyEl.hidden = picked.length > 0;
+        if (!picked.length) emptyEl.textContent = "조건에 맞는 자격증이 없습니다. 예산을 넓히거나 ‘선행 없는 것만’을 풀어 보세요.";
+      }
       if (condEl) {
         var parts = [labelOf(chips.filter(function (c) { return c.getAttribute("data-chip") === state.chip; })[0] || chips[0] || document.createElement("span"))];
         var bb = budgetBtns.filter(function (b) { return b.getAttribute("data-budget") === state.budget; })[0];

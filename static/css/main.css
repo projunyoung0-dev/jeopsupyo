@@ -928,8 +928,83 @@ time.js-dday.is-past { color: var(--soft); }
   body[data-page="home"] .colophon,
   body[data-page="home"] .maker .sec-head,
   body[data-page="home"] .maker__q,
+  body[data-page="home"] .return,
+  body[data-page="home"] .receipt-wrap,
   body[data-page="home"] .suheom__actions { display: none !important; }
   body[data-page="home"] .maker { margin: 0; }
   body[data-page="home"] .suheom { border: 0; background: #fff; padding: 0; }
   body[data-page="home"] .suheom__item { break-inside: avoid; }
+}
+
+/* ==========================================================================
+   v3 — 첫 화면 즉시 결과(서버 렌더) · 헤드라인 · 다시 찾아올 이유
+   ========================================================================== */
+.hero--first { padding: 6px 0 0; }
+.hero--first .hero__h1 { font-size: clamp(20px, 5.8vw, 50px); line-height: 1.16; margin-bottom: 4px; }
+.hero__mark { font-family: var(--mono); font-weight: 700; color: var(--stamp); letter-spacing: -0.02em; }
+.hero__h1b { display: inline-block; font-size: 0.58em; line-height: 1.3; letter-spacing: -0.02em; }
+.hero--first .hero__sub { font-size: 12.5px; line-height: 1.5; margin-bottom: 4px; }
+.hero--first .hero__sub a { color: var(--navy); font-weight: 700; }
+
+.maker { margin-top: 10px; }
+.maker .sec-head { margin-bottom: 4px; padding-top: 6px; }
+.maker .sec-title { font-size: 19px; }
+.maker .sec-src { display: none; }
+.maker__row { min-height: 40px; }
+.suheom { margin-top: 6px; padding: 6px 10px; }
+.suheom__item { padding: 4px 0; }
+.suheom__name { font-size: 16px; }
+.suheom__meta { display: inline; font-size: 11.5px; }
+.suheom__body .suheom__name { display: block; }
+.suheom__gr { margin-left: 6px; }
+.suheom__total { font-size: 12.5px; padding: 4px 0 2px; }
+.suheom__actions { margin-top: 4px; }
+.suheom__actions .btn { min-height: 40px; padding: 0 10px; font-size: 13px; }
+@media (max-width: 639px) {
+  .masthead { padding-top: 4px; }
+  .masthead__row { padding: 5px 0 4px; }
+  .masthead__title { font-size: 30px; }
+  .masthead__sub { display: none; }
+  .nav a { min-height: 40px; }
+  .chip { min-height: 40px; padding: 0 12px; font-size: 13.5px; }
+  .maker__row { min-height: 36px; gap: 2px 6px; }
+  .maker__q { padding: 3px 0; }
+  .bchip { min-height: 34px; }
+  .maker .check { min-height: 34px; }
+  .suheom__actions .btn { min-height: 36px; }
+  .suheom__actions { gap: 4px; }
+  .hero--first .hero__sub { margin-bottom: 2px; }
+  .maker .sec-head { margin-bottom: 2px; }
+}
+
+.return { margin-top: 8px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 6px 0 4px; }
+.return__title { font-family: var(--serif); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; margin-bottom: 3px; }
+.return__list { display: grid; gap: 3px; }
+.return__item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; font-size: 12px; line-height: 1.5; }
+.return__badge { display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--paper); background: var(--navy); padding: 1px 5px; white-space: nowrap; }
+.return__text { color: var(--ink-soft); }
+.return__text b { color: var(--ink); }
+
+.receipt-wrap { margin-top: 14px; }
+.receipt-wrap .receipt { margin: 0; }
+
+@media (min-width: 640px) {
+  .hero--first { padding-top: 12px; }
+  .hero--first .hero__h1 { font-size: clamp(30px, 3.4vw, 42px); }
+  .hero--first .hero__sub { font-size: 13.5px; line-height: 1.5; }
+  .maker .sec-src { display: block; }
+  .maker .sec-title { font-size: 21px; }
+  .maker__row { min-height: 40px; }
+  .maker .chip { min-height: 40px; }
+  .maker .bchip { min-height: 34px; }
+  .maker .check { min-height: 36px; }
+  .suheom { padding: 10px 12px; }
+  .suheom__item { padding: 7px 0; }
+  .suheom__name { font-size: 16.5px; }
+  .suheom__body .suheom__name { display: inline; }
+  .suheom__meta { display: inline; font-size: 12px; margin-left: 6px; }
+  .suheom__total { font-size: 13px; }
+  .return__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 16px; }
+  .return__item { display: block; }
+  .return__badge { margin-bottom: 2px; }
 }

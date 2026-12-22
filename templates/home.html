@@ -1,28 +1,14 @@
 {% extends 'base.html' %}
 {% from 'macros.html' import src, stamp, fee_figure, dday %}
 {% block page_key %}home{% endblock %}
-{% block title %}접수표 — AI가 놓친 2027 시험 D-day, 한 장의 수험표로{% endblock %}
-{% block description %}GenRank.com AI 추천 자격증 순위를 큐넷 2027년 시험 공고와 응시료에 연결한 2027 접수표. 6모델 36답변에서 AI가 말하지 않은 원서접수·응시료를 대조한 팩트체크 영수증과 3단계 내 수험표(PNG·ICS·인쇄). 측정 {{ gr.week_code }} ({{ gr.week_start }}). 출처: GenRank.com{% endblock %}
+{% block title %}접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics){% endblock %}
+{% block description %}AI는 자격증 추천만 했습니다 — 6모델 36답변에서 원서접수 0/36 · 응시료 금액 1/36. 큐넷·시행기관 2027 공식 공고로 10초 만에 내 2027 수험표(PNG·달력 .ics·인쇄)와 다음 접수 D-day·응시료 합계를 뽑는 접수표. 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
 
 {% block main %}
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero hero--first" aria-labelledby="hero-title">
   <p class="kicker">2027년 1월 접수를 앞둔 40~50대 재취업·직장인을 위한 한 장의 수험표</p>
-  <h1 class="hero__h1" id="hero-title">AI가 놓친 2027 접수 <span class="nb">D-day,</span><br>한 장의 수험표로.</h1>
-  <p class="hero__sub">AI 6곳(36개 답변)은 자격증 이름만 알려 줬습니다. 2027 원서접수·응시료·응시자격은 큐넷·시행기관 공식 공고에서 확인해 접수표로 묶었습니다.</p>
-
-  <div class="receipt" id="receipt" aria-labelledby="receipt-title">
-    <div class="receipt__head">
-      <h2 class="receipt__title" id="receipt-title">팩트체크 영수증</h2>
-      <span class="receipt__meta">{{ gr.week_code }} · {{ fc.questions_total }}문항 · {{ fc.models_total }}모델 · {{ fc.responses_total }}답변 · 출처: GenRank.com</span>
-    </div>
-    <ul class="receipt__rows">
-      <li><span class="receipt__k">2027 <b>원서접수</b> 일정을 말한 AI 답변</span><span class="receipt__v"><b>{{ fc.reg_word_total }}</b>/{{ fc.responses_total }}</span></li>
-      <li><span class="receipt__k"><b>응시료 금액</b>을 숫자로 적은 AI 답변</span><span class="receipt__v"><b>{{ fc.fee_claim_answers }}</b>/{{ fc.responses_total }}</span></li>
-      <li><span class="receipt__k">선행조건 자격 {{ fc.prereq_mentions }}회 언급 중 조건을 함께 적은 횟수</span><span class="receipt__v"><b>{{ fc.prereq_covered }}</b>/{{ fc.prereq_mentions }}</span></li>
-      <li><span class="receipt__k">공식 공고로 대조한 AI 주장 {{ fc.claims_total }}건 — 일치 {{ fc.claims_match }} · 확인 불가 {{ fc.claims_unverified }} · 불일치 {{ fc.claims_mismatch }}</span><span class="receipt__v">정정 <b>{{ fc.corrected_us }}</b></span></li>
-    </ul>
-    <p class="receipt__more"><a href="{{ bp }}/factcheck/">AI 6곳 성적표 · 주장 대조 전문</a> <span aria-hidden="true">·</span> <a href="{{ bp }}/findings/">발견 5건</a> <span aria-hidden="true">·</span> <a href="{{ bp }}/data/">JSON·CSV 내려받기</a></p>
-  </div>
+  <h1 class="hero__h1" id="hero-title">AI가 추천은 했는데, 접수일은 <span class="hero__mark">0/36</span><span class="nb">.</span><br><span class="hero__h1b">10초 만에 내 2027 수험표 PNG·달력(.ics) 뽑기</span></h1>
+  <p class="hero__sub">GenRank.com 36답변에서 <b>원서접수 0/36</b> · <b>응시료 1/36</b> · <b>요양보호사 240→320시간 정정</b>. 큐넷·시행기관 공고로 내 조건의 1순위·다음 접수 D-day·응시료 합계를 뽑습니다.</p>
 </section>
 
 <section class="maker" id="maker" aria-labelledby="maker-title">
@@ -57,17 +43,62 @@
   <div class="suheom" id="suheom" aria-live="polite">
     <div class="suheom__head">
       <span class="suheom__name">2027 수험표</span>
-      <span class="suheom__cond" id="suheom-cond"></span>
+      <span class="suheom__cond" id="suheom-cond">{{ builder_default.cond }}</span>
     </div>
-    <ol class="suheom__list" id="suheom-list"></ol>
-    <p class="suheom__total" id="suheom-total"></p>
-    <p class="suheom__empty" id="suheom-empty" hidden>조건에 맞는 자격증이 없습니다. 예산을 넓히거나 ‘선행 없는 것만’을 풀어 보세요.</p>
+    <ol class="suheom__list" id="suheom-list">
+      {% for it in builder_default["items"] %}
+      <li class="suheom__item">
+        <span class="suheom__rank">{{ it.rank_no }}</span>
+        <span class="suheom__body">
+          <a class="suheom__name" href="{{ it.url }}">{{ it.name }}</a>
+          <span class="suheom__meta">{{ it.fee_text }} · {{ it.reg_text }}</span>
+          <a class="suheom__gr" href="{{ it.genrank_url }}" target="_blank" rel="noopener">GenRank {{ it.genrank_rank }}위</a>
+        </span>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="suheom__total" id="suheom-total">{{ builder_default.total_text }}</p>
+    <p class="suheom__empty" id="suheom-empty" hidden></p>
     <div class="actions__row suheom__actions">
       <button class="btn btn--solid" type="button" id="suheom-png">수험표 이미지 저장(PNG)</button>
       <button class="btn" type="button" id="suheom-ics">캘린더 파일(.ics)</button>
       <button class="btn" type="button" id="suheom-print">인쇄하기</button>
       <button class="btn btn--ghost" type="button" id="suheom-add">top 3 접수표에 담기</button>
     </div>
+  </div>
+
+  <div class="return" id="return-reason" aria-labelledby="return-title">
+    <h2 class="return__title" id="return-title">다시 찾아올 이유</h2>
+    <ul class="return__list">
+      <li class="return__item">
+        <span class="return__badge">매주 월요일 08:00 KST</span>
+        <span class="return__text"><b>새 측정 주 자동 반영</b> — 다음 {{ builder_default.next_week_start }} 측정 → GitHub Actions 자동 재빌드</span>
+      </li>
+      <li class="return__item">
+        <span class="return__badge">D-day 카운트다운</span>
+        <span class="return__text">{% if builder_default.soonest_iso %}<b>{{ builder_default.soonest_name }}</b> 다음 접수 <time class="js-dday" datetime="{{ builder_default.soonest_iso }}" data-date="{{ builder_default.soonest_iso }}">{{ builder_default.soonest_text }}</time> — 날짜가 바뀌면 자동 갱신{% else %}접수 일정 없음{% endif %}</span>
+      </li>
+      <li class="return__item">
+        <span class="return__badge">내 접수표 저장 · 비교</span>
+        <span class="return__text"><b>이 기기에 저장(localStorage)</b> — 담은 종목의 다음 접수·응시료 합계를 한눈에 비교, PNG·.ics로 내보내기</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="receipt-wrap" aria-labelledby="receipt-title">
+  <div class="receipt" id="receipt">
+    <div class="receipt__head">
+      <h2 class="receipt__title" id="receipt-title">팩트체크 영수증</h2>
+      <span class="receipt__meta">{{ gr.week_code }} · {{ fc.questions_total }}문항 · {{ fc.models_total }}모델 · {{ fc.responses_total }}답변 · 출처: GenRank.com</span>
+    </div>
+    <ul class="receipt__rows">
+      <li><span class="receipt__k">2027 <b>원서접수</b> 일정을 말한 AI 답변</span><span class="receipt__v"><b>{{ fc.reg_word_total }}</b>/{{ fc.responses_total }}</span></li>
+      <li><span class="receipt__k"><b>응시료 금액</b>을 숫자로 적은 AI 답변</span><span class="receipt__v"><b>{{ fc.fee_claim_answers }}</b>/{{ fc.responses_total }}</span></li>
+      <li><span class="receipt__k">선행조건 자격 {{ fc.prereq_mentions }}회 언급 중 조건을 함께 적은 횟수</span><span class="receipt__v"><b>{{ fc.prereq_covered }}</b>/{{ fc.prereq_mentions }}</span></li>
+      <li><span class="receipt__k">공식 공고로 대조한 AI 주장 {{ fc.claims_total }}건 — 일치 {{ fc.claims_match }} · 확인 불가 {{ fc.claims_unverified }} · 불일치 {{ fc.claims_mismatch }}</span><span class="receipt__v">정정 <b>{{ fc.corrected_us }}</b></span></li>
+    </ul>
+    <p class="receipt__more"><a href="{{ bp }}/factcheck/">AI 6곳 성적표 · 주장 대조 전문</a> <span aria-hidden="true">·</span> <a href="{{ bp }}/findings/">발견 5건</a> <span aria-hidden="true">·</span> <a href="{{ bp }}/data/">JSON·CSV 내려받기</a></p>
   </div>
 </section>
 

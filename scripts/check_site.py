@@ -130,6 +130,9 @@ def check_static(report: dict) -> list[str]:
 
     # 2) HTML 메타·본문
     checked = 0
+    titles_seen: dict[str, str] = {}
+    descs_seen: dict[str, str] = {}
+    ogs_seen: dict[str, str] = {}
     for p in html_files:
         if not p.is_file():
             err(f"page missing: {p.relative_to(DIST)}")
@@ -168,6 +171,17 @@ def check_static(report: dict) -> list[str]:
             err(f"{rel}: og:image file missing {ogi}")
         if "GenRank.com" not in text:
             err(f"{rel}: GenRank.com not mentioned")
+        # v3: 페이지별 고유 title · meta description · og:image
+        tt, dd = pp.title.strip(), pp.meta.get("description", "").strip()
+        if tt in titles_seen:
+            err(f"{rel}: duplicate title with {titles_seen[tt]}")
+        titles_seen[tt] = rel
+        if dd in descs_seen:
+            err(f"{rel}: duplicate description with {descs_seen[dd]}")
+        descs_seen[dd] = rel
+        if ogi in ogs_seen:
+            err(f"{rel}: duplicate og:image with {ogs_seen[ogi]} ({ogi})")
+        ogs_seen[ogi] = rel
         # 내부 링크 확인 (하위 경로 배포면 내부 링크가 site_url 경로로 시작해야 한다)
         for href in pp.links:
             h = href
@@ -193,12 +207,23 @@ def check_static(report: dict) -> list[str]:
 
     # 3) 홈 페이지 핵심 요소
     home = (DIST / "index.html").read_text(encoding="utf-8")
-    for needle in ["AI가 놓친 2027 접수", "D-day", "한 장의 수험표로", "출처: GenRank.com", "2026-W52",
+    for needle in ["AI가 놓친 2027 접수", "D-day", "10초 만에 내 2027 수험표", "출처: GenRank.com", "2026-W52",
                    'data-chip="midlife"', 'data-chip="worker"', 'id="jeopsu-table"', "?state=empty", "?state=error",
                    "팩트체크 영수증", 'id="suheom"', 'id="b-noprereq"', 'id="suheom-png"', 'id="suheom-ics"',
+                   'id="return-reason"', "다시 찾아올 이유", "매주 월요일 08:00 KST",
                    "genrank.com/ko-kr/q/", "genrank.com/ko-kr/e/", "genrank.com/ko-kr/c/"]:
         if needle not in home:
             err(f"index.html: missing '{needle}'")
+    # v3: 첫 HTML(자바스크립트 실행 전)에 기본 조건 수험표 결과가 이미 3종목 렌더되어 있어야 한다
+    br = home.find('id="suheom"')
+    br_end = home.find("id=\"return-reason\"", br) if br >= 0 else -1
+    builder_html = home[br:br_end] if br >= 0 and br_end > br else ""
+    if builder_html.count('class="suheom__item"') < 3:
+        err(f"index.html: server-rendered builder items < 3 ({builder_html.count('class=\"suheom__item\"')})")
+    if "자격증이 없" in builder_html:
+        err("index.html: default builder HTML shows empty-result message")
+    if 'class="suheom__rank">1<' not in builder_html or "응시료 합계" not in builder_html or "수험표 이미지 저장(PNG)" not in builder_html:
+        err("index.html: default builder HTML missing rank1 / fee total / PNG button")
     if home.count('class="jrow"') < 12:
         err("index.html: cert rows < 12")
     if home.count("genrank.com/ko-kr/e/") < 12:
@@ -541,6 +566,28 @@ def check_browser(report: dict) -> list[str]:
         n_top = page.evaluate("() => document.querySelectorAll('#suheom-list li').length")
         if n_top != 3:
             errors.append(f"builder: default top items {n_top} != 3")
+        # v3: 390×844 첫 화면(스크롤 0) 안에 기본 수험표 결과(1순위·D-day·합계·PNG/ICS 버튼)가 보여야 한다
+        fold = page.evaluate("""() => {
+          const vh = window.innerHeight;
+          const rect = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {top: r.top, bottom: r.bottom}; };
+          return {
+            vh,
+            first: rect('#suheom-list .suheom__name'),
+            dday: rect('#suheom-list .suheom__meta'),
+            total: rect('#suheom-total'),
+            png: rect('#suheom-png'), ics: rect('#suheom-ics'),
+            emptyHidden: document.getElementById('suheom-empty').hidden,
+            ret: rect('#return-reason')
+          };
+        }""")
+        for key in ("first", "dday", "total", "png", "ics"):
+            box = fold.get(key)
+            if not box or box["top"] < 0 or box["bottom"] > fold["vh"]:
+                errors.append(f"builder: {key} not visible in first 390x844 screen ({box})")
+        if not fold.get("emptyHidden"):
+            errors.append("builder: empty message visible on default state")
+        if not fold.get("ret") or fold["ret"]["top"] > fold["vh"] + 40:
+            errors.append(f"builder: '다시 찾아올 이유' not right below result card ({fold.get('ret')})")
         first_name = page.evaluate("() => { const a = document.querySelector('#suheom-list .suheom__name'); return a ? a.textContent : null; }")
         if not first_name:
             errors.append("builder: no first name")

@@ -918,6 +918,52 @@ def build(site_url: str, today: date | None = None):
     unranked_count = len(cert_rows) - ranked_count
     default_audience = audience_order[0]
 
+    # --- default exam-slip builder: server-rendered first paint (same rule as JS initBuilder/pick)
+    def _rank_of(c, chip_key):
+        return c["rank_midlife"] if chip_key == "midlife" else c["rank_worker"]
+
+    default_chip = default_audience
+    default_picks = [c for c in certs if _rank_of(c, default_chip) is not None]
+    default_picks.sort(key=lambda c: (_rank_of(c, default_chip),
+                                      c["fee_sort"] if c["fee_sort"] != "" else 10 ** 12, c["name"]))
+    default_picks = default_picks[:3]
+    default_items = []
+    for i, c in enumerate(default_picks, 1):
+        nr = c["next_reg"]
+        if nr:
+            if nr.get("ongoing"):
+                reg_text = f"접수 중 · {md(nr['start'])}~{md(nr['end'])} · {dday_text(nr['end'], today)} 마감"
+            else:
+                reg_text = f"{md(nr['start'])} 접수 시작 · {dday_text(nr['start'], today)}"
+        else:
+            reg_text = "2027 일정 없음"
+        gq = c["genrank_q_midlife"] if default_chip == "midlife" else c["genrank_q_worker"]
+        default_items.append(dict(
+            rank_no=i, name=c["name"], url=f"{base_path}/cert/{c['slug']}/",
+            fee_text=c["fee_text"] + ("" if c["fee"].get("total") else " · 발급 별도"),
+            reg_text=reg_text, genrank_rank=_rank_of(c, default_chip),
+            genrank_url=gq or (c["gr_entity"]["url"] if c["gr_entity"] else "https://www.genrank.com/ko-kr"),
+        ))
+    default_total = sum((c["fee"].get("total") or 0) for c in default_picks)
+    soonest_d, soonest_name, soonest_text = None, "", ""
+    for c in default_picks:
+        nr = c["next_reg"]
+        if not nr:
+            continue
+        d = nr["end"] if nr.get("ongoing") else nr["start"]
+        if soonest_d is None or d < soonest_d:
+            soonest_d, soonest_name, soonest_text = d, c["name"], dday_text(d, today)
+    cond_label = next((a["label"] for a in audiences if a["key"] == default_chip), "")
+    builder_default = dict(
+        chip=default_chip,
+        cond=f"{cond_label} · 예산 상관없음 · 선행 무관",
+        items=default_items,
+        total_text=(f"응시료 합계 {won(default_total)} · 가장 급한 접수 {soonest_name} {md(soonest_d)} {soonest_text}"
+                    if default_picks else ""),
+        soonest_iso=soonest_d, soonest_name=soonest_name, soonest_text=soonest_text,
+        next_week_start=gr["next_week_start"], count=len(default_picks),
+    )
+
     # --- client data
     client = {
         "site": {"name": SITE_NAME, "url": site_url, "base": base_path},
@@ -987,6 +1033,33 @@ def build(site_url: str, today: date | None = None):
         make_og(DIST / "og" / f"cert-{c['slug']}.png", c["name"],
                 f"{c['kind']} · {c['organizer']} · 응시자격 {c['elig']['summary']}",
                 big, "출처: GenRank.com · 공식 자료 확인 2026-12-22", "2027", sample=sample)
+    # v3: 남은 13페이지(질문 6 · 카테고리 3 · 일정 · 방법론 · 데이터 · 404)도 고유 og:image 를 가진다
+    for q in questions_sorted:
+        top = (q.get("entities") or [{}])[0]
+        top_name = top.get("name") or ""
+        make_og(DIST / "og" / f"q-{q['slug']}.png", q["text"],
+                f"{q.get('role_label', '')}".strip() + (" · " if q.get("role_label") else "") + f"{gr['week_code']} · 6모델 응답 원문",
+                f"AI 1위 {top_name}" if top_name else "",
+                "GenRank.com 질문 순위 · 출처: GenRank.com", gr["week_code"], sample=sample)
+    for c in gr.get("categories", []):
+        top = (c.get("rankings") or [{}])[0]
+        top_name = top.get("name") or ""
+        make_og(DIST / "og" / f"c-{c['key']}.png", c.get("name_ko") or c["key"],
+                f"{gr['week_code']} GenRank.com 카테고리 순위 · 연결된 질문·접수표",
+                f"AI 1위 {top_name}" if top_name else "",
+                "GenRank.com 카테고리 순위 · 출처: GenRank.com", "카테고리", sample=sample)
+    make_og(DIST / "og" / "schedule.png", "2027 접수·시험 달력",
+            "월별 원서접수·시험·합격 발표 · 전체·그룹별 .ics 21개", "18종목 · .ics 21개",
+            "큐넷·시행기관 2027 공식 공고 기준", "일정표", sample=sample)
+    make_og(DIST / "og" / "method.png", "방법론 · API v2 경로",
+            "낱말 규칙 · 주장 대조 12건 · 정정 기록 · 공식 자료 23건", "출처: GenRank.com",
+            "재계산 가능한 수치와 한계 공개", "방법론", sample=sample)
+    make_og(DIST / "og" / "data.png", "공개 데이터 JSON·CSV",
+            "factcheck.json · claims.csv · model-scorecard.csv · findings", "누구나 내려받아 검증",
+            "2026-W52 실측 · 출처: GenRank.com", "데이터", sample=sample)
+    make_og(DIST / "og" / "404.png", "404 — 페이지를 찾을 수 없습니다",
+            "주소를 다시 확인하거나 접수표 홈으로 돌아가세요.", "접수표 홈으로",
+            "2027 자격증 접수표", "404", sample=sample)
 
     # --- ICS
     ics_all = make_ics(all_events, "접수표 2027 — 전체 일정", site_url)
@@ -1080,6 +1153,7 @@ def build(site_url: str, today: date | None = None):
     home_ctx = dict(base_ctx,
         canonical=f"{site_url}/", og_image=og_home,
         audiences=audiences, default_audience=default_audience,
+        builder_default=builder_default,
         audience_questions=audience_questions,
         cert_rows=cert_rows, ranked_count=ranked_count, unranked_count=unranked_count,
         now_banner=now_banner, upcoming=upcoming, findings=findings)
@@ -1107,25 +1181,25 @@ def build(site_url: str, today: date | None = None):
 
     # --- render: question pages
     for q in questions_sorted:
-        ctx = dict(base_ctx, canonical=f"{site_url}/q/{q['slug']}/", og_image="/og/default.png",
+        ctx = dict(base_ctx, canonical=f"{site_url}/q/{q['slug']}/", og_image=f"/og/q-{q['slug']}.png",
                    q=q, other_questions=q["other_questions"])
         render("question.html", f"q/{q['slug']}/index.html", ctx)
 
     # --- render: category pages
     for c in categories:
-        ctx = dict(base_ctx, canonical=f"{site_url}/c/{c['key']}/", og_image="/og/default.png",
+        ctx = dict(base_ctx, canonical=f"{site_url}/c/{c['key']}/", og_image=f"/og/c-{c['key']}.png",
                    cat=c, other_categories=c["other_categories"])
         render("category.html", f"c/{c['key']}/index.html", ctx)
 
     # --- render: schedule
     qnet_count = sum(1 for c in certs if c["qnet"])
     other_count = len(certs) - qnet_count
-    render("schedule.html", "schedule/index.html", dict(base_ctx, canonical=f"{site_url}/schedule/", og_image="/og/default.png",
+    render("schedule.html", "schedule/index.html", dict(base_ctx, canonical=f"{site_url}/schedule/", og_image="/og/schedule.png",
         months=months, official_sources=official_sources, unverified_global=official["unverified_global"],
         qnet_count=qnet_count, other_count=other_count))
 
     # --- render: method
-    render("method.html", "method/index.html", dict(base_ctx, canonical=f"{site_url}/method/", og_image="/og/default.png",
+    render("method.html", "method/index.html", dict(base_ctx, canonical=f"{site_url}/method/", og_image="/og/method.png",
         question_count=len(questions), response_count=len(all_responses),
         models=models_view, rule_fields=rule_fields, rule_stats=rule_stats,
         rules_note=rules.get("method", ""), rules_version=rules.get("version", ""),
@@ -1222,10 +1296,10 @@ def build(site_url: str, today: date | None = None):
              desc="발견 수치 표(스프레드시트용)"),
     ]
     render("data.html", "data/index.html", dict(base_ctx, canonical=f"{site_url}/data/",
-        og_image="/og/default.png", data_files=data_files))
+        og_image="/og/data.png", data_files=data_files))
 
     # --- render: 404
-    render("404.html", "404.html", dict(base_ctx, canonical=f"{site_url}/404.html", og_image="/og/default.png"))
+    render("404.html", "404.html", dict(base_ctx, canonical=f"{site_url}/404.html", og_image="/og/404.png"))
 
     # --- robots.txt & sitemap.xml
     (DIST / "robots.txt").write_text(

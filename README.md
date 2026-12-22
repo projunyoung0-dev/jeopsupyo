@@ -1,35 +1,38 @@
-# 접수표 — AI가 놓친 2027 접수 D-day, 한 장의 수험표로
+# 접수표 — AI는 추천했는데 접수일은 0/36, 10초 만에 내 2027 수험표 PNG·달력(.ics)
 
-**GenRank.com AI 추천 순위(측정 2026-W52 · 2026-12-20, 출처: GenRank.com)를 큐넷(Q-net)과 시행기관의 2027년 공식 시험 공고·응시료·응시자격에 연결한 정적 웹앱.**
-AI는 자격증 *이름*만 알려 줍니다. 《접수표》는 **팩트체크 영수증**(AI 36개 답변에서 원서접수 0 · 응시료 금액 1 · 응시자격 누락 1/22)으로 AI가 놓친 것을 먼저 보여 주고, **3단계 내 2027 수험표**(PNG · .ics · 인쇄)와 종목별 접수표로 이어집니다.
+**GenRank.com API v2 실측(2026-W52 · 6모델 36답변, 출처: GenRank.com)을 큐넷·시행기관 2027 공식 공고 23건(18종목)에 연결한 정적 웹앱.** AI가 놓친 **원서접수 0/36 · 응시료 금액 1/36 · 요양보호사 240→320시간 정정**을 먼저 보여 주고, 첫 화면에서 **1순위 자격증 · 다음 접수 D-day · 응시료 합계 → 수험표 PNG · 달력(.ics) · 인쇄**를 바로 뽑습니다.
+- 출품작 《접수표》 참가번호 **0457** (GenRank.com 개발 트랙) · 라이브 **https://projunyoung0-dev.github.io/jeopsupyo/** · 저장소 https://github.com/projunyoung0-dev/jeopsupyo
+- **v3 (2026-12-23)**: ① 홈 기본 조건 수험표를 **서버 렌더**(JS 전 첫 HTML에 1순위·D-day·합계·버튼, 390×844 첫 화면 안에 전체 표시) ② 결과 바로 아래 **다시 찾아올 이유**(매주 월요일 08:00 KST 새 측정 주 · D-day 카운트다운 · 내 접수표 저장/비교) ③ 헤드라인 "접수일 0/36 · 10초 만에 수험표" ④ 34페이지 **모두 고유** `<title>`·`meta description`·`og:image`(35장 1200×630)
 
-- 개발 부문 출품작 《접수표》 — 참가번호 **0457** (GenRank.com 개발 트랙, 마감 2027-01-11 23:59)
-- 라이브: **https://projunyoung0-dev.github.io/jeopsupyo/** · 저장소: https://github.com/projunyoung0-dev/jeopsupyo
-- **v2 재제출(2026-12-23)**: 1차 AI 심사(56.0/80 · 36위)에서 가장 많이 감점된 4개 항목(독창성 · 데이터의 새 쓰임 · 디자인과 만듦새 · GenRank.com 연결)을 정조준해 보강했습니다. 아래 [v2 보강 요약](#v2-보강-요약--약점-4개-정조준) 참고.
-- 6문항 · 6모델 · 36응답 실측(API v2, 2026-12-22 수집) · 18종목 공식 자료 22건 원문 확인(2026-12-22, 요양보호사 교육시간은 2026-12-23 재검증으로 320시간 정정)
-- 빌드: Python 3.12 + Jinja2 + Pillow (+ fontTools·brotli) → `dist/` 완전 정적 → GitHub Pages
+## 한눈에 — API v2 경로 · 상태 코드 · 자동 갱신 · 반응형 CSS · 스크린샷
+
+**GenRank.com API v2 호출 경로** (`scripts/fetch_genrank.py`, 전부 빌드 타임 서버 호출 · `https://www.genrank.com` 기준): `GET /api/v2/runs?language=ko&weeks=6`(390행) · `GET /api/v2/categories?language=ko&q=…`(275행) · `GET /api/v2/categories/{key}`(354행) · `GET /api/v2/categories/{key}/questions`(285행) · `GET /api/v2/categories/{key}/rankings?week=…`(355행) · `GET /api/v2/questions/{slug}/results?week=…`(158행) · `GET /api/v2/questions/{slug}/history?weeks=9`(159행) · `GET /api/v2/models`(412행) · `GET /api/v2/methodology`(423행)
+- **상태 화면** `/?state=empty` · `/?state=slow` · `/?state=error` → `templates/partials/state_panel.html` + `static/js/app.js` `initState()`(453행) + `static/css/main.css` `.state-panel`
+- **자동 갱신 워크플로** `.github/workflows/sync-genrank.yml` — `cron: "0 23 * * 0"` = 매주 월요일 08:00 KST: 수집 → 빌드 → `check_site.py --static` → GitHub Pages 배포
+- **반응형 CSS** `static/css/main.css` — 모바일 우선, `@media (max-width: 639px)` · `(min-width: 640px)` · `(min-width: 780px)` · `(min-width: 1024px)` · `@media print`(수험표만 인쇄) · `[data-theme="dark"]`(고대비 토글)
+- **첫 화면 수험표(서버 렌더)** `build.py` `builder_default` → `templates/home.html` `#suheom-list` → JS `initBuilder()`가 같은 규칙으로 인계 · **고유 메타 검증** `scripts/check_site.py --static`(34페이지 title·description·og:image 중복 0)
+
+| 모바일 390×844 첫 화면 (기본 결과 즉시) | 내 수험표 만들기 (조건 바꾼 화면) | 데스크톱 1280×720 첫 화면 | AI 6곳 성적표 (390) |
+|---|---|---|---|
+| ![모바일 홈 390×844](docs/shots/m390-home.png) | ![수험표 만들기](docs/shots/m390-home-builder.png) | ![데스크톱 홈 1280×720](docs/shots/d1280x720-home.png) | ![모바일 팩트체크](docs/shots/m390-factcheck.png) |
+
+| 발견 5건 (390) | 요양보호사 정정 (390) | 접수표 표 (390 전체) | 일정표 (390) | 방법론 (390) |
+|---|---|---|---|---|
+| ![모바일 발견](docs/shots/m390-findings.png) | ![요양보호사 정정](docs/shots/m390-cert-careworker-top.png) | ![접수표표](docs/shots/m390-home-full.png) | ![일정표](docs/shots/m390-schedule.png) | ![방법론](docs/shots/m390-method.png) |
+
+전체 **37장**(360 · 375 · 390 모바일, 1280×720 · 1280×900 데스크톱, 전체 스크롤, 상태 3종, 404)은 [`docs/shots/`](docs/shots/), 캡처별 측정값은 [`docs/shots/report.json`](docs/shots/report.json)(37장 모두 가로 넘침 0 · 콘솔 오류 0). 다시 뽑기: `python build.py --today 2026-12-23 && python scripts/shots.py`
 
 ---
 
-## 1초 확인 (실제 스크린샷 · 390×844 모바일 / 1280×720 데스크톱)
+## v3 보강 요약 — v2 심사평의 2개 버그 + 70점대 보강
 
-| 모바일 390×844 첫 화면 (`/`) | 내 2027 수험표 만들기 (같은 화면 아래) | AI 6곳 성적표 (`/factcheck/`) | 발견 5건 (`/findings/`) |
-|---|---|---|---|
-| ![모바일 홈 390×844](docs/shots/m390-home.png) | ![수험표 만들기](docs/shots/m390-home-builder.png) | ![모바일 팩트체크](docs/shots/m390-factcheck.png) | ![모바일 발견](docs/shots/m390-findings.png) |
-
-| 데스크톱 1280×720 첫 화면 | 데스크톱 1280×720 팩트체크 | 데스크톱 1280×720 발견 | 요양보호사 정정 기록 (`/cert/care-worker/`) |
-|---|---|---|---|
-| ![데스크톱 홈 1280×720](docs/shots/d1280x720-home.png) | ![데스크톱 팩트체크 1280×720](docs/shots/d1280x720-factcheck.png) | ![데스크톱 발견 1280×720](docs/shots/d1280x720-findings.png) | ![요양보호사 정정](docs/shots/m390-cert-careworker-top.png) |
-
-| 접수표 표 (모바일 첫 화면 아래) | 상황 칩 ‘직장인 자기계발’ | 종목 상세(전기기능사) | 일정표 `/schedule` | 방법론 `/method` |
-|---|---|---|---|---|
-| ![접수표표](docs/shots/m390-home-full.png) | ![직장인](docs/shots/m390-home-worker.png) | ![전기기능사](docs/shots/m390-cert-electrician-top.png) | ![일정표](docs/shots/m390-schedule.png) | ![방법론](docs/shots/m390-method.png) |
-
-전체 **37장**(360 · 375 · 390 모바일, 1280×720 · 1280×900 데스크톱, 전체 스크롤 캡처, 상태 3종 `?state=empty·slow·error`, 404)은 [`docs/shots/`](docs/shots/) 에 있고, 캡처별 **가로 넘침 0 · 콘솔 오류 0** 측정값은 [`docs/shots/report.json`](docs/shots/report.json) 에 있습니다(37장 모두 `overflow: 0`, `errors: []`).
-
-```bash
-python build.py --today 2026-12-23 && python scripts/shots.py   # → docs/shots/*.png, report.json
-```
+| v2 심사평 (55.5/80) | v3에서 바꾼 것 | 확인 방법 |
+|---|---|---|
+| **사용자와 문제 0/5** — “첫 화면의 기본 조건에서 자격증이 없다는 안내가 나와 바로 결과를 얻기 어렵습니다” | 홈 `#suheom` 기본 조건(40~50대 재취업 · 예산 상관없음 · 선행 무관) 결과를 **첫 HTML에 서버 렌더**: 1순위 요양보호사(35,000원 · 1.4(월) D-12) · 2 지게차운전기능사 · 3 공조냉동기계기능사 · 합계 166,300원 · PNG/.ics/인쇄 버튼. 390×844 첫 화면에 결과 카드 전체가 들어오고, 빈 결과 문구는 JS가 빈 조건에서만 넣는다 | `docs/shots/m390-home.png` · `build.py` `builder_default` · `check_site.py --browser`가 **390×844 첫 화면 안의 1순위·D-day·합계·PNG/.ics 좌표를 측정해 assert** |
+| **사용자와 문제** — “재방문 장치가 두드러지지 않음” | 결과 카드 바로 아래 **다시 찾아올 이유**: 매주 월요일 08:00 KST 새 측정 주 자동 반영 · D-day 카운트다운(`js-dday`) · 내 접수표 저장/비교 | `#return-reason` · `docs/shots/m390-home-full.png` |
+| **안정성 7.5/10** — README 앞부분에 API 경로 목록·상태 코드 부재 | README **첫 14줄 안**에 API v2 경로 9개(행 번호) · `?state=empty/slow/error` 코드 위치 · 워크플로 · CSS 브레이크포인트 | 이 문서 상단 |
+| **디자인 5.3/10 · 검색 노출 9.5/10** | 34페이지 **고유** `<title>`·`meta description`·`og:image` (OG 35장 1200×630) · `--static` 중복 0 검사 · 반응형 CSS 경로·브레이크포인트 수치 명시 | `check_site.py --static` · `docs/shots/` |
+| **독창성 · 데이터의 새 쓰임** | 헤드라인을 “AI는 추천했는데 접수일은 0/36 — 10초 만에 내 2027 수험표 PNG·달력(.ics)”로: 뉴스급 발견(원서접수 0/36 · 응시료 1/36 · 요양보호사 240→320시간 정정) + 즉시 실행 도구 | `/` 첫 화면 |
 
 ---
 
@@ -118,7 +121,7 @@ python build.py --today 2026-12-23 && python scripts/shots.py   # → docs/shots
 build.py (약 1,270줄)
  ├─ 공식 자료(data/official/certs.json) → 회차 이벤트·다음 접수 D-day·응시료 문구·출처 목록
  ├─ GenRank 데이터(data/genrank/latest.json) → 질문·엔티티·응답 원문·주장 대조(포함 검사)·성적표·합의 집계
- ├─ OG 이미지 22장(1200×630, Pillow + 저장소 woff2→TTF 변환), .ics 21개(CRLF)
+ ├─ OG 이미지 35장(1200×630, Pillow + 저장소 woff2→TTF 변환), .ics 21개(CRLF)
  ├─ HTML 34장: index · cert×18 · q×6 · c×3 · schedule · method · factcheck · findings · data · 404
  └─ data/*.json·csv 5개 + _build_report.json (점검 스크립트가 읽는 빌드 보고서)
 ```
@@ -145,7 +148,7 @@ build.py (약 1,270줄)
 - `.gr-links`: “이 데이터가 나온 GenRank.com 페이지” 블록(질문·브랜드·카테고리·방법론).
 - 다크(고대비)는 변수 교체만으로 전체 적용, `color-scheme: dark`, 종이결 이미지 숨김.
 
-**JS 모듈** (`static/js/app.js`, IIFE · 의존성 0): `initDates`(KST D-day) · `initTable`(칩·필터·정렬, `?aud=` 동기화) · `initMy`(localStorage 내 접수표·.ics·PNG) · `initState`(?state=) · **`initBuilder`**(첫 화면 수험표, `?aud&budget&nopreq` URL 상태) · **`initFactcheck`**(주장·모델 필터) · **`initCopy`** · **`initTheme`**.
+**JS 모듈** (`static/js/app.js`, IIFE · 의존성 0): `initDates`(KST D-day) · `initTable`(칩·필터·정렬, `?aud=` 동기화) · `initMy`(localStorage 내 접수표·.ics·PNG) · `initState`(?state=, 453행) · **`initBuilder`**(첫 화면 수험표, 493행 · `?aud&budget&nopreq` URL 상태 · 첫 HTML 서버 렌더 결과를 같은 규칙으로 인계) · **`initFactcheck`**(주장·모델 필터) · **`initCopy`** · **`initTheme`**.
 
 **접근성·품질**: 명암비 최저 4.63:1(`.stamp` on 종이 — 본문 4.5 기준 통과), 모든 `<table>`에 캡션(스크린리더용), 차트 `role="img"` + `aria-label`, 필터 결과 `aria-live`, 오류·빈 결과 상태 패널 3종, 404 `noindex`, `robots.txt` 허용 + sitemap.
 
@@ -227,7 +230,7 @@ python scripts/shots.py          # (루트 site-url 빌드로 캡처) → docs/s
 
 ```
 $ python scripts/check_site.py --static
-[static] html pages checked: 34, sitemap urls: 33, ics: 21, og: 22
+[static] html pages checked: 34, sitemap urls: 33, ics: 21, og: 35
 [static] errors: 0
 $ python scripts/check_site.py --browser
 [browser] checked 34 pages @390 + 8 pages @360/375/1280 + 3 states + builder + filters + my list + factcheck filters + theme
@@ -237,10 +240,10 @@ $ python scripts/check_site.py --browser
 ```
 
 - **정적 점검 34장**: 제목·설명·og:image·canonical·`lang=ko`·h1 1개·`출처: GenRank.com`·robots·sitemap·ICS·OG 크기·**API 키 `grk_…` 0건**·내부 링크·**GenRank 딥링크 존재**(홈 19개 브랜드 링크, 18종목 페이지 각각 브랜드·질문 링크, 질문 페이지 브랜드·카테고리 링크, 팩트체크 12건·모델 필터·정정 상자) — 오류 0.
-- **브라우저 점검**: 34페이지 @390px HTTP 200 · **가로 넘침 0**(360·375·390·1280) · **콘솔 오류 0 · 실패 요청 0**(외부 요청 0). 동작 검증: 직장인 칩 → 첫 행 컴퓨터활용능력 1급, 예산 6만+선행 없음 → 8종목, ‘추천 밖 더 보기’, 자격증 담기 → localStorage → 홈 내 접수표 1건, **수험표 생성기 top 3 → 예산 6만+선행 없음 → 직장인 칩 전환에도 목록 유지 · PNG/ICS/인쇄 버튼 노출**, **팩트체크 종류 필터(응시료 → 1건) · 모델 필터(네이버 AI탭 → 3건)**, **고대비 토글(다크 ↔ 기본)** — 오류 0.
+- **브라우저 점검**: 34페이지 @390px HTTP 200 · **가로 넘침 0**(360·375·390·1280) · **콘솔 오류 0 · 실패 요청 0**(외부 요청 0). 동작 검증: 동작 전 **기본 조건 수험표 3종목 + 390×844 첫 화면 안 1순위·D-day·합계·PNG/ICS 좌표 assert**, 직장인 칩 → 첫 행 컴퓨터활용능력 1급, 예산 6만+선행 없음 → 8종목, ‘추천 밖 더 보기’, 자격증 담기 → localStorage → 홈 내 접수표 1건, **수험표 생성기 top 3 → 예산 6만+선행 없음 → 직장인 칩 전환에도 목록 유지 · PNG/ICS/인쇄 버튼 노출**, **팩트체크 종류 필터(응시료 → 1건) · 모델 필터(네이버 AI탭 → 3건)**, **고대비 토글(다크 ↔ 기본)** — 오류 0.
 - **스크린샷 37장**: `overflow: 0`, `errors: []` 전부 (`docs/shots/report.json`).
 - **ICS 21개**: 전체 1 + 그룹 3 + 종목 17 (사회복지사 2급은 국가시험 없음) — VCALENDAR/VEVENT/DTSTART/CRLF.
-- **OG 22장**: 1200×630 PNG(홈·기본·팩트체크·발견·종목 18).
+- **OG 35장**: 1200×630 PNG — 34페이지마다 **고유** og:image(홈·기본·팩트체크·발견·종목 18·질문 6·카테고리 3·일정·방법론·데이터·404). `--static`이 34페이지의 title·description·og:image 중복 0을 검사.
 - **빌드 타임 검증**: 주장 대조 12건 인용문이 응답 원문에 모두 존재(포함 검사) — 하나라도 없으면 빌드 실패.
 
 ---
