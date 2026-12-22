@@ -40,7 +40,7 @@ KST = ZoneInfo("Asia/Seoul")
 
 WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"]
 SITE_NAME = "접수표"
-TAGLINE = "AI가 뽑은 자격증 1위, 2027년 접수표로."
+TAGLINE = "AI가 놓친 시험 일정, 2027 수험표로."
 
 GENRANK = "https://www.genrank.com"
 GR_METHODOLOGY_URL = f"{GENRANK}/methodology"
@@ -469,6 +469,29 @@ def build(site_url: str, today: date | None = None):
         sched_src = SRC.get(c["schedule"].get("source"), {})
         c["notice_url"] = sched_src.get("url", "")
         c["notice_label"] = sched_src.get("label", "공식 공고")
+        # v4: 공식 원문 대조 배지 (예: 큐넷 제2026-195호 · 국시원 제2026-127호) + 정정 칩
+        m_notice = re.search(r"제\s*(\d{4}-\d+)호", c["notice_label"])
+        if m_notice:
+            if "국시원" in c["notice_label"] or "보건의료인" in c["notice_label"]:
+                org_short = "국시원"
+            elif "한국산업인력공단" in c["notice_label"]:
+                org_short = "큐넷"
+            else:
+                org_short = c["organizer"].split("·")[-1].strip()
+            c["official_badge"] = f"{org_short} 제{m_notice.group(1)}호"
+        else:
+            c["official_badge"] = f"{c['organizer'].split('·')[-1].strip()} 기준"
+        corr = c.get("correction")
+        if corr:
+            mf = re.search(r"(\d+)\s*시간", corr.get("from", ""))
+            mt = re.search(r"(\d+)\s*시간", corr.get("to", ""))
+            my = re.search(r"(20\d{2})", corr.get("to", ""))
+            if mf and mt:
+                c["correction_chip"] = f"{my.group(1) + ' 개정 ' if my else ''}{mt.group(1)}시간 정정"
+            else:
+                c["correction_chip"] = "교육시간 정정"
+        else:
+            c["correction_chip"] = ""
         c["fee_source_label"] = c["fee"].get("sourceLabel", "시행기관 수수료 안내")
         if c["fee"].get("source") and not str(c["fee"]["source"]).startswith("http"):
             c["fee"]["source"] = SRC.get(c["fee"]["source"], {}).get("url", "")
@@ -734,6 +757,13 @@ def build(site_url: str, today: date | None = None):
             for k in q_by_slug[a["qslug"]].get("categoryKeys", []):
                 seen_cat.setdefault(k, dict(key=k, name=cat_name_by_key.get(k, k), url=gr_c_url(k)))
         c["gr_cats"] = list(seen_cat.values())
+        # v4: AI가 빠뜨린 항목 칩 — 이 자격증을 이름으로 든 AI 답변 중 접수일·응시료를 말한 답변 수
+        _mention_resps = [rv for a in apps for rv in a["responses"]]
+        c["ai_check"] = dict(
+            n=len(_mention_resps),
+            reg_n=sum(1 for rv in _mention_resps if rv["flags"].get("registration")),
+            fee_n=sum(1 for rv in _mention_resps if rv["flags"].get("fee")),
+        )
         c["claims"] = cert_claims.get(c["slug"], [])
         c["rank_midlife"] = a_by_key.get("midlife", {}).get("rank")
         c["rank_worker"] = a_by_key.get("worker", {}).get("rank")
@@ -854,6 +884,46 @@ def build(site_url: str, today: date | None = None):
         version=factcheck.get("version", ""),
     )
 
+    # --- v4: 팩트체크 영수증 헤드라인 (홈 상단·README·작품 설명에 같은 숫자)
+    def _pct(n, of):
+        if not of:
+            return "0%"
+        v = round(n * 100.0 / of, 1)
+        return f"{v:.1f}".rstrip("0").rstrip(".") + "%"
+
+    aud_by_key = {q.get("audience_key"): q for q in aud_qs if q.get("audience_key")}
+    mid_q_obj = aud_by_key.get("midlife") or (aud_qs[0] if aud_qs else None)
+    work_q_obj = aud_by_key.get("worker") or (aud_qs[1] if len(aud_qs) > 1 else None)
+    cons_by_slug = {cs["slug"]: cs for cs in consensus}
+    cons_head = []
+    for key, qobj in (("midlife", mid_q_obj), ("worker", work_q_obj)):
+        if not qobj:
+            continue
+        cs = cons_by_slug.get(qobj["slug"], dict(unique=0, all6=[]))
+        cons_head.append(dict(key=key, slug=qobj["slug"], label=("재취업" if key == "midlife" else "직장인"),
+                              text=qobj["text"], qurl=gr_q_url(qobj["slug"]), unique=cs["unique"], all6=len(cs["all6"]),
+                              all6_names=cs["all6"], pct=_pct(len(cs["all6"]), cs["unique"])))
+    corr_cert = next((c for c in certs if c.get("correction")), None)
+    corr_head = None
+    if corr_cert:
+        mf = re.search(r"(\d+)", corr_cert["correction"]["from"])
+        mt = re.search(r"(\d+)", corr_cert["correction"]["to"])
+        my = re.search(r"(20\d{2})", corr_cert["correction"]["to"])
+        corr_head = dict(slug=corr_cert["slug"], name=corr_cert["name"], url=f"{base_path}/cert/{corr_cert['slug']}/",
+                         from_h=mf.group(1) if mf else "", to_h=mt.group(1) if mt else "",
+                         year=my.group(1) if my else "2024", chip=corr_cert["correction_chip"],
+                         note=corr_cert["correction"].get("to", ""))
+    headline = dict(
+        week_code=wcode, week_start=gr["week_start"], generated_at=gr["generated_at"],
+        reg_n=fc["reg_word_total"], reg_of=fc["responses_total"], reg_pct=_pct(fc["reg_word_total"], fc["responses_total"]),
+        fee_n=fc["fee_claim_answers"], fee_of=fc["responses_total"], fee_pct=_pct(fc["fee_claim_answers"], fc["responses_total"]),
+        fee_word_n=fc["fee_word_total"], prereq_missed=fc["prereq_missed"],
+        consensus=cons_head, corr=corr_head,
+        claims_total=fc["claims_total"], claims_match=fc["claims_match"], claims_unverified=fc["claims_unverified"], claims_mismatch=fc["claims_mismatch"],
+        q_midlife=(gr_q_url(mid_q_obj["slug"]) if mid_q_obj else "https://www.genrank.com/ko-kr"),
+        q_worker=(gr_q_url(work_q_obj["slug"]) if work_q_obj else "https://www.genrank.com/ko-kr"),
+    )
+
     # --- all events, upcoming groups, months
     all_events = sorted([e for c in certs for e in c["events"]],
                         key=lambda e: (e["start"], {"reg": 0, "exam": 1, "pass": 2}[e["type"]], e["end"]))
@@ -943,6 +1013,10 @@ def build(site_url: str, today: date | None = None):
             fee_text=c["fee_text"] + ("" if c["fee"].get("total") else " · 발급 별도"),
             reg_text=reg_text, genrank_rank=_rank_of(c, default_chip),
             genrank_url=gq or (c["gr_entity"]["url"] if c["gr_entity"] else "https://www.genrank.com/ko-kr"),
+            entity_url=(c["gr_entity"]["url"] if c["gr_entity"] else ""),
+            official_badge=c["official_badge"], notice_url=c["notice_url"], notice_label=c["notice_label"],
+            correction_chip=c.get("correction_chip") or "",
+            ai_n=c["ai_check"]["n"], ai_reg_n=c["ai_check"]["reg_n"],
         ))
     default_total = sum((c["fee"].get("total") or 0) for c in default_picks)
     soonest_d, soonest_name, soonest_text = None, "", ""
@@ -979,6 +1053,8 @@ def build(site_url: str, today: date | None = None):
                 "next": (c["next_reg"]["start"] if c["next_reg"] else None),
                 "genrankE": (c["gr_entity"]["url"] if c["gr_entity"] else None),
                 "genrankQ": {"midlife": c["genrank_q_midlife"], "worker": c["genrank_q_worker"]},
+                "officialBadge": c["official_badge"], "noticeUrl": c["notice_url"], "noticeLabel": c["notice_label"],
+                "correctionChip": c.get("correction_chip") or "", "aiCheck": c["ai_check"],
                 "nextReg": c["next_reg"], "url": f"{base_path}/cert/{c['slug']}/", "ics": f"{base_path}/ics/{c['slug']}.ics",
                 "events": [dict(start=e["start"], end=e["end"], type=e["type"], label=e["label"]) for e in c["events"]],
             } for c in certs
@@ -1010,15 +1086,15 @@ def build(site_url: str, today: date | None = None):
     base_ctx = dict(
         site={"name": SITE_NAME, "tagline": TAGLINE, "url": site_url}, bp=base_path,
         gr=gr, sample=sample, today=today, today_long=f"{today.year}. {today.month}. {today.day}.({WEEKDAYS[today.weekday()]})",
-        client_json=client_json, sources_count=len(SRC), fc=fc,
+        client_json=client_json, sources_count=len(SRC), fc=fc, headline=headline,
     )
 
     # --- OG images
     og_home = "/og/home.png"
-    make_og(DIST / "og" / "home.png", "AI가 뽑은 자격증 1위,\n2027년 접수표로.",
-            "응시료·접수일·응시자격은 큐넷 2027 공고에서 확인했습니다.",
-            "기능사 1회 접수 1.5(화)~1.8(금)", "GenRank.com AI 추천 × 큐넷·시행기관 2027 공고", "2027", sample=sample)
-    make_og(DIST / "og" / "default.png", "접수표", "AI가 뽑은 자격증 1위, 2027년 접수표로.",
+    make_og(DIST / "og" / "home.png", "AI가 놓친 시험 일정 영수증",
+            "원서접수 날짜 0/36 (0%) · 응시료 금액 1/36 (2.8%) · 요양보호사 240→320시간 정정",
+            "3번 누르면 2027 수험표 PNG·.ics", "GenRank.com 6모델 36답변 × 큐넷·국시원 2027 공고 23건", "영수증", sample=sample)
+    make_og(DIST / "og" / "default.png", "접수표", "AI가 놓친 시험 일정, 2027 수험표로.",
             "응시료 · 원서접수 · 응시자격", "GenRank.com AI 추천 × 2027 공식 시험 공고", "2027", sample=sample)
     make_og(DIST / "og" / "factcheck.png", "AI 6곳 성적표",
             "36개 답변에서 원서접수 0번 · 응시료 금액 1번 · 응시자격 누락 1/22",

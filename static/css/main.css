@@ -1008,3 +1008,117 @@ time.js-dday.is-past { color: var(--soft); }
   .return__item { display: block; }
   .return__badge { margin-bottom: 2px; }
 }
+
+/* ==========================================================================
+   v4 — AI가 놓친 시험 일정 영수증(헤드라인) → 3클릭 수험표 발급기
+   공식 원문 대조 배지 · AI가 빠뜨린 항목 칩 · 아래쪽 상세 접수표(아카이브)
+   ========================================================================== */
+.receipt-wrap--top { margin-top: 8px; }
+.receipt-wrap--top .receipt { margin: 0; }
+.receipt__grid { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.receipt__cell { display: flex; flex-direction: column; gap: 1px; padding: 2px 5px 2px 0; border-bottom: 1px dashed var(--rule-soft); min-width: 0; }
+.receipt__cell:nth-child(2n) { padding: 2px 0 2px 6px; border-left: 1px dashed var(--rule-soft); }
+.receipt__cell:nth-last-child(-n+2) { border-bottom: 0; }
+.receipt__k { font-size: 10px; line-height: 1.3; color: var(--ink-soft); }
+.receipt__k b { color: var(--ink); }
+.receipt__v { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 0 2px; font-family: var(--mono); font-weight: 700; font-size: 12.5px; line-height: 1.25; color: var(--stamp); text-decoration: none; white-space: nowrap; }
+.receipt__v b { font-size: 16px; }
+.receipt__v:hover { background: none; text-decoration: underline; }
+.receipt__v--links { gap: 0 2px; }
+.receipt__v--links a { color: var(--stamp); text-decoration: none; }
+.receipt__v--links a:hover { text-decoration: underline; background: none; }
+.receipt__pct { font-size: 9.5px; color: var(--ink-soft); margin-left: 1px; }
+.receipt__gr { font-family: var(--sans); font-size: 9px; font-weight: 700; color: var(--navy); }
+.receipt-wrap--top .receipt__meta { display: none; }
+.receipt-wrap--top .receipt__more { font-size: 10.5px; line-height: 1.45; margin-top: 2px; }
+
+.suheom__ver { font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 0; color: var(--paper); background: var(--navy); padding: 1px 4px; vertical-align: 2px; }
+.suheom__chips { display: flex; flex-wrap: wrap; gap: 3px 4px; padding: 3px 0 2px; border-bottom: 1px solid var(--rule-soft); }
+.omit-chip { display: inline-block; font-family: var(--sans); font-size: 10px; font-weight: 700; line-height: 1.5; color: var(--ink); border: 1px solid var(--ink); background: var(--paper); padding: 0 4px; white-space: nowrap; }
+.omit-chip b { font-family: var(--mono); color: var(--stamp); }
+.omit-chip--sm { font-size: 9.5px; border-color: var(--rule-soft); color: var(--soft); font-weight: 600; }
+.omit-chip--fix { border-color: var(--stamp); color: var(--stamp); }
+.omit-chip--fix b { color: var(--stamp); }
+.suheom__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 5px; }
+.suheom__badge { font-size: 9.5px; font-weight: 700; color: var(--navy); text-decoration: none; border-bottom: 1px dotted var(--navy-soft); line-height: 1.4; white-space: nowrap; }
+.suheom__badge:hover { background: none; text-decoration: underline; }
+.suheom__omit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 4px; margin-top: 1px; }
+.suheom__grent { font-size: 10px; font-weight: 700; color: var(--navy); }
+.suheom__meta .suheom__gr { margin-left: 0; }
+
+.sheet__eyebrow { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--paper); background: var(--ink); padding: 1px 6px; display: inline-block; margin-bottom: 3px; }
+.sheet--archive { margin-top: 34px; }
+.sheet--archive .sheet__title { font-size: 21px; }
+
+@media (max-width: 639px) {
+  .masthead__week { display: none; }
+  .masthead__title { font-size: 25px; }
+  .masthead__row { padding: 3px 0 3px; }
+  .nav a { min-height: 34px; }
+  .suheom__item { padding: 3px 0; }
+  .hero--first { padding-top: 4px; }
+  .hero--first .hero__h1 { font-size: clamp(20px, 5.8vw, 26px); }
+  .hero--first .hero__h1b { font-size: 0.62em; }
+  .hero--first .hero__sub { font-size: 12px; line-height: 1.45; margin-bottom: 2px; }
+  .receipt { padding: 5px 8px 4px; }
+  .maker { margin-top: 8px; }
+  .maker .sec-title { font-size: 17.5px; }
+  .maker__row { min-height: 30px; }
+  .maker .chip { min-height: 34px; padding: 0 11px; font-size: 13px; }
+  .maker .bchip { min-height: 28px; font-size: 12px; }
+  .maker .check { min-height: 28px; }
+  .suheom { padding: 5px 9px; }
+  .suheom__item { padding: 3px 0; }
+  .suheom__rank { font-size: 17px; }
+  .suheom__body .suheom__name { display: inline; font-size: 15.5px; }
+  .suheom__meta { display: block; font-size: 10px; margin-top: 0; }
+  .suheom__badge { font-size: 9px; }
+  .suheom__total { font-size: 10.5px; padding: 3px 0 1px; }
+  .suheom__actions { gap: 4px; }
+  .suheom__actions .btn { min-height: 34px; padding: 0 8px; font-size: 12px; flex: 1 1 auto; }
+  .sheet--archive { margin-top: 26px; }
+  .sheet--archive .sheet__title { font-size: 18px; }
+}
+@media (min-width: 640px) {
+  .receipt__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .receipt__cell { padding: 4px 10px 4px 0; border-bottom: 0; }
+  .receipt__cell:nth-child(2n) { padding: 4px 10px 4px 0; border-left: 0; }
+  .receipt__cell + .receipt__cell { padding-left: 10px; border-left: 1px dashed var(--rule-soft); }
+  .receipt__k { font-size: 11.5px; }
+  .receipt-wrap--top .receipt__meta { display: inline; }
+  .receipt-wrap--top .receipt__more { font-size: 12px; }
+  .sheet--archive .sheet__title { font-size: 25px; }
+  .suheom__badge { font-size: 11px; }
+  .omit-chip { font-size: 11px; }
+  .omit-chip--sm { font-size: 10.5px; }
+  .suheom__grent { font-size: 11px; }
+}
+@media (min-width: 900px) {
+  .hero__sub { max-width: 60em; }
+  .hero--first { padding-top: 8px; }
+  .hero--first .hero__h1 { margin-bottom: 2px; }
+  .maker__q { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 0 16px; }
+  .maker__row { min-height: 44px; }
+}
+
+/* 좁은 폰(≤380px)에서도 첫 화면에 수험표 결과와 PNG·.ics 버튼이 들어오게 한 단계 더 압축 */
+@media (max-width: 380px) {
+  .hero--first .hero__sub { font-size: 11px; }
+  .receipt__k { font-size: 9.5px; }
+  .receipt__v { font-size: 11.5px; }
+  .receipt__v b { font-size: 15px; }
+  .suheom__badge { font-size: 8.5px; }
+  .suheom__meta { font-size: 9.5px; }
+  .omit-chip--sm { font-size: 9px; }
+  .omit-chip { font-size: 9.5px; }
+  .maker .chip { font-size: 12.5px; padding: 0 9px; }
+  .maker .bchip { font-size: 11.5px; padding: 0 8px; }
+  .masthead__title { font-size: 23px; }
+  .nav a { min-height: 32px; }
+  .maker__row { min-height: 28px; }
+  .maker .chip { min-height: 32px; }
+  .maker .bchip { min-height: 26px; }
+  .maker .check { min-height: 26px; }
+  .suheom__item { padding: 2px 0; }
+  .suheom__total { font-size: 10px; }
+}

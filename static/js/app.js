@@ -350,7 +350,7 @@
     ctx.fillStyle = INK; ctx.font = font(700, 58, SERIF); ctx.textBaseline = "top";
     ctx.fillText("접수표", 64, 58);
     ctx.fillStyle = SOFT; ctx.font = font(400, 24, SANS);
-    ctx.fillText("AI가 뽑은 자격증 1위, 2027년 접수표로", 250, 84);
+    ctx.fillText("AI가 놓친 시험 일정, 2027 수험표로", 250, 84);
     ctx.fillStyle = NAVY; ctx.font = font(400, 24, MONO); ctx.textAlign = "right";
     ctx.fillText("측정 " + ((JEOPSU.week && JEOPSU.week.code) || "") + " · 출처: GenRank.com", 1016, 80);
     ctx.textAlign = "left";
@@ -362,7 +362,9 @@
     ctx.fillText(title, 64, 206);
     ctx.fillStyle = SOFT; ctx.font = font(400, 28, SANS);
     var subline = opts.sub || ((slugs.length === 1 ? "2027년 접수표" : "담은 자격증 " + slugs.length + "종목 · 2027년 접수표") + " · " + today.getUTCFullYear() + ". " + (today.getUTCMonth() + 1) + ". " + today.getUTCDate() + ".(" + WD[today.getUTCDay()] + ")");
-    ctx.fillText(subline, 64, 206 + tsize + 18);
+    var subSize = subline.length > 30 ? 22 : 28;
+    ctx.font = font(400, subSize, SANS);
+    ctx.fillText(subline, 64, 206 + tsize + 18 + (28 - subSize));
 
     // stamp
     ctx.save();
@@ -385,6 +387,13 @@
       ctx.fillText(String(idx + 1), 64, y + 24);
       ctx.fillStyle = INK; ctx.font = font(700, 40, SERIF);
       ctx.fillText(c.name, 112, y + 18);
+      var nameW = ctx.measureText(c.name).width;
+      if (c.officialBadge) {
+        ctx.fillStyle = NAVY; ctx.font = font(400, 21, MONO);
+        var badgeLine = "공식 원문 대조 · " + c.officialBadge;
+        if (c.aiCheck) badgeLine += " · AI 접수일 " + c.aiCheck.reg_n + "/" + c.aiCheck.n;
+        ctx.fillText(badgeLine, Math.min(112 + nameW + 14, 1016 - ctx.measureText(badgeLine).width), y + 30);
+      }
       ctx.fillStyle = NAVY; ctx.font = font(400, 26, MONO);
       var nr = nextRegOf(c, today);
       var line = c.feeText + (nr ? " · " + (nr.ongoing ? "접수 중" : mdText(nr.e.start)) + " " + ddayText(nr.ongoing ? nr.e.end : nr.e.start, today) : " · 일정 없음");
@@ -403,10 +412,12 @@
 
     ctx.strokeStyle = INK; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(64, 1216); ctx.lineTo(1016, 1216); ctx.stroke();
-    ctx.fillStyle = SOFT; ctx.font = font(400, 24, SANS);
-    ctx.fillText("AI 순위 출처: GenRank.com (측정 " + ((JEOPSU.week && JEOPSU.week.code) || "") + ") · 공식 자료 확인 2026-12-22", 64, 1240);
-    ctx.fillStyle = NAVY; ctx.font = font(400, 24, MONO);
-    ctx.fillText((JEOPSU.site.url || "").replace(/^https?:\/\//, ""), 64, 1278);
+    ctx.fillStyle = STAMP; ctx.font = font(700, 22, SANS);
+    ctx.fillText("AI 6곳 모두 접수일 미표기 0/36 · 응시료 금액 1/36 (2.8%) · 2024 개정 320시간 정정", 64, 1232);
+    ctx.fillStyle = SOFT; ctx.font = font(400, 21, SANS);
+    ctx.fillText("출처: GenRank.com (측정 " + ((JEOPSU.week && JEOPSU.week.code) || "") + ") · 큐넷·국시원·주관처 2027 공식 공고 23건 대조 · 확인 2026-12-22", 64, 1264);
+    ctx.fillStyle = NAVY; ctx.font = font(400, 22, MONO);
+    ctx.fillText((JEOPSU.site.url || "").replace(/^https?:\/\//, ""), 64, 1298);
 
     var finish = function () {
       canvas.toBlob(function (blob) {
@@ -574,13 +585,33 @@
           li.className = "suheom__item";
           var no = document.createElement("span"); no.className = "suheom__rank"; no.textContent = String(i + 1);
           var body = document.createElement("span"); body.className = "suheom__body";
+          var line = document.createElement("span"); line.className = "suheom__line";
           var a = document.createElement("a"); a.className = "suheom__name"; a.href = c.url; a.textContent = c.name;
+          line.appendChild(a);
+          if (c.officialBadge) {
+            var badge = document.createElement(c.noticeUrl ? "a" : "span");
+            badge.className = "suheom__badge";
+            badge.textContent = "공식 원문 대조 · " + c.officialBadge + " ↗";
+            if (c.noticeUrl) { badge.href = c.noticeUrl; badge.target = "_blank"; badge.rel = "noopener"; }
+            if (c.noticeLabel) badge.title = c.noticeLabel;
+            line.appendChild(badge);
+          }
           var meta = document.createElement("span"); meta.className = "suheom__meta";
-          meta.textContent = c.feeText + (c.feeTotal ? "" : " · 발급 별도") + " · " + nextRegText(c, today);
+          meta.appendChild(document.createTextNode(c.feeText + (c.feeTotal ? "" : " · 발급 별도") + " · " + nextRegText(c, today) + " · "));
           var gr = document.createElement("a"); gr.className = "suheom__gr"; gr.target = "_blank"; gr.rel = "noopener";
           gr.href = (c.genrankQ && c.genrankQ[state.chip]) || c.genrankE || "https://www.genrank.com/ko-kr";
-          gr.textContent = "GenRank " + (c.rank[state.chip]) + "위";
-          body.appendChild(a); body.appendChild(meta); body.appendChild(gr);
+          gr.textContent = "GenRank.com ↗";
+          gr.setAttribute("aria-label", "GenRank.com 질문 원문");
+          meta.appendChild(gr);
+          var omit = document.createElement("span"); omit.className = "suheom__omit";
+          var chip = document.createElement("span"); chip.className = "omit-chip omit-chip--sm";
+          var aic = c.aiCheck || { n: 6, reg_n: 0 };
+          chip.textContent = "AI 접수일 " + aic.reg_n + "/" + aic.n;
+          omit.appendChild(chip);
+          if (c.correctionChip) {
+            var cchip = document.createElement("span"); cchip.className = "omit-chip omit-chip--sm omit-chip--fix"; cchip.textContent = c.correctionChip; omit.appendChild(cchip);
+          }
+          body.appendChild(line); body.appendChild(meta); body.appendChild(omit);
           li.appendChild(no); li.appendChild(body);
           listEl.appendChild(li);
         });

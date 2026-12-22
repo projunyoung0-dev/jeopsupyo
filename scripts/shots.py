@@ -49,6 +49,7 @@ SHOTS = [
     ("m390-home", "/", 390, 844, False, []),
     ("m390-home-full", "/", 390, 844, True, []),
     ("m390-home-builder", "/?aud=worker&budget=60000&nopreq=1", 390, 844, False, []),
+    ("m390-home-archive", "/#archive", 390, 844, False, []),
     ("m390-home-worker", "/", 390, 844, False, [("click", ".chip[data-chip='worker']")]),
     ("m390-home-worker-full", "/", 390, 844, True, [("click", ".chip[data-chip='worker']")]),
     ("m390-home-filter", "/", 390, 844, True, [("click", ".fbtn[data-budget='60000']"), ("check", "#f-noprereq")]),

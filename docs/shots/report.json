@@ -1,5 +1,5 @@
 {
-  "base": "http://127.0.0.1:36369",
+  "base": "http://127.0.0.1:38803",
   "shots": [
     {
       "name": "m390-home",
@@ -9,9 +9,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5874,
+      "scrollHeight": 5714,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m390-home-full",
@@ -21,9 +21,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5874,
+      "scrollHeight": 5714,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m390-home-builder",
@@ -33,9 +33,21 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5756,
+      "scrollHeight": 5626,
       "visibleRows": 14,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+    },
+    {
+      "name": "m390-home-archive",
+      "path": "/#archive",
+      "w": 390,
+      "h": 844,
+      "full": false,
+      "overflow": 0,
+      "errors": [],
+      "scrollHeight": 5714,
+      "visibleRows": 15,
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m390-home-worker",
@@ -45,9 +57,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5756,
+      "scrollHeight": 5626,
       "visibleRows": 14,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m390-home-worker-full",
@@ -57,9 +69,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5756,
+      "scrollHeight": 5626,
       "visibleRows": 14,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m390-home-filter",
@@ -69,9 +81,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5153,
+      "scrollHeight": 4993,
       "visibleRows": 8,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m390-factcheck",
@@ -81,7 +93,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8220,
+      "scrollHeight": 8148,
       "visibleRows": 0,
       "title": "AI 6곳 성적표 — 2027 접수표를 얼마나 맞혔나 | 접수표"
     },
@@ -93,7 +105,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8220,
+      "scrollHeight": 8148,
       "visibleRows": 0,
       "title": "AI 6곳 성적표 — 2027 접수표를 얼마나 맞혔나 | 접수표"
     },
@@ -105,7 +117,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4808,
+      "scrollHeight": 4737,
       "visibleRows": 0,
       "title": "AI가 놓친 2027 접수표 — 6모델 36응답에서 찾은 발견 5건 | 접수표"
     },
@@ -117,7 +129,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4808,
+      "scrollHeight": 4737,
       "visibleRows": 0,
       "title": "AI가 놓친 2027 접수표 — 6모델 36응답에서 찾은 발견 5건 | 접수표"
     },
@@ -129,7 +141,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 1884,
+      "scrollHeight": 1812,
       "visibleRows": 0,
       "title": "내려받기 — 팩트체크·성적표·발견 데이터 (JSON·CSV) | 접수표"
     },
@@ -141,7 +153,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4259,
+      "scrollHeight": 4188,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -153,7 +165,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4259,
+      "scrollHeight": 4188,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -165,7 +177,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5647,
+      "scrollHeight": 5575,
       "visibleRows": 0,
       "title": "요양보호사 2027 접수표 — 응시료 35,000원·원서접수·응시자격 | 접수표"
     },
@@ -177,7 +189,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5647,
+      "scrollHeight": 5575,
       "visibleRows": 0,
       "title": "요양보호사 2027 접수표 — 응시료 35,000원·원서접수·응시자격 | 접수표"
     },
@@ -189,7 +201,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8526,
+      "scrollHeight": 8454,
       "visibleRows": 0,
       "title": "“중장년 재취업에 도움 되는 자격증 뭐 있어?” AI 추천 순위와 2027 접수표 | 접수표"
     },
@@ -201,7 +213,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 18443,
+      "scrollHeight": 18371,
       "visibleRows": 0,
       "title": "2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표"
     },
@@ -213,7 +225,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 18443,
+      "scrollHeight": 18371,
       "visibleRows": 0,
       "title": "2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표"
     },
@@ -225,7 +237,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8093,
+      "scrollHeight": 8021,
       "visibleRows": 0,
       "title": "방법론 · 데이터 투명성 — 접수표는 어떻게 만들었나 | 접수표"
     },
@@ -237,7 +249,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8093,
+      "scrollHeight": 8021,
       "visibleRows": 0,
       "title": "방법론 · 데이터 투명성 — 접수표는 어떻게 만들었나 | 접수표"
     },
@@ -249,9 +261,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5874,
+      "scrollHeight": 5714,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m390-state-slow",
@@ -261,9 +273,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5874,
+      "scrollHeight": 5714,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m390-state-error",
@@ -273,9 +285,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5874,
+      "scrollHeight": 5714,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m390-404",
@@ -285,7 +297,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 1219,
+      "scrollHeight": 1147,
       "visibleRows": 0,
       "title": "없는 접수표입니다 (404) | 접수표"
     },
@@ -297,9 +309,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5977,
+      "scrollHeight": 5799,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m360-home",
@@ -309,9 +321,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 6472,
+      "scrollHeight": 6244,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "m360-cert-electrician",
@@ -321,7 +333,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4466,
+      "scrollHeight": 4385,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -333,9 +345,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4370,
+      "scrollHeight": 4351,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "d1280x720-factcheck",
@@ -369,9 +381,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4370,
+      "scrollHeight": 4351,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "d1280-home-full",
@@ -381,9 +393,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4370,
+      "scrollHeight": 4351,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 2027 접수 D-day·응시료 0/36, 수험표 PNG·달력(.ics)"
+      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
     },
     {
       "name": "d1280-factcheck-full",

@@ -205,16 +205,28 @@ def check_static(report: dict) -> list[str]:
             if "genrank.com" not in html:
                 err(f"{rel}: no genrank.com link in first HTML")
 
-    # 3) 홈 페이지 핵심 요소
+    # 3) 홈 페이지 핵심 요소 (v4: AI가 놓친 시험 일정 영수증 → 3클릭 수험표 발급기 → 아래쪽 상세 접수표)
     home = (DIST / "index.html").read_text(encoding="utf-8")
-    for needle in ["AI가 놓친 2027 접수", "D-day", "10초 만에 내 2027 수험표", "출처: GenRank.com", "2026-W52",
+    for needle in ["AI가 놓친", "시험 일정 영수증", "3번 누르면 내 2027 수험표 PNG·달력(.ics)", "D-day", "출처: GenRank.com", "2026-W52",
+                   "0/36", "(0%)", "1/36", "(2.8%)", "재취업 25개 중 3개", "직장인 30개 중 1개", "3/25", "1/30",
+                   "240→320시간", "2024년 시행 개정",
                    'data-chip="midlife"', 'data-chip="worker"', 'id="jeopsu-table"', "?state=empty", "?state=error",
                    "팩트체크 영수증", 'id="suheom"', 'id="b-noprereq"', 'id="suheom-png"', 'id="suheom-ics"',
                    'id="return-reason"', "다시 찾아올 이유", "매주 월요일 08:00 KST",
+                   "AI 6곳 모두 접수일 미표기", "2024 개정 320시간 정정", "공식 원문 대조 · 국시원 제2026-127호",
+                   "공식 원문 대조 · 큐넷 제2026-195호", "공식 원문 대조 · 큐넷 제2026-229호",
+                   "AI 접수일 0/6", "AI 접수일 0/5", "GenRank.com ↗", "정정 기록",
+                   "아래쪽 상세 접수표", "2027 공식 접수표 · AI 대조 아카이브", 'id="archive"',
+                   'aria-label="수험표 이미지 저장(PNG)"', 'aria-label="캘린더 파일(.ics) 내려받기"',
                    "genrank.com/ko-kr/q/", "genrank.com/ko-kr/e/", "genrank.com/ko-kr/c/"]:
         if needle not in home:
             err(f"index.html: missing '{needle}'")
-    # v3: 첫 HTML(자바스크립트 실행 전)에 기본 조건 수험표 결과가 이미 3종목 렌더되어 있어야 한다
+    # v4: 영수증(첫 화면 주인공) → 수험표 발급기 → (발견) → 아래쪽 상세 접수표 순서
+    pos_receipt, pos_maker = home.find('id="receipt"'), home.find('id="maker"')
+    pos_findings, pos_archive = home.find('id="findings-title"'), home.find('id="archive"')
+    if not (0 <= pos_receipt < pos_maker < pos_findings < pos_archive):
+        err(f"index.html: section order receipt({pos_receipt}) < maker({pos_maker}) < findings({pos_findings}) < archive({pos_archive})")
+    # v4: 첫 HTML(자바스크립트 실행 전)에 기본 조건 수험표 결과가 이미 3종목 렌더되어 있어야 한다
     br = home.find('id="suheom"')
     br_end = home.find("id=\"return-reason\"", br) if br >= 0 else -1
     builder_html = home[br:br_end] if br >= 0 and br_end > br else ""
@@ -222,12 +234,50 @@ def check_static(report: dict) -> list[str]:
         err(f"index.html: server-rendered builder items < 3 ({builder_html.count('class=\"suheom__item\"')})")
     if "자격증이 없" in builder_html:
         err("index.html: default builder HTML shows empty-result message")
-    if 'class="suheom__rank">1<' not in builder_html or "응시료 합계" not in builder_html or "수험표 이미지 저장(PNG)" not in builder_html:
+    if 'class="suheom__rank">1<' not in builder_html or "응시료 합계" not in builder_html or 'id="suheom-png"' not in builder_html:
         err("index.html: default builder HTML missing rank1 / fee total / PNG button")
+    if builder_html.count('class="suheom__badge"') < 3 or builder_html.count("omit-chip--sm") < 3:
+        err("index.html: builder HTML missing official badges / AI omission chips")
+    if builder_html.count('class="suheom__gr"') < 3 or "genrank.com/ko-kr/q/" not in builder_html:
+        err("index.html: builder items missing GenRank.com link next to data")
     if home.count('class="jrow"') < 12:
         err("index.html: cert rows < 12")
     if home.count("genrank.com/ko-kr/e/") < 12:
         err(f"index.html: GenRank entity links too few ({home.count('genrank.com/ko-kr/e/')})")
+
+    # 3-3) 빈말 표현 0건 (v4) — templates·static·build.py·README·dist HTML
+    banned = [r"한눈에", r"인사이트(?!온)", r"스마트한", r"AI\s*기반", r"간편하게", r"손쉽게", r"스마트하게"]
+    banned_hits = []
+    scan = [ROOT / "README.md", ROOT / "build.py"] + sorted((ROOT / "templates").rglob("*.html")) + \
+           sorted((ROOT / "static").rglob("*.css")) + sorted((ROOT / "static").rglob("*.js")) + sorted(DIST.rglob("*.html"))
+    for f in scan:
+        if not f.is_file():
+            continue
+        t = f.read_text(encoding="utf-8", errors="ignore")
+        for pat in banned:
+            for m in re.finditer(pat, t):
+                banned_hits.append(f"{f.relative_to(ROOT)}:{m.group(0)}")
+    if banned_hits:
+        err(f"banned empty phrases: {banned_hits[:5]}")
+
+    # 3-4) README 상단 40줄 안에 실제 주소·워크플로·initState 코드·딥링크·디자인 수치·스크린샷 (v4)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    top40 = "\n".join(readme.splitlines()[:40])
+    readme_missing = []
+    for needle in ["2027 공식 접수표 · AI 대조 아카이브", "원서접수 날짜 0/36 (0%)", "응시료 금액 1/36 (2.8%)",
+                   "재취업 3/25", "요양보호사 240→320시간",
+                   "/cert/care-worker/", "/cert/electrician-craftsman/", "/q/learning-best-general-2/", "/c/activities-learning/",
+                   "genrank.com/ko-kr/q/learning-best-general-2", "genrank.com/ko-kr/e/", "genrank.com/ko-kr/c/activities-learning",
+                   "sync-genrank.yml", "cron: \"0 23 * * 0\"", "workflow_dispatch", "fetch_genrank.py", "check_site.py --static",
+                   "initState()", "getElementById(\"state-\" + state)", "state-panel__box",
+                   "Noto Sans KR", "Noto Serif KR", "#f4efe2", "#1d3a5f", "#c8322b", "#f4d35e",
+                   "4.63:1", "@media", "640px", "780px", "1024px", "880px", "390×844", "docs/shots/m390-home.png"]:
+        if needle not in top40:
+            readme_missing.append(needle)
+            err(f"README.md top40: missing '{needle}'")
+    if not re.search(r"-?\d+px", top40):
+        readme_missing.append("px coordinates")
+        err("README.md top40: missing measured px coordinates")
 
     # 3-2) 팩트체크 · 발견 · 내려받기 페이지
     fc_html = (DIST / "factcheck" / "index.html").read_text(encoding="utf-8")
@@ -357,6 +407,7 @@ def check_static(report: dict) -> list[str]:
             warns.append("build.py mentions GENRANK_API_KEY")
 
     print(f"[static] html pages checked: {checked}, sitemap urls: {len(locs)}, ics: {len(ics_files)}, og: {len(list((DIST / 'og').glob('*.png')))}")
+    print(f"[static] banned empty phrases: {len(banned_hits)} · README top40 missing: {len(readme_missing)}")
     for w in warns:
         print("  [warn]", w)
     print(f"[static] errors: {len(errors)}")
@@ -440,7 +491,8 @@ def check_browser(report: dict) -> list[str]:
         return 'rgb(244, 239, 226)';
       }
       const res = [];
-      const sels = ['p', '.src', '.jnote', '.stamp', '.btn', '.nav a', '.finding__label', '.tag', '.filters__label', '.jai', '.tl__note', '.cell-note', 'a'];
+      const sels = ['p', '.src', '.jnote', '.stamp', '.btn', '.nav a', '.finding__label', '.tag', '.filters__label', '.jai', '.tl__note', '.cell-note', 'a',
+                    '.receipt__v', '.receipt__k', '.omit-chip', '.suheom__badge', '.suheom__meta', '.suheom__total'];
       for (const sel of sels) {
         const el = document.querySelector(sel);
         if (!el) continue;
@@ -569,10 +621,13 @@ def check_browser(report: dict) -> list[str]:
         # v3: 390×844 첫 화면(스크롤 0) 안에 기본 수험표 결과(1순위·D-day·합계·PNG/ICS 버튼)가 보여야 한다
         fold = page.evaluate("""() => {
           const vh = window.innerHeight;
-          const rect = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {top: r.top, bottom: r.bottom}; };
+          const rect = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {top: Math.round(r.top + window.scrollY), bottom: Math.round(r.bottom + window.scrollY), x: Math.round(r.x), w: Math.round(r.width), h: Math.round(r.height)}; };
           return {
             vh,
+            receipt: rect('#receipt'),
+            chips: rect('#suheom-chips'),
             first: rect('#suheom-list .suheom__name'),
+            badge: rect('#suheom-list .suheom__badge'),
             dday: rect('#suheom-list .suheom__meta'),
             total: rect('#suheom-total'),
             png: rect('#suheom-png'), ics: rect('#suheom-ics'),
@@ -580,10 +635,11 @@ def check_browser(report: dict) -> list[str]:
             ret: rect('#return-reason')
           };
         }""")
-        for key in ("first", "dday", "total", "png", "ics"):
+        for key in ("receipt", "chips", "first", "badge", "dday", "total", "png", "ics"):
             box = fold.get(key)
             if not box or box["top"] < 0 or box["bottom"] > fold["vh"]:
                 errors.append(f"builder: {key} not visible in first 390x844 screen ({box})")
+        print("[browser] 390x844 fold:", {k: fold[k] for k in ("receipt", "chips", "first", "badge", "total", "png", "ics", "ret")})
         if not fold.get("emptyHidden"):
             errors.append("builder: empty message visible on default state")
         if not fold.get("ret") or fold["ret"]["top"] > fold["vh"] + 40:
@@ -604,6 +660,12 @@ def check_browser(report: dict) -> list[str]:
         w_first = page.evaluate("() => { const a = document.querySelector('#suheom-list .suheom__name'); return a ? a.textContent : null; }")
         if not w_first:
             errors.append("builder: worker chip cleared list")
+        # v4: JS 재렌더 후에도 공식 원문 대조 배지 · AI가 빠뜨린 항목 칩 · GenRank 링크 유지
+        w_badges = page.evaluate("() => document.querySelectorAll('#suheom-list .suheom__badge').length")
+        w_chips = page.evaluate("() => document.querySelectorAll('#suheom-list .omit-chip').length")
+        w_gr = page.evaluate("() => document.querySelectorAll('#suheom-list .suheom__gr').length")
+        if w_badges != 3 or w_chips < 3 or w_gr != 3:
+            errors.append(f"builder: worker re-render badges={w_badges} chips={w_chips} genrank={w_gr}")
         ctx.close()
 
         # 7) 팩트체크 필터·모델 필터
