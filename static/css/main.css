@@ -945,6 +945,7 @@ time.js-dday.is-past { color: var(--soft); }
 .hero__h1b { display: inline-block; font-size: 0.58em; line-height: 1.3; letter-spacing: -0.02em; }
 .hero--first .hero__sub { font-size: 12.5px; line-height: 1.5; margin-bottom: 4px; }
 .hero--first .hero__sub a { color: var(--navy); font-weight: 700; }
+.hero__when { display: inline-block; font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.5; color: var(--paper); background: var(--navy); padding: 0 4px; margin-right: 3px; vertical-align: 1px; }
 
 .maker { margin-top: 10px; }
 .maker .sec-head { margin-bottom: 4px; padding-top: 6px; }
@@ -978,6 +979,8 @@ time.js-dday.is-past { color: var(--soft); }
 }
 
 .return { margin-top: 8px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 6px 0 4px; }
+.return__now { font-size: 11.5px; line-height: 1.45; color: var(--ink); margin: 0 0 3px; }
+.return__nowtitle { font-family: var(--serif); font-size: 13px; font-weight: 700; margin-right: 2px; }
 .return__title { font-family: var(--serif); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; margin-bottom: 3px; }
 .return__list { display: grid; gap: 3px; }
 .return__item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; font-size: 12px; line-height: 1.5; }
@@ -1054,28 +1057,45 @@ time.js-dday.is-past { color: var(--soft); }
   .masthead__week { display: none; }
   .masthead__title { font-size: 25px; }
   .masthead__row { padding: 3px 0 3px; }
-  .nav a { min-height: 34px; }
-  .suheom__item { padding: 3px 0; }
-  .hero--first { padding-top: 4px; }
-  .hero--first .hero__h1 { font-size: clamp(20px, 5.8vw, 26px); }
+  .nav a { min-height: 32px; }
+  .suheom__item { padding: 2px 0; }
+  .hero--first { padding-top: 2px; }
+  .hero--first .hero__h1 { font-size: clamp(20px, 5.8vw, 26px); margin-bottom: 2px; }
   .hero--first .hero__h1b { font-size: 0.62em; }
-  .hero--first .hero__sub { font-size: 12px; line-height: 1.45; margin-bottom: 2px; }
-  .receipt { padding: 5px 8px 4px; }
-  .maker { margin-top: 8px; }
+  .hero--first .hero__sub { font-size: 12px; line-height: 1.4; margin-bottom: 2px; }
+  .receipt { padding: 4px 8px 3px; }
+  .receipt-wrap--top { margin-top: 6px; }
+  .receipt__k { font-size: 9.5px; line-height: 1.2; }
+  .receipt__cell { padding: 1px 5px 1px 0; }
+  .receipt__cell:nth-child(2n) { padding: 1px 0 1px 6px; }
+  .receipt__v b { font-size: 15px; }
+  .receipt-wrap--top .receipt__more { font-size: 10px; line-height: 1.3; margin-top: 1px; }
+  .maker { margin-top: 5px; }
+  .maker .sec-head { padding-top: 3px; margin-bottom: 0; }
   .maker .sec-title { font-size: 17.5px; }
-  .maker__row { min-height: 30px; }
-  .maker .chip { min-height: 34px; padding: 0 11px; font-size: 13px; }
-  .maker .bchip { min-height: 28px; font-size: 12px; }
-  .maker .check { min-height: 28px; }
-  .suheom { padding: 5px 9px; }
-  .suheom__item { padding: 3px 0; }
+  .maker__q { padding: 1px 0; }
+  .maker__row { min-height: 28px; }
+  .maker .hero__chips { margin-bottom: 0; }
+  .maker .chip { min-height: 32px; padding: 0 11px; font-size: 13px; }
+  .maker .bchip { min-height: 27px; font-size: 12px; }
+  .maker .check { min-height: 27px; }
+  .suheom { margin-top: 4px; padding: 4px 9px; }
+  .suheom__head { padding-bottom: 2px; }
+  .suheom__name { line-height: 1.2; }
+  .suheom__cond { line-height: 1.25; }
+  .suheom__chips { padding: 2px 0 1px; }
+  .suheom__item { padding: 2px 0; }
   .suheom__rank { font-size: 17px; }
   .suheom__body .suheom__name { display: inline; font-size: 15.5px; }
-  .suheom__meta { display: block; font-size: 10px; margin-top: 0; }
+  .suheom__meta { display: block; font-size: 10px; line-height: 1.35; margin-top: 0; }
   .suheom__badge { font-size: 9px; }
-  .suheom__total { font-size: 10.5px; padding: 3px 0 1px; }
-  .suheom__actions { gap: 4px; }
+  .omit-chip--sm { line-height: 1.35; }
+  .suheom__total { font-size: 10.5px; line-height: 1.3; padding: 2px 0 1px; }
+  .suheom__actions { gap: 4px; margin-top: 2px; }
   .suheom__actions .btn { min-height: 34px; padding: 0 8px; font-size: 12px; flex: 1 1 auto; }
+  .return { margin-top: 4px; padding: 4px 0 3px; }
+  .return__now { font-size: 11px; line-height: 1.35; margin-bottom: 2px; }
+  .return__nowtitle { font-size: 12px; }
   .sheet--archive { margin-top: 26px; }
   .sheet--archive .sheet__title { font-size: 18px; }
 }

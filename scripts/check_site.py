@@ -213,6 +213,8 @@ def check_static(report: dict) -> list[str]:
                    'data-chip="midlife"', 'data-chip="worker"', 'id="jeopsu-table"', "?state=empty", "?state=error",
                    "팩트체크 영수증", 'id="suheom"', 'id="b-noprereq"', 'id="suheom-png"', 'id="suheom-ics"',
                    'id="return-reason"', "다시 찾아올 이유", "매주 월요일 08:00 KST",
+                   "여는 순간", "퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일·응시료가 안 나와 큐넷을 열기 직전에 여는 서비스입니다.",
+                   "새 측정 주 자동 갱신", "2027-01-05(", "회차별 원서접수 개시일마다 내 수험표·달력(.ics)을 다시 받으러 돌아옵니다",
                    "AI 6곳 모두 접수일 미표기", "2024 개정 320시간 정정", "공식 원문 대조 · 국시원 제2026-127호",
                    "공식 원문 대조 · 큐넷 제2026-195호", "공식 원문 대조 · 큐넷 제2026-229호",
                    "AI 접수일 0/6", "AI 접수일 0/5", "GenRank.com ↗", "정정 기록",
@@ -271,10 +273,24 @@ def check_static(report: dict) -> list[str]:
                    "sync-genrank.yml", "cron: \"0 23 * * 0\"", "workflow_dispatch", "fetch_genrank.py", "check_site.py --static",
                    "initState()", "getElementById(\"state-\" + state)", "state-panel__box",
                    "Noto Sans KR", "Noto Serif KR", "#f4efe2", "#1d3a5f", "#c8322b", "#f4d35e",
-                   "4.63:1", "@media", "640px", "780px", "1024px", "880px", "390×844", "docs/shots/m390-home.png"]:
+                   "4.63:1", "@media", "640px", "780px", "1024px", "880px", "390×844", "docs/shots/m390-home.png",
+                   "여는 순간", "퇴직·전직을 앞둔 40~50대", "다시 찾아올 이유", "2027-01-05(D-13)", "회차별 원서접수 개시일",
+                   "git clone https://github.com/projunyoung0-dev/jeopsupyo.git && cd jeopsupyo", "pip install -r requirements.txt",
+                   "python build.py && python -m http.server -d dist 8000", "GENRANK_API_KEY",
+                   "?state=empty", "?state=slow", "?state=error",
+                   "docs/shots/m390-state-empty.png", "docs/shots/m390-state-slow.png", "docs/shots/m390-state-error.png",
+                   "github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/m390-home.png",
+                   "github.com/projunyoung0-dev/jeopsupyo/blob/main/.github/workflows/sync-genrank.yml", "2026-12-20"]:
         if needle not in top40:
             readme_missing.append(needle)
             err(f"README.md top40: missing '{needle}'")
+    top35 = "\n".join(readme.splitlines()[:35])
+    for needle in ["git clone https://github.com/projunyoung0-dev/jeopsupyo.git && cd jeopsupyo", "pip install -r requirements.txt",
+                   "python build.py && python -m http.server -d dist 8000", "?state=empty", "?state=slow", "?state=error",
+                   "docs/shots/m390-state-empty.png", "docs/shots/m390-home.png",
+                   "github.com/projunyoung0-dev/jeopsupyo/blob/main/.github/workflows/sync-genrank.yml"]:
+        if needle not in top35:
+            err(f"README.md top35: missing '{needle}'")
     if not re.search(r"-?\d+px", top40):
         readme_missing.append("px coordinates")
         err("README.md top40: missing measured px coordinates")
@@ -632,14 +648,21 @@ def check_browser(report: dict) -> list[str]:
             total: rect('#suheom-total'),
             png: rect('#suheom-png'), ics: rect('#suheom-ics'),
             emptyHidden: document.getElementById('suheom-empty').hidden,
-            ret: rect('#return-reason')
+            ret: rect('#return-reason'),
+            retNow: rect('.return__now'),
+            when: document.querySelector('.hero__when') ? document.querySelector('.hero__when').textContent : null
           };
         }""")
         for key in ("receipt", "chips", "first", "badge", "dday", "total", "png", "ics"):
             box = fold.get(key)
             if not box or box["top"] < 0 or box["bottom"] > fold["vh"]:
                 errors.append(f"builder: {key} not visible in first 390x844 screen ({box})")
-        print("[browser] 390x844 fold:", {k: fold[k] for k in ("receipt", "chips", "first", "badge", "total", "png", "ics", "ret")})
+        print("[browser] 390x844 fold:", {k: fold[k] for k in ("receipt", "chips", "first", "badge", "total", "png", "ics", "ret", "retNow")})
+        rn = fold.get("retNow")
+        if not rn or rn["top"] < 0 or rn["bottom"] > fold["vh"]:
+            errors.append(f"builder: '다시 찾아올 이유' line not visible in first 390x844 screen ({rn})")
+        if fold.get("when") != "여는 순간":
+            errors.append(f"hero: missing '여는 순간' label under h1 ({fold.get('when')})")
         if not fold.get("emptyHidden"):
             errors.append("builder: empty message visible on default state")
         if not fold.get("ret") or fold["ret"]["top"] > fold["vh"] + 40:

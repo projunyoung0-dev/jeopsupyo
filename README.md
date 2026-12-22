@@ -1,32 +1,41 @@
 # 접수표 — AI가 놓친 시험 일정 영수증: 원서접수 날짜 0/36 (0%) · 응시료 금액 1/36 (2.8%) → 3번 누르면 내 2027 수험표 PNG·달력(.ics)
 
-**팩트체크 영수증 헤드라인 (2026-W52 · GenRank.com API v2 한국어 6모델 36답변 × 큐넷·국시원·주관처 2027 공식 공고 23건·18종목, 출처: GenRank.com)** — ① 원서접수 날짜 **0/36 (0%)** ② 응시료 금액 **1/36 (2.8%)** ③ 6모델 공통 추천 **재취업 3/25 (12%) · 직장인 1/30 (3.3%)** ④ 우리 1차본 오류까지 스스로 정정 **요양보호사 240→320시간 (2024년 시행 개정, 보건복지부령 제953호)**
-- **라이브** https://projunyoung0-dev.github.io/jeopsupyo/ · **저장소** https://github.com/projunyoung0-dev/jeopsupyo · GenRank.com 개발 트랙 참가번호 **0457** · 정적 HTML 34장(외부 요청 0) · 측정 2026-W52(2026-12-20) · 매주 월요일 08:00 KST 자동 갱신
-- **실제 개별 페이지 URL 4개**: https://projunyoung0-dev.github.io/jeopsupyo/cert/care-worker/ · https://projunyoung0-dev.github.io/jeopsupyo/cert/electrician-craftsman/ · https://projunyoung0-dev.github.io/jeopsupyo/q/learning-best-general-2/ · https://projunyoung0-dev.github.io/jeopsupyo/c/activities-learning/ (경로 `/cert/care-worker/` · `/cert/electrician-craftsman/` · `/q/learning-best-general-2/` · `/c/activities-learning/`)
-- **GenRank.com 실제 딥링크 예시**: 질문 https://www.genrank.com/ko-kr/q/learning-best-general-2 · 자격증(브랜드) https://www.genrank.com/ko-kr/e/요양보호사 · 카테고리 https://www.genrank.com/ko-kr/c/activities-learning — 영수증 4개 수치 옆, 수험표 종목마다 `GenRank.com ↗`, 대조표 18행마다 질문·자격증·카테고리 링크
-- **v4 (2026-12-23, v3 62.6/80 → 목표 68~74)**: ① 첫 화면을 **"AI가 놓친 시험 일정 영수증" → "3클릭, 내 2027 수험표 발급기"**로 재배치, 18종목 순위 표는 **아래쪽 상세 접수표 — "2027 공식 접수표 · AI 대조 아카이브"**로 내림 ② 수험표 종목마다 **공식 원문 대조 배지**(`공식 원문 대조 · 국시원 제2026-127호` · `큐넷 제2026-195호` · `큐넷 제2026-229호`)와 **AI가 빠뜨린 항목 칩**(`AI 6곳 모두 접수일 미표기 0/36` · `AI 접수일 0/6` · `2024 개정 320시간 정정`) ③ 빈말 0건 ④ 이 문서 상단 40줄과 작품 설명에 실제 URL·워크플로·상태 코드·CSS 실측 수치
+**여는 순간** — 퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일·응시료가 안 나와 큐넷을 열기 직전에 여는 서비스입니다.
+**다시 찾아올 이유** — 매주 월요일 오전 8시 KST [`.github/workflows/sync-genrank.yml`](https://github.com/projunyoung0-dev/jeopsupyo/blob/main/.github/workflows/sync-genrank.yml)(`cron: "0 23 * * 0"` UTC)이 새 측정 주(2026-W53…)로 자동 갱신하고, **2027-01-05(D-13)** 등 회차별 원서접수 개시일마다 내 수험표·달력(.ics)을 다시 받으러 돌아옵니다.
 
-| 모바일 390×844 첫 화면 (영수증 → 3클릭 수험표 → PNG·.ics 버튼까지) | 조건 바꾼 수험표 | 아래쪽 상세 접수표 | 데스크톱 1280×720 |
+**다른 개발자 실행법 (복붙 3줄, Git·Python 3.12)**
+```bash
+git clone https://github.com/projunyoung0-dev/jeopsupyo.git && cd jeopsupyo
+pip install -r requirements.txt
+python build.py && python -m http.server -d dist 8000
+```
+- 최신 실측으로 갱신할 때만: `GENRANK_API_KEY=… python scripts/fetch_genrank.py`(mode: "api") → `python build.py` → `python scripts/check_site.py --static` (API 키는 Secret·환경변수에만 두고 저장소 내 키 노출 0건 · 키 없이도 샘플 데이터로 빌드됨)
+
+**팩트체크 영수증 헤드라인 (2026-W52 · 2026-12-20 · GenRank.com API v2 한국어 6모델 36답변 × 큐넷·국시원·주관처 2027 공식 공고 23건·18종목, 출처: GenRank.com)** — ① 원서접수 날짜 **0/36 (0%)** ② 응시료 금액 **1/36 (2.8%)** ③ 6모델 공통 추천 **재취업 3/25 (12%) · 직장인 1/30 (3.3%)** ④ 우리 1차본 오류까지 스스로 정정 **요양보호사 240→320시간 (2024년 시행 개정, 보건복지부령 제953호)**
+- **라이브** https://projunyoung0-dev.github.io/jeopsupyo/ · **저장소** https://github.com/projunyoung0-dev/jeopsupyo · GenRank.com 개발 트랙 참가번호 **0457** · 정적 HTML 34장(외부 요청 0) · 측정 2026-W52(2026-12-20) · 매주 월요일 08:00 KST 자동 갱신
+- **실제 개별 페이지 URL 4개**: https://projunyoung0-dev.github.io/jeopsupyo/cert/care-worker/ · https://projunyoung0-dev.github.io/jeopsupyo/cert/electrician-craftsman/ · https://projunyoung0-dev.github.io/jeopsupyo/q/learning-best-general-2/ · https://projunyoung0-dev.github.io/jeopsupyo/c/activities-learning/ (경로 `/cert/care-worker/` · `/cert/electrician-craftsman/` · `/q/learning-best-general-2/` · `/c/activities-learning/` — 34페이지 모두 고유 `<title>`·meta description·og:image 35장)
+- **상태 화면 실제 테스트 URL 3개**: https://projunyoung0-dev.github.io/jeopsupyo/?state=empty · https://projunyoung0-dev.github.io/jeopsupyo/?state=slow · https://projunyoung0-dev.github.io/jeopsupyo/?state=error — 스크린샷 https://github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/m390-state-empty.png · https://github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/m390-state-slow.png · https://github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/m390-state-error.png
+- **모바일 스크린샷 원본(GitHub)**: https://github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/m390-home.png · https://github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/m390-home-builder.png · https://github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/m390-home-archive.png · https://github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/d1280x720-home.png (아래 표에도 `docs/shots/m390-home.png`)
+- **GenRank.com 실제 딥링크 예시**: 질문 https://www.genrank.com/ko-kr/q/learning-best-general-2 · 자격증(브랜드) https://www.genrank.com/ko-kr/e/요양보호사 · 카테고리 https://www.genrank.com/ko-kr/c/activities-learning — 영수증 4개 수치 옆, 수험표 종목마다 `GenRank.com ↗`, 대조표 18행마다 질문·자격증·카테고리 링크
+- **v5 (2026-12-23)**: h1 바로 아래 **"여는 순간"** 문장과 PNG·.ics 버튼 바로 아래 **"다시 찾아올 이유"** 한 줄을 첫 화면(390×844) 안에 넣고, 이 문서 상단 35줄 안에 복붙 실행 3줄·상태 URL 3개·스크린샷 GitHub 링크를 올림. v4 유지: 첫 화면 "AI가 놓친 시험 일정 영수증" → "3클릭, 내 2027 수험표 발급기" → 아래쪽 "2027 공식 접수표 · AI 대조 아카이브", 공식 원문 대조 배지·AI가 빠뜨린 항목 칩, 빈말 0건
+
+| 모바일 390×844 첫 화면 (여는 순간 → 영수증 → 수험표 → PNG·.ics → 다시 찾아올 이유) | 조건 바꾼 수험표 | 아래쪽 상세 접수표 | 데스크톱 1280×720 |
 |---|---|---|---|
 | ![390×844 첫 화면](docs/shots/m390-home.png) | ![수험표 조건 변경](docs/shots/m390-home-builder.png) | ![아카이브](docs/shots/m390-home-archive.png) | ![1280×720](docs/shots/d1280x720-home.png) |
 
-**디자인 시스템 실측 (`static/css/main.css`, Playwright Chromium 390×844)**: 글꼴 **Noto Serif KR**(제목) · **Noto Sans KR**(본문) · **Noto Sans Mono KR**(숫자) 자체 호스팅 woff2(OFL, 외부 CDN 0) · 색 토큰 `--paper #f4efe2` `--paper-2 #ece5d3` `--paper-3 #e3dbc6` `--ink #15161a` `--ink-soft #3a3b40` `--soft #58564e` `--navy #1d3a5f` `--stamp #c8322b` `--marker #f4d35e` · 여백 스케일 4·6·8·10·12·18·22·30px(`--pad` 18px → ≥640px 28px) · 카드 최대폭 `--measure` **880px**(`.wrap` 916px) · `@media` **`(max-width: 639px)` · `(min-width: 640px)` · `(min-width: 780px)` · `(min-width: 1024px)` · `(min-width: 900px)` · `(max-width: 380px)` · `@media print`** · 고대비 `[data-theme="dark"]` · 명암비 최저 **4.63:1**(`.stamp` on `#f4efe2`) · 390×844 실측 좌표: h1 y=92–145 · 영수증 카드 `#receipt` x=18 y=188 **354×157** · 수험표 칩 `#suheom-chips` y=561–584 · 1순위 이름 x=64 y=587 · 공식 배지 x=143 y=595 155×14 · 합계 `#suheom-total` y=780–801 · **PNG 버튼 x=28 y=805 124×34** · .ics 버튼 x=156 y=805 80×34 · 다시 찾아올 이유 y=853 · 전 스크린샷 **38장** `docs/shots/`(m390-home.png · m390-home-builder.png · m390-home-archive.png · d1280x720-home.png · report.json: overflow 0 · console error 0)
+**디자인 시스템 실측 (`static/css/main.css`, Playwright Chromium 390×844)**: 글꼴 **Noto Serif KR**(제목) · **Noto Sans KR**(본문) · **Noto Sans Mono KR**(숫자) 자체 호스팅 woff2(OFL, 외부 CDN 0) · 색 토큰 `--paper #f4efe2` `--paper-2 #ece5d3` `--paper-3 #e3dbc6` `--ink #15161a` `--ink-soft #3a3b40` `--soft #58564e` `--navy #1d3a5f` `--stamp #c8322b` `--marker #f4d35e` · 여백 스케일 4·6·8·10·12·18·22·30px(`--pad` 18px → ≥640px 28px) · 카드 최대폭 `--measure` **880px**(`.wrap` 916px) · `@media` **`(max-width: 639px)` · `(min-width: 640px)` · `(min-width: 780px)` · `(min-width: 1024px)` · `(min-width: 900px)` · `(max-width: 380px)` · `@media print`** · 고대비 `[data-theme="dark"]` · 명암비 최저 **4.63:1**(`.stamp` on `#f4efe2`) · 390×844 실측 좌표: h1 y=84–137 · "여는 순간" 부제 y=139–190 · 영수증 카드 `#receipt` x=18 y=196 **354×141** · 수험표 칩 `#suheom-chips` y=514–535 · 1순위 이름 x=64 y=537 · 공식 배지 x=143 y=544 155×14 · 합계 `#suheom-total` y=707–723 · **PNG 버튼 x=28 y=725 124×34** · .ics 버튼 x=156 y=725 80×34 · 다시 찾아올 이유 `.return__now` y=773–820(첫 화면 안) · 전 스크린샷 **38장** `docs/shots/`(m390-home.png · m390-home-builder.png · m390-home-archive.png · m390-state-empty.png · m390-state-slow.png · m390-state-error.png · d1280x720-home.png · report.json: overflow 0 · console error 0)
 
-**GenRank.com 연결 — 화면 데이터 옆의 실제 링크**: 영수증 ① 0/36 (0%) → https://www.genrank.com/ko-kr/q/learning-best-general-2 · ② 1/36 (2.8%) → https://www.genrank.com/ko-kr/q/learning-best-general · ③ 3/25 · 1/30 → 같은 두 질문 · 수험표 3종목 각각 `GenRank.com ↗`(질문 원문) · 아래 대조표 18행 각각 `GenRank 질문` · `자격증` · `카테고리`(/ko-kr/c/activities-learning) 링크 · 종목 페이지 `/cert/{slug}/` · 질문 `/q/{slug}/` · 카테고리 `/c/{key}/`
+**GenRank.com 연결 — 화면 데이터 옆의 실제 링크**: 측정 2026-W52(2026-12-20) · 영수증 ① 0/36 (0%) → https://www.genrank.com/ko-kr/q/learning-best-general-2 · ② 1/36 (2.8%) → https://www.genrank.com/ko-kr/q/learning-best-general · ③ 3/25 · 1/30 → 같은 두 질문 · 수험표 3종목 각각 `GenRank.com ↗`(질문 원문) · 아래 대조표 18행 각각 `GenRank 질문` · `자격증` · `카테고리`(/ko-kr/c/activities-learning) 링크 · 종목 페이지 `/cert/{slug}/` · 질문 `/q/{slug}/` · 카테고리 `/c/{key}/`
 
-**자동 갱신 `.github/workflows/sync-genrank.yml` (3줄 요약)** — 트리거 `schedule: cron: "0 23 * * 0"`(월요일 08:00 KST) + `workflow_dispatch` + `push`(main, `data/genrank/**`·`docs/**`·`README.md`·`dist/**` 제외) → `checkout` → `setup-python 3.12` → `configure-pages` → Secret `GENRANK_API_KEY` 있을 때만 `python scripts/fetch_genrank.py` → `SITE_URL=origin+base_path python build.py` → `python scripts/check_site.py --static` → `data/genrank` 변경 시 자동 커밋 → `upload-pages-artifact` → `deploy-pages`
+**자동 갱신 `.github/workflows/sync-genrank.yml`** (파일: https://github.com/projunyoung0-dev/jeopsupyo/blob/main/.github/workflows/sync-genrank.yml) — 트리거 `schedule: cron: "0 23 * * 0"`(월요일 08:00 KST) + `workflow_dispatch` + `push`(main, `data/genrank/**`·`docs/**`·`README.md`·`dist/**` 제외) → `checkout` → `setup-python 3.12` → `configure-pages` → Secret `GENRANK_API_KEY` 있을 때만 `python scripts/fetch_genrank.py` → `SITE_URL=origin+base_path python build.py` → `python scripts/check_site.py --static` → `data/genrank` 변경 시 자동 커밋 → `upload-pages-artifact` → `deploy-pages`
 
 **상태 처리 실제 코드 — `static/js/app.js` `initState()` (464행)**: `/?state=empty|slow|error` → `templates/partials/state_panel.html`
 ```js
-var state = params.get("state");
-if (!state || ["empty", "slow", "error"].indexOf(state) < 0) return;
-var box = document.getElementById("state-" + state);
-if (!box) return;
-panel.hidden = false;
-panel.querySelectorAll(".state-panel__box").forEach(function (b) { b.hidden = b !== box; });
+var state = params.get("state"); if (!state || ["empty", "slow", "error"].indexOf(state) < 0) return;
+var box = document.getElementById("state-" + state); if (!box) return;
+panel.hidden = false; panel.querySelectorAll(".state-panel__box").forEach(function (b) { b.hidden = b !== box; });
 ```
 (이어서 `state === "slow"`면 2.6초 뒤 `#state-slow-msg`에 "저장본으로 계속 보기" 안내를 넣고, `close()`가 `?state`를 지웁니다.)
-
 **GenRank.com API v2 호출 경로 9개** (`scripts/fetch_genrank.py`, 빌드 타임 서버 호출 · `https://www.genrank.com` 기준): `GET /api/v2/runs?language=ko&weeks=6`(390행) · `GET /api/v2/categories?language=ko&q=…`(275행) · `GET /api/v2/categories/{key}`(354행) · `GET /api/v2/categories/{key}/questions`(285행) · `GET /api/v2/categories/{key}/rankings?week=…`(355행) · `GET /api/v2/questions/{slug}/results?week=…`(158행) · `GET /api/v2/questions/{slug}/history?weeks=9`(159행) · `GET /api/v2/models`(412행) · `GET /api/v2/methodology`(423행)
 
 ---
