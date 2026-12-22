@@ -77,7 +77,7 @@
             data-q-midlife="{{ c.genrank_q_midlife or '' }}" data-q-worker="{{ c.genrank_q_worker or '' }}">
           <td class="jno"><span class="jrank" data-rank-for="midlife">{{ c.rank_midlife or '—' }}</span></td>
           <td class="jcert">
-            <a class="jname" href="/cert/{{ c.slug }}/">{{ c.name }}</a>
+            <a class="jname" href="{{ bp }}/cert/{{ c.slug }}/">{{ c.name }}</a>
             <span class="jtags"><span class="tag">{{ c.kind }}</span>{% if c.grade %}<span class="tag tag--line">{{ c.grade }}</span>{% endif %}</span>
             <span class="jnote">{{ c.shortNote or c.organizer }}</span>
             <span class="jai">
@@ -136,10 +136,10 @@
       <p class="finding__label">주관기관 이름이 나온 AI 답변</p>
     </div>
   </div>
-  <p class="findings__note">응답 원문 전체에서 정해진 낱말을 찾는 규칙으로 셉니다. 낱말이 없다고 AI가 그 내용을 전혀 모른다는 뜻은 아닙니다. <a href="/method/#rules">세는 규칙 보기</a>{% if sample %} · <b class="sample-word">샘플 데이터 기준</b>{% endif %}</p>
+  <p class="findings__note">응답 원문 전체에서 정해진 낱말을 찾는 규칙으로 셉니다. 낱말이 없다고 AI가 그 내용을 전혀 모른다는 뜻은 아닙니다. <a href="{{ bp }}/method/#rules">세는 규칙 보기</a>{% if sample %} · <b class="sample-word">샘플 데이터 기준</b>{% endif %}</p>
   <ul class="qlinks">
     {% for q in audience_questions %}
-    <li><a href="/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label }} · GenRank.com 질문별 순위와 답변 원문</span></li>
+    <li><a href="{{ bp }}/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label }} · GenRank.com 질문별 순위와 답변 원문</span></li>
     {% endfor %}
   </ul>
 
@@ -165,7 +165,7 @@
 <section class="timeline" aria-labelledby="timeline-title">
   <div class="sec-head">
     <h2 class="sec-title" id="timeline-title">다음 원서접수</h2>
-    <p class="sec-src">2027년 1월 · 공식 공고 기준 · <a href="/schedule/">전체 2027 달력 보기</a></p>
+    <p class="sec-src">2027년 1월 · 공식 공고 기준 · <a href="{{ bp }}/schedule/">전체 2027 달력 보기</a></p>
   </div>
   <ol class="tl">
     {% for ev in upcoming %}

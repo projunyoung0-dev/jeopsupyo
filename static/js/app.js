@@ -312,7 +312,7 @@
         out.push("DTEND;VALUE=DATE:" + addDays(e.end || e.start, 1));
         out.push("SUMMARY:" + icsEscape(c.name + " " + e.label));
         out.push("DESCRIPTION:" + icsEscape(c.name + " " + e.label + " · " + mdRange(e.start, e.end) + " · 공식 자료 확인 2026-12-22 · 접수표"));
-        out.push("URL:" + (JEOPSU.site.url || "") + c.url);
+        out.push("URL:" + (/^https?:/.test(c.url) ? c.url : location.origin + c.url));
         out.push("END:VEVENT");
       });
     });

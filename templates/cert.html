@@ -6,7 +6,7 @@
 
 {% block main %}
 <article class="cert" data-cert-slug="{{ cert.slug }}">
-  <p class="crumbs"><a href="/">접수표</a> <span aria-hidden="true">›</span> <a href="/">2027</a> <span aria-hidden="true">›</span> <span>{{ cert.kind }}{% if cert.grade %} · {{ cert.grade }}{% endif %}</span></p>
+  <p class="crumbs"><a href="{{ bp }}/">접수표</a> <span aria-hidden="true">›</span> <a href="{{ bp }}/">2027</a> <span aria-hidden="true">›</span> <span>{{ cert.kind }}{% if cert.grade %} · {{ cert.grade }}{% endif %}</span></p>
 
   <header class="cert-head">
     <div class="cert-head__main">
@@ -34,7 +34,7 @@
         <tbody>
           {% for a in ai.appearances %}
           <tr>
-            <td><a href="/q/{{ a.qslug }}/">{{ a.qtext }}</a></td>
+            <td><a href="{{ bp }}/q/{{ a.qslug }}/">{{ a.qtext }}</a></td>
             <td class="num"><strong>{{ a.rank }}위</strong></td>
             <td>{{ a.mention_n }}/{{ a.mention_of }}곳</td>
             <td class="num">{{ a.score if a.score is not none else '—' }}</td>
@@ -147,7 +147,7 @@
       </div>
       {% endfor %}
     </div>
-    <p class="cert-note">이 자격증을 언급한 응답 원문 전체에서 낱말을 찾아 셌습니다. <a href="/method/#rules">세는 규칙</a></p>
+    <p class="cert-note">이 자격증을 언급한 응답 원문 전체에서 낱말을 찾아 셌습니다. <a href="{{ bp }}/method/#rules">세는 규칙</a></p>
     <div class="answers">
       {% for a in ai.appearances %}
         {% for r in a.responses %}
@@ -172,7 +172,7 @@
     <div class="actions">
       <div class="actions__row">
         <a class="btn btn--solid" href="{{ cert.applyUrl }}" target="_blank" rel="noopener">{{ cert.apply_label }}</a>
-        {% if cert.events %}<a class="btn" href="/ics/{{ cert.slug }}.ics" download="{{ cert.slug }}-2027.ics">캘린더에 담기(.ics)</a>{% endif %}
+        {% if cert.events %}<a class="btn" href="{{ bp }}/ics/{{ cert.slug }}.ics" download="{{ cert.slug }}-2027.ics">캘린더에 담기(.ics)</a>{% endif %}
         <button class="btn" type="button" data-add-cert="{{ cert.slug }}">내 접수표에 담기</button>
         <button class="btn" type="button" data-share-cert="{{ cert.slug }}">이 접수표 이미지 저장</button>
       </div>
@@ -194,8 +194,8 @@
     <p class="cert-note">AI 추천 데이터는 GenRank.com API v2 응답을 측정 주별로 저장해 쓴 것입니다. 수치는 측정 주차 안에서만 비교할 수 있습니다. {{ src('https://www.genrank.com/ko-kr', sample) }}</p>
     {% endif %}
     <nav class="pager" aria-label="다른 자격증">
-      {% if prev_cert %}<a href="/cert/{{ prev_cert.slug }}/" rel="prev">← {{ prev_cert.name }}</a>{% else %}<span></span>{% endif %}
-      {% if next_cert %}<a href="/cert/{{ next_cert.slug }}/" rel="next">{{ next_cert.name }} →</a>{% else %}<span></span>{% endif %}
+      {% if prev_cert %}<a href="{{ bp }}/cert/{{ prev_cert.slug }}/" rel="prev">← {{ prev_cert.name }}</a>{% else %}<span></span>{% endif %}
+      {% if next_cert %}<a href="{{ bp }}/cert/{{ next_cert.slug }}/" rel="next">{{ next_cert.name }} →</a>{% else %}<span></span>{% endif %}
     </nav>
   </section>
 </article>

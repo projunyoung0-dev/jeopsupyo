@@ -12,7 +12,9 @@ import functools
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 import threading
 from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -96,9 +98,16 @@ def resolve_internal(href: str) -> str | None:
     return p
 
 
+# ---------------------------------------------------------------- check
+def site_base_path(report: dict) -> str:
+    """site_url 의 경로 부분 (예: /jeopsupyo). 도메인 루트면 빈 문자열."""
+    return urlparse(report["site_url"]).path.rstrip("/")
+
+
 def check_static(report: dict) -> list[str]:
     errors: list[str] = []
     warns: list[str] = []
+    base_path = site_base_path(report)
 
     def err(msg):
         errors.append(msg)
@@ -156,9 +165,14 @@ def check_static(report: dict) -> list[str]:
             err(f"{rel}: og:image file missing {ogi}")
         if "GenRank.com" not in text:
             err(f"{rel}: GenRank.com not mentioned")
-        # 내부 링크 확인
+        # 내부 링크 확인 (하위 경로 배포면 내부 링크가 site_url 경로로 시작해야 한다)
         for href in pp.links:
-            tgt = resolve_internal(href)
+            h = href
+            if base_path and (h == base_path or h.startswith(base_path + "/")):
+                h = h[len(base_path):] or "/"
+            elif base_path and h.startswith("/") and not h.startswith("//"):
+                err(f"{rel}: root-relative link lacks base path {base_path}: {href}")
+            tgt = resolve_internal(h)
             if tgt is None:
                 continue
             tgt_clean = tgt.split("#")[0].split("?")[0]
@@ -182,6 +196,19 @@ def check_static(report: dict) -> list[str]:
             err(f"index.html: missing '{needle}'")
     if home.count('class="jrow"') < 12:
         err("index.html: cert rows < 12")
+
+    # 3-1) CSS 안의 상대 자산(폰트·배경) 확인 — 하위 경로 배포에서도 맞아야 한다
+    for css_file in sorted((DIST / "static" / "css").glob("*.css")):
+        css_text = css_file.read_text(encoding="utf-8")
+        for m in re.finditer(r"url\(([^)]+)\)", css_text):
+            u = m.group(1).strip().strip("\"'")
+            if u.startswith(("data:", "http://", "https://", "//", "/")):
+                if u.startswith("/") and not u.startswith("//"):
+                    err(f"{css_file.name}: root-relative asset url {u}")
+                continue
+            tgt = (css_file.parent / u.split("#")[0].split("?")[0]).resolve()
+            if not tgt.is_file():
+                err(f"{css_file.name}: missing asset {u}")
 
     # 4) cert / q 페이지별 확인
     for u in report["pages"]["certs"]:
@@ -310,9 +337,19 @@ def check_browser(report: dict) -> list[str]:
         def log_message(self, *a):
             pass
 
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=str(DIST)))
+    base_path = site_base_path(report)
+    if base_path:
+        # GitHub Pages 프로젝트 사이트처럼 하위 경로에 배포된 모양 그대로 로컬에서 서빙
+        serve_root = Path(tempfile.mkdtemp(prefix="jeopsupyo-serve-"))
+        dest = serve_root / base_path.lstrip("/")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(DIST, dest)
+    else:
+        serve_root = DIST
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=str(serve_root)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    base = f"http://127.0.0.1:{srv.server_address[1]}{base_path}"
 
     env = dict(os.environ)
     libs = [d for d in CHROME_LIBS if os.path.isdir(d)]
@@ -463,6 +500,8 @@ def check_browser(report: dict) -> list[str]:
 
         browser.close()
     srv.shutdown()
+    if base_path:
+        shutil.rmtree(serve_root, ignore_errors=True)
     print(f"[browser] checked {len(pages)} pages @390 + 5 pages @360/375/1280 + 3 states + filters + my list")
     print(f"[browser] min contrast: {min_contrast['ratio']} ({min_contrast['sel']})")
     print(f"[browser] errors: {len(errors)}")

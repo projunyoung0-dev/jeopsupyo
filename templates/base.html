@@ -20,10 +20,10 @@
 <meta name="twitter:description" content="{{ self.description() }}">
 <meta name="twitter:image" content="{{ site.url }}{{ og_image }}">
 <meta name="theme-color" content="#F4EFE2">
-<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/NotoSansKR-Regular.subset.woff2" crossorigin>
-<link rel="stylesheet" href="/static/css/main.css">
-<script defer src="/static/js/app.js"></script>
+<link rel="icon" href="{{ bp }}/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="{{ bp }}/static/fonts/NotoSansKR-Regular.subset.woff2" crossorigin>
+<link rel="stylesheet" href="{{ bp }}/static/css/main.css">
+<script defer src="{{ bp }}/static/js/app.js"></script>
 {% block head_extra %}{% endblock %}
 </head>
 <body data-page="{% block page_key %}{% endblock %}" data-week="{{ gr.week_start }}" data-mode="{{ gr.mode }}">
@@ -35,7 +35,7 @@
 {% endif %}
 <header class="masthead" id="top">
   <div class="masthead__row">
-    <a class="masthead__brand" href="/" aria-label="접수표 홈">
+    <a class="masthead__brand" href="{{ bp }}/" aria-label="접수표 홈">
       <span class="masthead__title">접수표</span>
       <span class="masthead__sub">AI가 뽑은 자격증 1위, 2027년 접수표로</span>
     </a>
@@ -45,10 +45,10 @@
     </div>
   </div>
   <nav class="nav" aria-label="주요 메뉴">
-    <a href="/"{% if page_key == 'home' %} aria-current="page"{% endif %}>접수표</a>
-    <a href="/schedule/"{% if page_key == 'schedule' %} aria-current="page"{% endif %}>일정표</a>
-    <a href="/method/"{% if page_key == 'method' %} aria-current="page"{% endif %}>방법론·데이터</a>
-    <a href="/#my" data-my-link>내 접수표 <span class="nav-count" id="nav-my-count" aria-label="담은 자격증 수">0</span></a>
+    <a href="{{ bp }}/"{% if page_key == 'home' %} aria-current="page"{% endif %}>접수표</a>
+    <a href="{{ bp }}/schedule/"{% if page_key == 'schedule' %} aria-current="page"{% endif %}>일정표</a>
+    <a href="{{ bp }}/method/"{% if page_key == 'method' %} aria-current="page"{% endif %}>방법론·데이터</a>
+    <a href="{{ bp }}/#my" data-my-link>내 접수표 <span class="nav-count" id="nav-my-count" aria-label="담은 자격증 수">0</span></a>
   </nav>
 </header>
 <main id="main" class="wrap">
@@ -66,15 +66,15 @@
       <p class="colophon__label">원문과 근거</p>
       <ul>
         <li><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com 한국어 에디션</a></li>
-        <li><a href="/method/#sources">공식 자료 {{ sources_count }}건과 확인일</a></li>
-        <li><a href="/schedule/">2027 접수 달력</a></li>
-        <li><a href="/method/#rules">'AI가 말해 주지 않은 것' 세는 규칙</a></li>
+        <li><a href="{{ bp }}/method/#sources">공식 자료 {{ sources_count }}건과 확인일</a></li>
+        <li><a href="{{ bp }}/schedule/">2027 접수 달력</a></li>
+        <li><a href="{{ bp }}/method/#rules">'AI가 말해 주지 않은 것' 세는 규칙</a></li>
       </ul>
       <p class="colophon__label">화면 상태 시험</p>
       <ul class="inline-list">
-        <li><a href="/?state=empty">빈 결과</a></li>
-        <li><a href="/?state=slow">느린 응답</a></li>
-        <li><a href="/?state=error">API 오류</a></li>
+        <li><a href="{{ bp }}/?state=empty">빈 결과</a></li>
+        <li><a href="{{ bp }}/?state=slow">느린 응답</a></li>
+        <li><a href="{{ bp }}/?state=error">API 오류</a></li>
       </ul>
     </div>
   </div>

@@ -22,6 +22,7 @@ import shutil
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -330,6 +331,9 @@ def make_ics(events: list[dict], calname: str, site_url: str) -> str:
 def build(site_url: str, today: date | None = None):
     today = today or today_kst()
     site_url = site_url.rstrip("/")
+    # GitHub Pages 프로젝트 사이트(/<저장소>)처럼 하위 경로에 배포해도 링크가 맞도록
+    # 사이트 내부 링크·정적 자산에는 site_url 의 경로 부분을 붙인다(도메인 루트면 "").
+    base_path = urlparse(site_url).path.rstrip("/")
 
     official = json.loads((DATA / "official" / "certs.json").read_text(encoding="utf-8"))
     rules = json.loads((DATA / "rules.json").read_text(encoding="utf-8"))
@@ -662,7 +666,7 @@ def build(site_url: str, today: date | None = None):
         e = ongoing_regs[0]
         now_banner = dict(stamp="접수 중", label="지금 접수 중", title=f"{e['cert_name']} {e['label']}",
                           sub=f"{md_range(e['start'], e['end'])} · 오늘 마감일까지", date=e["end"],
-                          dday_text=dday_text(e["end"], today), href=f"/cert/{e['cert_slug']}/", link_label="접수표 보기")
+                          dday_text=dday_text(e["end"], today), href=f"{base_path}/cert/{e['cert_slug']}/", link_label="접수표 보기")
     elif upcoming_groups:
         g = upcoming_groups[0]
         names = [n for _, n in g["certs"]]
@@ -670,7 +674,7 @@ def build(site_url: str, today: date | None = None):
         now_banner = dict(stamp=dday_text(g["date"], today), label="다음 원서접수", title=disp,
                           sub=f"{g['label']} · {md_range(g['date'], g['end'])} · 10:00 시작(공고 기준)",
                           date=g["date"], dday_text=dday_text(g["date"], today),
-                          href=f"/cert/{g['certs'][0][0]}/", link_label="접수표 보기")
+                          href=f"{base_path}/cert/{g['certs'][0][0]}/", link_label="접수표 보기")
     else:
         now_banner = dict(stamp="예정", label="다음 원서접수", title="2027년 남은 접수 일정이 없습니다.",
                           sub="다음 측정 주에 새 일정이 공고되면 반영합니다.", date=ts, dday_text="", href=None, link_label="")
@@ -702,14 +706,14 @@ def build(site_url: str, today: date | None = None):
 
     # --- client data
     client = {
-        "site": {"name": SITE_NAME, "url": site_url},
+        "site": {"name": SITE_NAME, "url": site_url, "base": base_path},
         "week": {"code": wcode, "start": gr["week_start"], "mode": gr["mode"]},
         "today": today.isoformat(),
         "certs": {
             c["slug"]: {
                 "name": c["name"], "kind": c["kind"], "grade": c.get("grade", ""),
                 "feeTotal": c["fee"].get("total"), "feeText": c["fee_text"],
-                "nextReg": c["next_reg"], "url": f"/cert/{c['slug']}/", "ics": f"/ics/{c['slug']}.ics",
+                "nextReg": c["next_reg"], "url": f"{base_path}/cert/{c['slug']}/", "ics": f"{base_path}/ics/{c['slug']}.ics",
                 "events": [dict(start=e["start"], end=e["end"], type=e["type"], label=e["label"]) for e in c["events"]],
             } for c in certs
         },
@@ -737,7 +741,7 @@ def build(site_url: str, today: date | None = None):
     (DIST / "ics").mkdir(exist_ok=True)
 
     base_ctx = dict(
-        site={"name": SITE_NAME, "tagline": TAGLINE, "url": site_url},
+        site={"name": SITE_NAME, "tagline": TAGLINE, "url": site_url}, bp=base_path,
         gr=gr, sample=sample, today=today, today_long=f"{today.year}. {today.month}. {today.day}.({WEEKDAYS[today.weekday()]})",
         client_json=client_json, sources_count=len(SRC),
     )

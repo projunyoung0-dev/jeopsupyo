@@ -6,16 +6,16 @@
 
 {% block main %}
 <article class="sched">
-  <p class="crumbs"><a href="/">접수표</a> <span aria-hidden="true">›</span> <span>2027 접수 달력</span></p>
+  <p class="crumbs"><a href="{{ bp }}/">접수표</a> <span aria-hidden="true">›</span> <span>2027 접수 달력</span></p>
   <header class="q-head">
     <p class="tags"><span class="tag tag--solid">2027 접수 달력</span><span class="tag tag--line">공식 공고 기준</span></p>
     <h1 class="q-title">2027년, 언제 접수하나</h1>
     <p class="q-lede">큐넷(Q-net)에서 접수하는 {{ qnet_count }}종목과 그 밖의 기관에서 접수하는 {{ other_count }}종목의 원서접수·시험·발표일을 월별로 모았습니다. 모든 날짜는 2026-12-22 KST에 공식 원문에서 확인했습니다.</p>
     <div class="actions__row">
-      <a class="btn btn--solid" href="/ics/all-2027.ics" download="jeopsupyo-2027-all.ics">전체 일정 캘린더(.ics)</a>
-      <a class="btn" href="/ics/group-qnet-regular.ics" download="jeopsupyo-2027-qnet-regular.ics">Q-net 정기검정(.ics)</a>
-      <a class="btn" href="/ics/group-qnet-always.ics" download="jeopsupyo-2027-qnet-always.ics">Q-net 상시검정(.ics)</a>
-      <a class="btn" href="/ics/group-etc.ics" download="jeopsupyo-2027-etc.ics">국가전문·민간자격(.ics)</a>
+      <a class="btn btn--solid" href="{{ bp }}/ics/all-2027.ics" download="jeopsupyo-2027-all.ics">전체 일정 캘린더(.ics)</a>
+      <a class="btn" href="{{ bp }}/ics/group-qnet-regular.ics" download="jeopsupyo-2027-qnet-regular.ics">Q-net 정기검정(.ics)</a>
+      <a class="btn" href="{{ bp }}/ics/group-qnet-always.ics" download="jeopsupyo-2027-qnet-always.ics">Q-net 상시검정(.ics)</a>
+      <a class="btn" href="{{ bp }}/ics/group-etc.ics" download="jeopsupyo-2027-etc.ics">국가전문·민간자격(.ics)</a>
     </div>
   </header>
 
@@ -35,7 +35,7 @@
       {% for it in m.rows %}
       <li class="tl__item">
         <span class="tl__date">{{ it.md }}</span>
-        <span class="tl__what"><span class="tl__step tl__step--{{ it.tone }}">{{ it.step }}</span> <a href="/cert/{{ it.cert_slug }}/"><strong>{{ it.cert_name }}</strong></a> {{ it.what }}{% if it.note %}<span class="tl__note">{{ it.note }}</span>{% endif %}</span>
+        <span class="tl__what"><span class="tl__step tl__step--{{ it.tone }}">{{ it.step }}</span> <a href="{{ bp }}/cert/{{ it.cert_slug }}/"><strong>{{ it.cert_name }}</strong></a> {{ it.what }}{% if it.note %}<span class="tl__note">{{ it.note }}</span>{% endif %}</span>
         <time class="tl__dday js-dday" datetime="{{ it.date }}" data-date="{{ it.date }}">{{ it.dday_text }}</time>
       </li>
       {% endfor %}

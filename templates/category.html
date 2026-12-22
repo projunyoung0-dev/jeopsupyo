@@ -6,7 +6,7 @@
 
 {% block main %}
 <article class="cpage">
-  <p class="crumbs"><a href="/">접수표</a> <span aria-hidden="true">›</span> <span>GenRank.com 카테고리</span></p>
+  <p class="crumbs"><a href="{{ bp }}/">접수표</a> <span aria-hidden="true">›</span> <span>GenRank.com 카테고리</span></p>
   <header class="q-head">
     <p class="tags"><span class="tag tag--solid">GenRank.com 카테고리</span><span class="tag tag--line">{{ cat.key }}</span></p>
     <h1 class="q-title">{{ cat.name_ko }}</h1>
@@ -28,7 +28,7 @@
             <td>{{ r.name }}</td>
             <td class="num">{{ r.score }}</td>
             <td class="num">{{ r.prev }}</td>
-            <td>{% if r.cert_slug %}<a href="/cert/{{ r.cert_slug }}/">{{ r.cert_name }} 접수표 →</a>{% else %}<span class="cell-note">자격증 외(학원·서비스)</span>{% endif %}</td>
+            <td>{% if r.cert_slug %}<a href="{{ bp }}/cert/{{ r.cert_slug }}/">{{ r.cert_name }} 접수표 →</a>{% else %}<span class="cell-note">자격증 외(학원·서비스)</span>{% endif %}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -44,7 +44,7 @@
     </div>
     <ul class="link-list">
       {% for q in cat.questions_view %}
-      <li><a href="/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label or 'GenRank.com 질문' }}</span></li>
+      <li><a href="{{ bp }}/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label or 'GenRank.com 질문' }}</span></li>
       {% else %}
       <li class="empty-note">이번 측정 주에 이 카테고리에서 수집한 질문이 없습니다.</li>
       {% endfor %}
@@ -54,7 +54,7 @@
   <section class="cert-sec">
     <h2 class="sec-title">다른 카테고리</h2>
     <ul class="link-list">
-      {% for o in other_categories %}<li><a href="/c/{{ o.key }}/">{{ o.name_ko }}</a></li>{% endfor %}
+      {% for o in other_categories %}<li><a href="{{ bp }}/c/{{ o.key }}/">{{ o.name_ko }}</a></li>{% endfor %}
     </ul>
   </section>
 </article>

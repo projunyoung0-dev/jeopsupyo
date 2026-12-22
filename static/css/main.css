@@ -5,21 +5,21 @@
    ========================================================================== */
 @font-face {
   font-family: "JS Sans";
-  src: url("/static/fonts/NotoSansKR-Regular.subset.woff2") format("woff2");
+  src: url("../fonts/NotoSansKR-Regular.subset.woff2") format("woff2");
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "JS Serif";
-  src: url("/static/fonts/NotoSerifKR-Regular.subset.woff2") format("woff2");
+  src: url("../fonts/NotoSerifKR-Regular.subset.woff2") format("woff2");
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "JS Mono";
-  src: url("/static/fonts/NotoSansMonoKR-Regular.subset.woff2") format("woff2");
+  src: url("../fonts/NotoSansMonoKR-Regular.subset.woff2") format("woff2");
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
@@ -59,7 +59,7 @@ html {
 body {
   margin: 0;
   background-color: var(--paper);
-  background-image: url("/static/img/paper-grain.png");
+  background-image: url("../img/paper-grain.png");
   background-repeat: repeat;
   color: var(--ink);
   font-family: var(--sans);

@@ -6,7 +6,7 @@
 
 {% block main %}
 <article class="qpage">
-  <p class="crumbs"><a href="/">접수표</a> <span aria-hidden="true">›</span> <span>GenRank.com 질문</span></p>
+  <p class="crumbs"><a href="{{ bp }}/">접수표</a> <span aria-hidden="true">›</span> <span>GenRank.com 질문</span></p>
   <header class="q-head">
     <p class="tags"><span class="tag tag--solid">GenRank.com 질문</span>{% if q.role_label %}<span class="tag">{{ q.role_label }}</span>{% endif %}</p>
     <h1 class="q-title">“{{ q.text }}”</h1>
@@ -34,7 +34,7 @@
           <tr>
             <td class="num"><strong>{{ e.rank }}</strong></td>
             <td>
-              {% if e.cert_slug %}<a href="/cert/{{ e.cert_slug }}/"><strong>{{ e.name }}</strong></a>{% else %}{{ e.name }}{% endif %}
+              {% if e.cert_slug %}<a href="{{ bp }}/cert/{{ e.cert_slug }}/"><strong>{{ e.name }}</strong></a>{% else %}{{ e.name }}{% endif %}
               {% if e.note %}<span class="cell-note">{{ e.note }}</span>{% endif %}
             </td>
             <td class="num">{{ e.score if e.score is not none else '—' }}</td>
@@ -51,13 +51,13 @@
         </tbody>
       </table>
     </div>
-    <p class="cert-note">‘언급한 AI’는 이번 주 응답에서 이 이름을 든 모델 수입니다. {% if q.first_cert_entity %}맞춰진 자격증은 <a href="/cert/{{ q.first_cert_entity.cert_slug }}/">{{ q.first_cert_entity.name }}</a>부터 상세 접수표로 이어집니다.{% else %}이 질문은 자격증이 아닌 학원·서비스 이름을 묻는 질문이라 2027 접수표와 연결되는 자격증이 없습니다.{% endif %} {{ src(q.genrank_url, sample) }}</p>
+    <p class="cert-note">‘언급한 AI’는 이번 주 응답에서 이 이름을 든 모델 수입니다. {% if q.first_cert_entity %}맞춰진 자격증은 <a href="{{ bp }}/cert/{{ q.first_cert_entity.cert_slug }}/">{{ q.first_cert_entity.name }}</a>부터 상세 접수표로 이어집니다.{% else %}이 질문은 자격증이 아닌 학원·서비스 이름을 묻는 질문이라 2027 접수표와 연결되는 자격증이 없습니다.{% endif %} {{ src(q.genrank_url, sample) }}</p>
   </section>
 
   <section class="cert-sec" aria-labelledby="q-words-title">
     <div class="sec-head">
       <h2 class="sec-title" id="q-words-title">이 질문의 AI 답변에서</h2>
-      <p class="sec-src">응답 {{ q.responses|length }}개 전수 낱말 검색 · <a href="/method/#rules">세는 규칙</a></p>
+      <p class="sec-src">응답 {{ q.responses|length }}개 전수 낱말 검색 · <a href="{{ bp }}/method/#rules">세는 규칙</a></p>
     </div>
     <div class="finding-row finding-row--tight">
       {% for st in q.stat_cards %}
@@ -109,10 +109,10 @@
     </div>
     <ul class="link-list">
       {% for o in other_questions %}
-      <li><a href="/q/{{ o.slug }}/">“{{ o.text }}”</a> <span class="cell-note">{{ o.role_label or 'GenRank.com 질문' }}</span></li>
+      <li><a href="{{ bp }}/q/{{ o.slug }}/">“{{ o.text }}”</a> <span class="cell-note">{{ o.role_label or 'GenRank.com 질문' }}</span></li>
       {% endfor %}
       {% for c in q.categories_view %}
-      <li><a href="/c/{{ c.key }}/">{{ c.name }} 카테고리 순위</a></li>
+      <li><a href="{{ bp }}/c/{{ c.key }}/">{{ c.name }} 카테고리 순위</a></li>
       {% endfor %}
     </ul>
   </section>

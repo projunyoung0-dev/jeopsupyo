@@ -5,7 +5,7 @@ AI는 자격증 *이름*만 알려 줍니다. "1월 5일(화) 10시에 접수 �
 
 - 개발 부문 출품작 《접수표》 (GenRank.com 개발 트랙, 마감 2027-01-11 23:59)
 - 18종목(국가기술자격·국가전문자격·국가자격·국가공인 민간자격) · 22건 공식 자료 원문 확인(2026-12-22 KST)
-- 빌드: Python 3.12 + Jinja2 + Pillow (Node 불필요) → `dist/` 완전 정적 → GitHub Pages
+- 빌드: Python 3.12 + Jinja2 + Pillow (+ fontTools·brotli: OG용 TTF가 없는 CI에서 `static/fonts/*.woff2`를 TTF로 변환) → `dist/` 완전 정적 → GitHub Pages (`--site-url`의 `/저장소` 하위 경로를 모든 내부 링크·자산에 자동 반영)
 - **배포: https://projunyoung0-dev.github.io/jeopsupyo/** (저장소: https://github.com/projunyoung0-dev/jeopsupyo, GitHub Actions 소스)
 - **지금 상태: 실데이터(`mode: "api"`, 2026-W52 · 2026-12-20 측정)** — `scripts/fetch_genrank.py`가 GenRank.com API v2에서 6문항·6모델·28회 호출로 받아 저장했습니다(2026-12-22 21:48 KST). 저장소 Secret `GENRANK_API_KEY`가 등록되어 매주 월요일 08:00 KST에 자동 갱신됩니다. 레이아웃 확인용 샘플(`sample-2026-52.json`)도 남겨 두었고, 샘플로 빌드할 때만 파란 `샘플` 배지·상단 띠가 붙습니다.
 
