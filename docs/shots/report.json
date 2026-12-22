@@ -1,5 +1,5 @@
 {
-  "base": "http://127.0.0.1:43849",
+  "base": "http://127.0.0.1:46457",
   "shots": [
     {
       "name": "m390-home",
@@ -9,8 +9,8 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4040,
-      "visibleRows": 10,
+      "scrollHeight": 4460,
+      "visibleRows": 15,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -21,8 +21,8 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4040,
-      "visibleRows": 10,
+      "scrollHeight": 4460,
+      "visibleRows": 15,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -33,8 +33,8 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4082,
-      "visibleRows": 10,
+      "scrollHeight": 4359,
+      "visibleRows": 14,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -45,8 +45,8 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4082,
-      "visibleRows": 10,
+      "scrollHeight": 4359,
+      "visibleRows": 14,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -57,8 +57,8 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 3499,
-      "visibleRows": 4,
+      "scrollHeight": 3855,
+      "visibleRows": 8,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -69,7 +69,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 3550,
+      "scrollHeight": 3564,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -81,7 +81,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 3550,
+      "scrollHeight": 3564,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -93,7 +93,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4071,
+      "scrollHeight": 4187,
       "visibleRows": 0,
       "title": "요양보호사 2027 접수표 — 응시료 35,000원·원서접수·응시자격 | 접수표"
     },
@@ -105,7 +105,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 3400,
+      "scrollHeight": 6221,
       "visibleRows": 0,
       "title": "“중장년 재취업에 도움 되는 자격증 뭐 있어?” AI 추천 순위와 2027 접수표 | 접수표"
     },
@@ -117,7 +117,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 18377,
+      "scrollHeight": 18328,
       "visibleRows": 0,
       "title": "2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표"
     },
@@ -129,7 +129,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 18377,
+      "scrollHeight": 18328,
       "visibleRows": 0,
       "title": "2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표"
     },
@@ -141,7 +141,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7074,
+      "scrollHeight": 7159,
       "visibleRows": 0,
       "title": "방법론 · 데이터 투명성 — 접수표는 어떻게 만들었나 | 접수표"
     },
@@ -153,7 +153,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7074,
+      "scrollHeight": 7159,
       "visibleRows": 0,
       "title": "방법론 · 데이터 투명성 — 접수표는 어떻게 만들었나 | 접수표"
     },
@@ -165,8 +165,8 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4040,
-      "visibleRows": 10,
+      "scrollHeight": 4460,
+      "visibleRows": 15,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -177,8 +177,8 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4040,
-      "visibleRows": 10,
+      "scrollHeight": 4460,
+      "visibleRows": 15,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -189,8 +189,8 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4040,
-      "visibleRows": 10,
+      "scrollHeight": 4460,
+      "visibleRows": 15,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -201,7 +201,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 1214,
+      "scrollHeight": 1165,
       "visibleRows": 0,
       "title": "없는 접수표입니다 (404) | 접수표"
     },
@@ -213,8 +213,8 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4260,
-      "visibleRows": 10,
+      "scrollHeight": 4541,
+      "visibleRows": 15,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -225,8 +225,8 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4361,
-      "visibleRows": 10,
+      "scrollHeight": 4912,
+      "visibleRows": 15,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -237,7 +237,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 3777,
+      "scrollHeight": 3709,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -249,8 +249,8 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 3116,
-      "visibleRows": 10,
+      "scrollHeight": 3495,
+      "visibleRows": 15,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -261,8 +261,8 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 3116,
-      "visibleRows": 10,
+      "scrollHeight": 3495,
+      "visibleRows": 15,
       "title": "접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로"
     },
     {
@@ -273,7 +273,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 2585,
+      "scrollHeight": 2553,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -285,7 +285,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 2585,
+      "scrollHeight": 2553,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -297,7 +297,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 14670,
+      "scrollHeight": 14639,
       "visibleRows": 0,
       "title": "2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표"
     }

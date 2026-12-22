@@ -277,8 +277,33 @@ def check_static(report: dict) -> list[str]:
     return errors
 
 
+def audience_expect(key: str) -> tuple[str | None, int]:
+    """현재 데이터셋(latest.json)에서 상황 칩 key의 1위 종목과 노출 종목 수를 계산."""
+    gr = json.loads((ROOT / "data" / "genrank" / "latest.json").read_text(encoding="utf-8"))
+    certs_data = json.loads((ROOT / "data" / "official" / "certs.json").read_text(encoding="utf-8"))["certs"]
+    cert_by_slug = {c["slug"]: c for c in certs_data}
+    q = next((x for x in gr.get("questions", []) if x.get("role") == f"audience:{key}"), None)
+    if not q:
+        return None, 0
+    ranked: dict[str, int] = {}
+    for e in q.get("entities", []):
+        s = e.get("cert_slug")
+        if s in cert_by_slug and e.get("rank") is not None:
+            ranked.setdefault(s, e["rank"])
+    if not ranked:
+        return None, 0
+
+    def fee_of(slug: str):
+        t = cert_by_slug[slug].get("fee", {}).get("total")
+        return t if t is not None else 10 ** 9
+
+    first = sorted(ranked.items(), key=lambda kv: (kv[1], fee_of(kv[0])))[0][0]
+    return first, len(ranked)
+
+
 def check_browser(report: dict) -> list[str]:
     errors: list[str] = []
+    worker_first, worker_rows = audience_expect("worker")
     from playwright.sync_api import sync_playwright
 
     class Q(SimpleHTTPRequestHandler):
@@ -402,17 +427,17 @@ def check_browser(report: dict) -> list[str]:
         page.click(".chip[data-chip='worker']")
         page.wait_for_timeout(200)
         first = page.evaluate("() => { const r = document.querySelector('#jeopsu-table tr.jrow:not([hidden])'); return r ? r.dataset.slug : null; }")
-        if first != "sqld":
-            errors.append(f"worker chip: first row is {first}, expected sqld")
+        if worker_first and first != worker_first:
+            errors.append(f"worker chip: first row is {first}, expected {worker_first}")
         n_worker = page.evaluate("() => document.querySelectorAll('#jeopsu-table tr.jrow:not([hidden])').length")
-        if n_worker != 10:
-            errors.append(f"worker chip: visible rows {n_worker} != 10")
+        if worker_rows and n_worker != worker_rows:
+            errors.append(f"worker chip: visible rows {n_worker} != {worker_rows}")
         page.click(".chip[data-chip='midlife']")
         page.click(".fbtn[data-budget='60000']")
         page.check("#f-noprereq")
         page.wait_for_timeout(200)
         n_filtered = page.evaluate("() => document.querySelectorAll('#jeopsu-table tr.jrow:not([hidden])').length")
-        if not (1 <= n_filtered < 10):
+        if not (1 <= n_filtered < max(n_worker, 2)):
             errors.append(f"budget+noprereq filter: visible rows {n_filtered}")
         page.click("#f-showall")
         page.wait_for_timeout(200)

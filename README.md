@@ -6,7 +6,8 @@ AI는 자격증 *이름*만 알려 줍니다. "1월 5일(화) 10시에 접수 �
 - 개발 부문 출품작 《접수표》 (GenRank.com 개발 트랙, 마감 2027-01-11 23:59)
 - 18종목(국가기술자격·국가전문자격·국가자격·국가공인 민간자격) · 22건 공식 자료 원문 확인(2026-12-22 KST)
 - 빌드: Python 3.12 + Jinja2 + Pillow (Node 불필요) → `dist/` 완전 정적 → GitHub Pages
-- **지금 상태: 샘플 데이터(`mode: "sample"`)** — `GENRANK_API_KEY`만 넣으면 `scripts/fetch_genrank.py`가 실측 데이터를 받아 같은 사이트를 실데이터로 빌드합니다.
+- **배포: https://projunyoung0-dev.github.io/jeopsupyo/** (저장소: https://github.com/projunyoung0-dev/jeopsupyo, GitHub Actions 소스)
+- **지금 상태: 실데이터(`mode: "api"`, 2026-W52 · 2026-12-20 측정)** — `scripts/fetch_genrank.py`가 GenRank.com API v2에서 6문항·6모델·28회 호출로 받아 저장했습니다(2026-12-22 21:48 KST). 저장소 Secret `GENRANK_API_KEY`가 등록되어 매주 월요일 08:00 KST에 자동 갱신됩니다. 레이아웃 확인용 샘플(`sample-2026-52.json`)도 남겨 두었고, 샘플로 빌드할 때만 파란 `샘플` 배지·상단 띠가 붙습니다.
 
 ---
 
@@ -36,7 +37,7 @@ python build.py && python scripts/shots.py     # → docs/shots/*.png, report.js
 |---|---|
 | `/` | **2027 접수표 한 장** — 상황 칩(40~50대 재취업 ↔ 직장인 자기계발), 예산(4·6·10만 이하), '학위·교육 선행 없음', 'Q-net 국가기술자격만', '1월에 접수 시작', 정렬(순위·마감 임박·응시료 낮은순), '추천 밖 8종목 더 보기'. 다음 원서접수 D-day 배너. **AI가 말해 주지 않은 것**(응답 원문 낱말 검사 0/12 · 0/12 등), 공식 자료 비교 사실 3개, 다음 원서접수 타임라인, **내 접수표**(localStorage: 담기·합계·`.ics`·PNG 카드). |
 | `/cert/{slug}/` (18개) | 종목별 접수표: AI 추천 순위(질문별 순위·언급 AI 수·원문 링크), 2027 회차별 원서접수·필기·발표·실기 일정, 응시료(합계·구성·비교), 응시자격, 이 자격증을 언급한 AI 응답 발췌와 '말한 것/말하지 않은 것', 원문 출처, .ics, 내 접수표 담기, 공유 이미지. |
-| `/q/{slug}/` (5개) | GenRank.com 질문별 AI 순위 표(공식 2027 접수표로 연결), 이 질문 답변의 낱말 검사, 모델별 응답 원문, 최근 9주 주별 1위. |
+| `/q/{slug}/` (6개) | GenRank.com 질문별 AI 순위 표(공식 2027 접수표로 연결), 이 질문 답변의 낱말 검사, 모델별 응답 원문, 최근 9주 주별 1위. |
 | `/c/{key}/` (2개) | GenRank.com 카테고리 순위(학습 및 스킬 개발 / 공무원 및 자격증 학원)와 연결된 질문·접수표. |
 | `/schedule/` | 2027년 월별 접수·시험·발표 달력. 전체 및 그룹(Q-net 정기/상시/그 외) `.ics` 다운로드. |
 | `/method/` | 방법론·데이터 투명성: 측정 주, API v2 경로, 패널 6곳, 낱말 규칙 원문, 공식 자료 22건, 확인 못 한 것, 재현 명령, 한계. |
@@ -45,7 +46,7 @@ python build.py && python scripts/shots.py     # → docs/shots/*.png, report.js
 
 ### 모든 수치의 표기 규칙
 
-- GenRank.com에서 온 값(순위·점수·언급 수·답변 발췌·주별 1위) 옆에는 항상 **`출처: GenRank.com`** 과 측정 주차 **`2026-W52` (2026-12-20 측정)** 를 붙였습니다. 샘플 빌드에서는 파란 `샘플` 배지가 함께 붙습니다.
+- GenRank.com에서 온 값(순위·점수·언급 수·답변 발췌·주별 1위) 옆에는 항상 **`출처: GenRank.com`** 과 측정 주차 **`2026-W52` (2026-12-20 측정)** 를 붙였습니다. 샘플(`sample-2026-52.json`)로 빌드할 때만 파란 `샘플` 배지가 붙습니다.
 - 공식 값(일정·응시료·응시자격) 옆에는 **확인일 2026-12-22** 와 시행기관 원문 링크를 붙였습니다.
 - 소스 코드·HTML·JSON 어디에도 API 키를 넣지 않았습니다. `scripts/check_site.py --static`이 `grk_…` 패턴을 전체 검사합니다.
 
@@ -92,15 +93,15 @@ python scripts/shots.py
 
 ### A. GenRank.com API v2 (AI 추천)
 
-- 측정 주: **2026-W52 · 2026-12-20 측정** (다음 측정 2026-12-27, 월요일 08:00 KST 갱신) · 방법론 `v7.2`(샘플 표기)
-- 현재 저장본: [`data/genrank/latest.json`](data/genrank/latest.json) = [`sample-2026-52.json`](data/genrank/sample-2026-52.json) — **`mode: "sample"`**.
-  - 순위·점수·언급 수·답변 글은 *레이아웃 확인용 예시*이며 실제 GenRank.com 측정값이 아닙니다. 응답 원문 자리에는 `[샘플 응답] … 자리표시자` 만 들어 있습니다.
-  - AI 순위를 쓰는 모든 문장 옆에 `샘플` 배지가 따로 붙어 있고, 상단 띠에서 "샘플 화면입니다"라고 알립니다.
-  - 공식 일정·응시료·응시자격은 샘플이 아니라 **실제 원문 확인값**입니다.
+- 측정 주: **2026-W52 · 2026-12-20 측정** (다음 측정 2026-12-27, 월요일 08:00 KST 갱신) · 방법론 `v7.2`
+- 현재 저장본: [`data/genrank/latest.json`](data/genrank/latest.json) = [`2026-12-20.json`](data/genrank/2026-12-20.json) — **`mode: "api"`** (2026-12-22 21:48 KST 수집, 28회 API 호출, 질문 6개 · 모델 6개 · 응답 36건 · 카테고리 3개).
+  - 순위·언급 수·답변 원문·인용은 GenRank.com API v2 실측값입니다. 모든 수치 옆에 `출처: GenRank.com` 과 측정 주차 `2026-W52`(2026-12-20 측정)를 붙였습니다.
+  - 레이아웃 확인용 [`sample-2026-52.json`](data/genrank/sample-2026-52.json)은 남겨 두었고, 이 파일로 빌드할 때만 파란 `샘플` 배지와 상단 띠가 붙습니다.
+  - 공식 일정·응시료·응시자격은 **실제 원문 확인값**입니다.
 - 수집 경로(전부 빌드 타임 서버 호출, CORS가 없어 브라우저 직접 호출 없음):
   `/runs?language=ko&weeks=6` → 최신 `completed` 주 · `/categories?language=ko&q=…` → `/categories/{key}/questions` → `/questions/{slug}/results?language=ko&week=…` (모델별 응답 원문·언급 엔티티·인용) + `/questions/{slug}/history?language=ko&weeks=9` (주별 교차모델 순위 → 순위·9주 1위) · `/categories/{key}` · `/categories/{key}/rankings` · `/models` · `/methodology`.
-- 질문 설정은 [`data/questions.json`](data/questions.json): 상황 2개(중장년 재취업 → `learning-best-general-2`, 직장인 → `learning-best-general`) + 공부 질문 3개(학원·인강, 기출 앱, 공무원 및 자격증 학원). 실제 API에서는 고정 slug가 없으면 `match_keywords`로 후보 질문을 고르고, 카테고리 검색어(`자격증`, `자격증 학원`, `자격증 기출문제`, `자격증 인강`)로 찾은 질문을 최대 8개까지 씁니다.
-- **목 서버로 실데이터 경로 검증 완료**: 가짜 API 서버(로컬)로 `fetch_genrank.py`를 돌려 5문항·6모델·30응답·26회 호출·API 키 401 처리까지 확인했고, `mode: "api"` 데이터셋으로 빌드하면 샘플 띠가 사라지고 'AI가 말해 주지 않은 것'이 실제 계산값(예: 응시료 12/12)으로 바뀌며 정적 점검 0 오류로 통과했습니다.
+- 질문 설정은 [`data/questions.json`](data/questions.json): 상황 2개(중장년 재취업 → `learning-best-general-2`, 직장인 → `learning-best-general`) + 공부 질문 3개(학원·인강 `education-best-general-3`, 기출 앱 `education-study-best-general-3`, 9급 공무원 학원 `education-certification-best-general`) + 보충 1개(`education-certification-best-general-2`, 경찰·소방 공무원 학원, `study:extra`). 실제 API에서는 고정 slug가 없으면 `match_keywords`로 후보 질문을 고르고, 카테고리 검색어(`자격증`, `자격증 학원`, `자격증 기출문제`, `자격증 인강`)와 질문 낱말(`자격증`, `재취업`, `직장인`, `공무원`)로 찾은 질문을 씁니다.
+- **실제 API 수집·빌드 완료(2026-12-22)**: `fetch_genrank.py` 28회 호출 → `mode: "api"` 데이터셋 → `build.py` → `check_site.py` 오류 0. 샘플 띠·배지 없음, 질문 페이지 6개(`/q/`), 'AI가 말해 주지 않은 것' 실측 계산값 표시. (목 서버로 5문항·26회 호출·401 처리 경로도 검증됨.)
 
 ### B. 공식 자료 (2026-12-22 KST 원문 확인, [`data/official/certs.json`](data/official/certs.json))
 
@@ -153,15 +154,15 @@ python scripts/shots.py
 
 1. 저장소 만들기(예: `jeopsupyo`) 후 이 폴더(`projects/jeopsupyo/`)를 루트로 push. `.github/workflows/sync-genrank.yml` 이 함께 올라갑니다.
 2. GitHub 저장소 → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. **Settings → Secrets and variables → Actions → New repository secret**: 이름 `GENRANK_API_KEY`, 값 GenRank.com API 키(`grk_…`). (키가 없어도 배포는 되며 샘플 데이터로 빌드됩니다 — 이 경우 상단에 샘플 띠가 보입니다.)
-4. **Actions → sync-genrank → Run workflow** 로 한 번 수동 실행. `configure-pages` 가 `https://<계정>.github.io/<저장소>` 를 `SITE_URL` 로 넣습니다.
-5. 배포 후 확인: 홈·`/schedule/`·`/method/`·`/cert/electrician-craftsman/`·`/?state=error`, `robots.txt`, `sitemap.xml`, `og/home.png`.
+3. **Settings → Secrets and variables → Actions → New repository secret**: 이름 `GENRANK_API_KEY`, 값 GenRank.com API 키(`grk_…`). — **등록 완료(2026-12-22)**. 키가 없어도 배포는 되며 샘플 데이터로 빌드됩니다 — 이 경우 상단에 샘플 띠가 보입니다.
+4. **Actions → sync-genrank → Run workflow** 로 한 번 수동 실행. `configure-pages` 가 `https://<계정>.github.io/<저장소>` 를 `SITE_URL` 로 넣습니다. — **`main` push 로 자동 실행 완료.**
+5. 배포 후 확인: 홈·`/schedule/`·`/method/`·`/cert/electrician-craftsman/`·`/?state=error`, `robots.txt`, `sitemap.xml`, `og/home.png`. — **https://projunyoung0-dev.github.io/jeopsupyo/ HTTP 200 확인.**
 6. 이후부터는 일요일 측정이 끝난 뒤 월요일 08:00 KST에 자동으로 새 주 데이터가 반영됩니다. 새 응답 원문에 낯선 한글 음절이 있어도 본문 글꼴(Noto Sans KR 서브셋)은 한글 전체를 포함하므로 깨지지 않습니다.
 
 ### GenRank.com 개발 부문 출품 체크리스트 (다음 단계)
 
-- [ ] `GENRANK_API_KEY` 발급(Google 로그인 + 전화 인증) 후 Secret 등록, `fetch_genrank.py` 실측 수집 확인 — **아직 안 됨(키 없음)**
-- [ ] GitHub 저장소 생성·push, Pages 배포, 배포 URL 확인 — **아직 안 됨(GitHub 미연결)**
+- [x] `GENRANK_API_KEY` 발급(Google 로그인 + 전화 인증) 후 Secret 등록, `fetch_genrank.py` 실측 수집 확인 — **완료(2026-12-22)**
+- [x] GitHub 저장소 생성·push, Pages 배포, 배포 URL 확인 — **완료: https://projunyoung0-dev.github.io/jeopsupyo/**
 - [ ] 출품 폼: 배포 URL, GitHub 커밋 URL, 공개 시연 영상 URL, 이름·한 줄 설명 제출 (마감 2027-01-11 23:59)
 - [ ] 시연 영상 공개(예: YouTube·Drive 링크) — 아래 구성안 참고
 
@@ -176,13 +177,13 @@ python scripts/shots.py
 
 ---
 
-## 품질 점검 결과 (2026-12-22, `--today 2026-12-22` 빌드)
+## 품질 점검 결과 (2026-12-22, 실데이터 `mode: "api"` · `--today 2026-12-22` 빌드)
 
 ```
 $ python scripts/check_site.py
-[static] html pages checked: 29, sitemap urls: 28, ics: 21, og: 20
+[static] html pages checked: 31, sitemap urls: 30, ics: 21, og: 20
 [static] errors: 0
-[browser] checked 29 pages @390 + 5 pages @360/375/1280 + 3 states + filters + my list
+[browser] checked 31 pages @390 + 5 pages @360/375/1280 + 3 states + filters + my list
 [browser] min contrast: 4.63 (.stamp)
 [browser] errors: 0
 [check] OK
@@ -209,7 +210,7 @@ projects/jeopsupyo/
 ├─ README.md
 ├─ data/
 │  ├─ official/certs.json       공식 자료 18종목 + 원문 22건 (수동 검증값, 확인일 2026-12-22)
-│  ├─ genrank/latest.json       현재 빌드에 쓰는 GenRank 데이터 (샘플 = sample-2026-52.json)
+│  ├─ genrank/latest.json       현재 빌드에 쓰는 GenRank 데이터 (2026-12-20.json 과 동일, mode: api · sample-2026-52.json 은 레이아웃용 샘플)
 │  ├─ genrank/sample-2026-52.json
 │  ├─ questions.json            상황 칩 2개 · 공부 질문 3개 · 검색 설정
 │  └─ rules.json                'AI가 말해 주지 않은 것' 낱말 규칙 5개 항목
@@ -238,8 +239,8 @@ projects/jeopsupyo/
 
 ## 한계
 
-- **현재 배포 전 화면은 샘플 AI 데이터**입니다. 실제 순위·점수는 `GENRANK_API_KEY` 연결 후에만 표시됩니다. 공식 일정·응시료·응시자격은 실제 값입니다.
-- GenRank 점수(`score`)는 `/questions/{slug}/results` 응답에 없어 질문 페이지에서는 `—` 로 두고, 순위는 `/questions/{slug}/history`의 최신 주 교차모델 포인트에서 가져옵니다(목 서버로 검증).
+- **AI 추천 데이터는 GenRank.com API v2 실측값(2026-W52 · 2026-12-20 측정)** 입니다. 다만 점수(`score`)는 `/questions/{slug}/results` 응답에 없어 질문 페이지에서 `—` 로 두고, 순위는 `/questions/{slug}/history`의 최신 주 교차모델 포인트에서 가져옵니다(동점 순위 다수). 공식 일정·응시료·응시자격은 실제 값입니다.
+- GenRank.com 실측 순위에는 동점자(같은 순위)가 여러 종목 있습니다. 표 정렬은 순위 → 응시료 순입니다.
 - 'AI가 말해 주지 않은 것'은 낱말 검색입니다. 다른 자격증을 두고 한 말일 수 있고, 낱말이 없다고 AI가 모른다는 뜻이 아닙니다 — 화면에 같은 한계를 적어 두었습니다.
 - 자격증 이름이 GenRank 엔티티와 정확히 일치하지 않으면(예: 별칭) 접수표 연결이 빠지고 "2027 접수표에 없는 이름"으로 표시됩니다. `data/official/certs.json`의 `aliases`로 보완합니다.
 - 요양보호사·사회복지사 2급·주택관리사·민간자격은 법적 성격과 시험 구조가 달라 같은 잣대로 비교하지 않았습니다(표기만 나란히).
