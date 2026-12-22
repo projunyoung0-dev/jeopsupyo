@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block page_key %}404{% endblock %}
+{% block title %}없는 접수표입니다 (404) | 접수표{% endblock %}
+{% block description %}찾으시는 주소의 접수표가 없습니다. 2027 접수표로 돌아가 자격증을 찾아보세요.{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<article class="notfound">
+  <p class="stamp stamp--lg">404</p>
+  <h1>이 주소에는 접수표가 없습니다.</h1>
+  <p class="q-lede">주소가 바뀌었거나 자격증 이름이 다를 수 있습니다. 아래에서 다시 찾아보세요.</p>
+  <div class="actions__row">
+    <a class="btn btn--solid" href="/">2027 접수표로 가기</a>
+    <a class="btn" href="/schedule/">2027 접수 달력</a>
+    <a class="btn" href="/method/">방법론·데이터</a>
+  </div>
+</article>
+{% endblock %}

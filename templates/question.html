@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import src, stamp, dday %}
+{% block page_key %}q{% endblock %}
+{% block title %}“{{ q.text }}” AI 추천 순위와 2027 접수표 | 접수표{% endblock %}
+{% block description %}GenRank.com 질문 “{{ q.text }}”의 AI 추천 순위(측정 {{ gr.week_code }}, 출처: GenRank.com)를 2027년 큐넷·시행기관 응시료·원서접수 일정에 연결한 표.{% endblock %}
+
+{% block main %}
+<article class="qpage">
+  <p class="crumbs"><a href="/">접수표</a> <span aria-hidden="true">›</span> <span>GenRank.com 질문</span></p>
+  <header class="q-head">
+    <p class="tags"><span class="tag tag--solid">GenRank.com 질문</span>{% if q.role_label %}<span class="tag">{{ q.role_label }}</span>{% endif %}</p>
+    <h1 class="q-title">“{{ q.text }}”</h1>
+    <p class="q-meta">측정 {{ gr.week_code }} · {{ gr.week_start }} 측정 · 응답 {{ q.responses|length }}개 · <a href="{{ q.genrank_url }}" target="_blank" rel="noopener">GenRank.com 원문</a> · {{ src(q.genrank_url, sample) }}</p>
+  </header>
+
+  <section class="cert-sec" aria-labelledby="q-rank-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="q-rank-title">AI가 부른 순위</h2>
+      <p class="sec-src">이번 주 응답 {{ q.responses|length }}개 기준 · {{ src(q.genrank_url, sample) }}</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">순위</th>
+            <th scope="col">이름</th>
+            <th scope="col">점수</th>
+            <th scope="col">언급한 AI</th>
+            <th scope="col">2027 접수표</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in q.entities_view %}
+          <tr>
+            <td class="num"><strong>{{ e.rank }}</strong></td>
+            <td>
+              {% if e.cert_slug %}<a href="/cert/{{ e.cert_slug }}/"><strong>{{ e.name }}</strong></a>{% else %}{{ e.name }}{% endif %}
+              {% if e.note %}<span class="cell-note">{{ e.note }}</span>{% endif %}
+            </td>
+            <td class="num">{{ e.score if e.score is not none else '—' }}</td>
+            <td>{{ e.mention_n }}/{{ e.mention_of }}곳</td>
+            <td>
+              {% if e.cert_slug %}
+              <span class="num">{{ e.fee_text }}</span>{% if e.next_reg %}<span class="cell-note">{{ e.next_reg.label }} <time class="js-dday" datetime="{{ e.next_reg.start }}" data-date="{{ e.next_reg.start }}">{{ e.next_reg.dday_text }}</time></span>{% endif %}
+              {% else %}
+              <span class="cell-note">{{ e.cert_note }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="cert-note">‘언급한 AI’는 이번 주 응답에서 이 이름을 든 모델 수입니다. {% if q.first_cert_entity %}맞춰진 자격증은 <a href="/cert/{{ q.first_cert_entity.cert_slug }}/">{{ q.first_cert_entity.name }}</a>부터 상세 접수표로 이어집니다.{% else %}이 질문은 자격증이 아닌 학원·서비스 이름을 묻는 질문이라 2027 접수표와 연결되는 자격증이 없습니다.{% endif %} {{ src(q.genrank_url, sample) }}</p>
+  </section>
+
+  <section class="cert-sec" aria-labelledby="q-words-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="q-words-title">이 질문의 AI 답변에서</h2>
+      <p class="sec-src">응답 {{ q.responses|length }}개 전수 낱말 검색 · <a href="/method/#rules">세는 규칙</a></p>
+    </div>
+    <div class="finding-row finding-row--tight">
+      {% for st in q.stat_cards %}
+      <div class="finding finding--sm">
+        <p class="finding__num"><span class="num">{{ st.n }}</span><span class="finding__of">/{{ st.of }}</span></p>
+        <p class="finding__label">‘{{ st.label }}’ 낱말이 나온 답변</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="cert-sec" aria-labelledby="q-answers-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="q-answers-title">AI 답변 원문</h2>
+      <p class="sec-src">{{ src(q.genrank_url, sample) }} · {{ gr.week_code }}</p>
+    </div>
+    <div class="answers">
+      {% for r in q.responses_view %}
+      <details class="answer">
+        <summary><span class="answer__model">{{ r.model_name }}</span> <span class="answer__q">— {{ r.names_line }}</span></summary>
+        <blockquote class="answer__text">{{ r.text }}</blockquote>
+        {% if r.citations %}
+        <p class="answer__cites">인용: {% for c in r.citations %}<a href="{{ c.url }}" target="_blank" rel="noopener nofollow">{{ c.title or c.domain }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+        {% endif %}
+        <p class="answer__foot"><a href="{{ q.genrank_url }}" target="_blank" rel="noopener">GenRank.com 질문 원문에서 보기</a> · 측정 {{ gr.week_code }} ({{ gr.week_start }}) · 출처: GenRank.com</p>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if q.history_view %}
+  <section class="cert-sec" aria-labelledby="q-history-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="q-history-title">주별 1위</h2>
+      <p class="sec-src">최근 {{ q.history_view|length }}주 · {{ src(q.genrank_url, sample) }}</p>
+    </div>
+    <ol class="hist">
+      {% for h in q.history_view %}
+      <li><span class="hist__week">{{ h.week_short }}</span><span class="hist__name">{{ h.first }}</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  <section class="cert-sec" aria-labelledby="q-related-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="q-related-title">같은 카테고리의 다른 질문</h2>
+      <p class="sec-src">GenRank.com 카테고리 · {{ src('https://www.genrank.com/ko-kr', sample) }}</p>
+    </div>
+    <ul class="link-list">
+      {% for o in other_questions %}
+      <li><a href="/q/{{ o.slug }}/">“{{ o.text }}”</a> <span class="cell-note">{{ o.role_label or 'GenRank.com 질문' }}</span></li>
+      {% endfor %}
+      {% for c in q.categories_view %}
+      <li><a href="/c/{{ c.key }}/">{{ c.name }} 카테고리 순위</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</article>
+{% endblock %}

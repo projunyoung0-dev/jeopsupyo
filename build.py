@@ -1,0 +1,902 @@
+#!/usr/bin/env python3
+"""접수표 — GenRank.com AI 추천 × 2027 공식 시험 공고 정적 사이트 빌더.
+
+사용:
+  python build.py [--site-url https://계정.github.io/저장소] [--today 2026-12-22]
+
+입력:
+  data/official/certs.json      공식 자료 원문 확인값 (수동 검증, 버전 관리)
+  data/genrank/latest.json      GenRank.com API v2 수집본 또는 샘플 (fetch_genrank.py가 갱신)
+  data/rules.json               'AI가 말해 주지 않은 것' 낱말 규칙
+  data/questions.json           상황(칩)과 질문 설정
+출력: dist/ (정적 HTML·CSS·JS·폰트·OG PNG·.ics·sitemap·robots)
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import os
+import shutil
+import sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+STATIC = ROOT / "static"
+TEMPLATES = ROOT / "templates"
+DIST = ROOT / "dist"
+KST = ZoneInfo("Asia/Seoul")
+
+WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"]
+SITE_NAME = "접수표"
+TAGLINE = "AI가 뽑은 자격증 1위, 2027년 접수표로."
+
+
+# ---------------------------------------------------------------- formatting
+def parse_iso(s: str) -> date:
+    return date.fromisoformat(s)
+
+
+def md(iso: str) -> str:
+    d = parse_iso(iso)
+    return f"{d.month}.{d.day}({WEEKDAYS[d.weekday()]})"
+
+
+def md_range(a: str | None, b: str | None) -> str:
+    if not a:
+        return "—"
+    if not b or a == b:
+        return md(a)
+    return f"{md(a)}~{md(b)}"
+
+
+def ymd(iso: str) -> str:
+    d = parse_iso(iso)
+    return f"{d.year}. {d.month}. {d.day}.({WEEKDAYS[d.weekday()]})"
+
+
+def won(n) -> str:
+    if n is None:
+        return "—"
+    return f"{int(n):,}원"
+
+
+def dday_num(iso: str, today: date) -> int:
+    return (parse_iso(iso) - today).days
+
+
+def dday_text(iso: str, today: date | None = None) -> str:
+    if today is None:
+        today = today_kst()
+    n = dday_num(iso, today)
+    if n == 0:
+        return "오늘"
+    if n > 0:
+        return f"D-{n}"
+    return f"D+{-n}"
+
+
+def today_kst() -> date:
+    return datetime.now(KST).date()
+
+
+def week_info(week_start: str) -> tuple[str, str]:
+    """일요일 시작 주 → (2026-W52, 2026-52주). 월요일(주 시작 다음 날)의 ISO 주차를 쓴다."""
+    ws = parse_iso(week_start)
+    mon = ws + timedelta(days=1)
+    iso = mon.isocalendar()
+    return f"{iso.year}-W{iso.week:02d}", f"{iso.year}-{iso.week:02d}주"
+
+
+# ---------------------------------------------------------------- events
+def build_events(cert: dict) -> list[dict]:
+    events: list[dict] = []
+    kind = cert["examType"]
+    for rnd in cert["schedule"].get("rounds", []):
+        name = rnd["name"]
+
+        def add(t, start, end, label, note=""):
+            events.append(dict(type=t, start=start, end=end or start, label=label,
+                               round_name=name, note=note or "", cert_slug=cert["slug"],
+                               cert_name=cert["name"]))
+
+        if rnd.get("regStart"):
+            reg_end = rnd.get("regEnd")
+            if not reg_end and rnd.get("examStart"):
+                gap = cert.get("regCloseDays", 7 if kind == "rolling-cbt" else 4)
+                reg_end = (parse_iso(rnd["examStart"]) - timedelta(days=gap)).isoformat()
+            add("reg", rnd["regStart"], reg_end or rnd["regStart"], f"{name} 원서접수", rnd.get("regNote", ""))
+        if rnd.get("examStart"):
+            if rnd.get("practicalRegStart"):
+                label = f"{name} 필기시험"
+            else:
+                label = f"{name} 시험"
+            add("exam", rnd["examStart"], rnd.get("examEnd") or rnd["examStart"], label, rnd.get("passNote", ""))
+        if rnd.get("passDate"):
+            label = f"{name} 필기 합격 발표" if rnd.get("practicalRegStart") else f"{name} 합격 발표"
+            add("pass", rnd["passDate"], rnd["passDate"], label)
+        if rnd.get("practicalRegStart"):
+            add("reg", rnd["practicalRegStart"], rnd.get("practicalRegEnd"), f"{name} 실기 원서접수")
+            add("exam", rnd["practicalExamStart"], rnd.get("practicalExamEnd"), f"{name} 실기시험")
+        if rnd.get("finalPass"):
+            add("pass", rnd["finalPass"], rnd["finalPass"], f"{name} 최종 합격 발표 (1차)")
+        if rnd.get("finalPass2"):
+            add("pass", rnd["finalPass2"], rnd["finalPass2"], f"{name} 최종 합격 발표 (2차)")
+    events.sort(key=lambda e: (e["start"], {"reg": 0, "exam": 1, "pass": 2}[e["type"]], e["end"]))
+    return events
+
+
+def pick_next_reg(events: list[dict], today: date):
+    regs = [e for e in events if e["type"] == "reg"]
+    ts = today.isoformat()
+    for e in regs:
+        if e["start"] <= ts <= e["end"]:
+            return e, True
+    for e in regs:
+        if e["start"] > ts:
+            return e, False
+    return None, False
+
+
+# ---------------------------------------------------------------- rules
+def rule_hits(text: str, rule_fields: list[dict]) -> dict:
+    low = (text or "").lower()
+    return {f["key"]: any(p.lower() in low for p in f["patterns"]) for f in rule_fields}
+
+
+def excerpt_around(text: str, name: str, width: int = 220) -> str:
+    text = (text or "").strip()
+    if not text:
+        return ""
+    idx = text.lower().find(name.lower())
+    if idx < 0:
+        return text[:width] + ("…" if len(text) > width else "")
+    start = 0
+    for i in range(idx, -1, -1):
+        if text[i] in ".!?\n":
+            start = i + 1
+            break
+    end = len(text)
+    for i in range(idx + len(name), len(text)):
+        if text[i] in ".!?\n":
+            end = i + 1
+            break
+    snip = text[start:end].strip()
+    if len(snip) > width:
+        rel = idx - start
+        a = max(0, rel - width // 2)
+        snip = ("…" if a > 0 else "") + snip[a:a + width].strip() + "…"
+    return snip
+
+
+# ---------------------------------------------------------------- OG images
+def _wrap_text(draw, text: str, font, max_width: int) -> list[str]:
+    lines, cur = [], ""
+    for ch in text:
+        if ch == "\n":
+            lines.append(cur)
+            cur = ""
+            continue
+        trial = cur + ch
+        if draw.textlength(trial, font=font) > max_width and cur:
+            lines.append(cur)
+            cur = ch
+        else:
+            cur = trial
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def make_og(out_path: Path, title: str, sub: str, big: str | None, small: str, stamp_text: str,
+            sample: bool = False, font_dir: str = "/usr/share/fonts/pickle-hwp"):
+    from PIL import Image, ImageDraw, ImageFont
+
+    W, H = 1200, 630
+    PAPER = (244, 239, 226)
+    INK = (21, 22, 26)
+    NAVY = (29, 58, 95)
+    STAMP = (200, 50, 43)
+    SOFT = (88, 86, 78)
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+    serif = os.path.join(font_dir, "NotoSerifCJKkr-Regular.ttf")
+    sans = os.path.join(font_dir, "NotoSansCJKkr-Regular.ttf")
+    mono = os.path.join(font_dir, "NotoSansMonoCJKkr-Regular.ttf")
+    f_brand = ImageFont.truetype(serif, 46)
+    f_small = ImageFont.truetype(sans, 22)
+    f_mono = ImageFont.truetype(mono, 22)
+    f_title = ImageFont.truetype(serif, 66 if len(title) <= 18 else 54)
+    f_big = ImageFont.truetype(mono, 34 if big and len(big) <= 28 else 28)
+    f_sub = ImageFont.truetype(sans, 27)
+    f_stamp = ImageFont.truetype(serif, 40)
+
+    # frame rules
+    d.rectangle([0, 0, W, 14], fill=INK)
+    d.line([56, 118, W - 56, 118], fill=INK, width=2)
+    d.line([56, 124, W - 56, 124], fill=INK, width=1)
+    d.text((56, 40), "접수표", font=f_brand, fill=INK)
+    d.text((56 + d.textlength("접수표", font=f_brand) + 18, 60), "2027년 자격증 접수표 · jeopsupyo", font=f_small, fill=SOFT)
+    right = "출처: GenRank.com" + (" · 샘플" if sample else "")
+    d.text((W - 56 - d.textlength(right, font=f_mono), 56), right, font=f_mono, fill=NAVY)
+
+    # title
+    y = 168
+    for line in _wrap_text(d, title, f_title, W - 150)[:3]:
+        d.text((56, y), line, font=f_title, fill=INK)
+        y += int(f_title.size * 1.24)
+    y += 10
+    if big:
+        for line in _wrap_text(d, big, f_big, W - 150)[:2]:
+            d.text((56, y), line, font=f_big, fill=NAVY)
+            y += int(f_big.size * 1.35)
+    if sub:
+        for line in _wrap_text(d, sub, f_sub, W - 150)[:2]:
+            d.text((56, y), line, font=f_sub, fill=(58, 59, 64))
+            y += int(f_sub.size * 1.4)
+
+    # stamp (rotated)
+    sw, sh = 168, 92
+    st = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(st)
+    sd.rectangle([6, 6, sw - 6, sh - 6], outline=STAMP + (255,), width=5)
+    sd.rectangle([15, 15, sw - 15, sh - 15], outline=STAMP + (255,), width=1)
+    tw = sd.textlength(stamp_text, font=f_stamp)
+    sd.text(((sw - tw) / 2, 20), stamp_text, font=f_stamp, fill=STAMP + (255,))
+    st = st.rotate(-8, expand=True, resample=Image.BICUBIC)
+    img.paste(st, (W - 56 - st.width - 6, 176), st)
+
+    # footer
+    d.line([56, H - 96, W - 56, H - 96], fill=INK, width=1)
+    d.text((56, H - 74), small, font=f_small, fill=SOFT)
+    d.text((W - 56 - d.textlength("확인 2026-12-22 · 측정 2026-W52", font=f_mono), H - 74),
+           "확인 2026-12-22 · 측정 2026-W52", font=f_mono, fill=SOFT)
+    img.save(out_path, "PNG", optimize=True)
+
+
+# ---------------------------------------------------------------- ICS
+def ics_escape(s: str) -> str:
+    return (s or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def make_ics(events: list[dict], calname: str, site_url: str) -> str:
+    stamp = "20261222T000000Z"
+    out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//jeopsupyo//2027 jeopsupyo//KO",
+           "CALSCALE:GREGORIAN", "METHOD:PUBLISH", f"X-WR-CALNAME:{ics_escape(calname)}",
+           "X-WR-TIMEZONE:Asia/Seoul"]
+    for ev in events:
+        dtstart = ev["start"].replace("-", "")
+        dtend = (parse_iso(ev["end"]) + timedelta(days=1)).strftime("%Y%m%d")
+        uid = hashlib.sha1(f"{ev['cert_slug']}|{ev['label']}|{ev['start']}".encode()).hexdigest()[:16]
+        desc = f"{ev['cert_name']} {ev['label']} · {md_range(ev['start'], ev['end'])}"
+        if ev.get("note"):
+            desc += f" · {ev['note']}"
+        desc += " · 공식 자료 확인 2026-12-22 · 접수표"
+        out += ["BEGIN:VEVENT", f"UID:{uid}@jeopsupyo", f"DTSTAMP:{stamp}",
+                f"DTSTART;VALUE=DATE:{dtstart}", f"DTEND;VALUE=DATE:{dtend}",
+                f"SUMMARY:{ics_escape(ev['cert_name'] + ' ' + ev['label'])}",
+                f"DESCRIPTION:{ics_escape(desc)}",
+                f"URL:{site_url}/cert/{ev['cert_slug']}/", "END:VEVENT"]
+    out.append("END:VCALENDAR")
+    return "\r\n".join(out) + "\r\n"
+
+
+# ---------------------------------------------------------------- main build
+def build(site_url: str, today: date | None = None):
+    today = today or today_kst()
+    site_url = site_url.rstrip("/")
+
+    official = json.loads((DATA / "official" / "certs.json").read_text(encoding="utf-8"))
+    rules = json.loads((DATA / "rules.json").read_text(encoding="utf-8"))
+    qcfg = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
+    gr = json.loads((DATA / "genrank" / "latest.json").read_text(encoding="utf-8"))
+
+    SRC = official["sources"]
+    certs = official["certs"]
+    for c in certs:
+        c["_events"] = build_events(c)
+
+    # --- week labels
+    wcode, wlabel = week_info(gr["week_start"])
+    gr["week_code"] = wcode
+    gr["week_label"] = wlabel
+    next_ws = (parse_iso(gr["week_start"]) + timedelta(days=7)).isoformat()
+    gr["next_week_start"] = next_ws
+    sample = gr.get("mode") == "sample"
+
+    rule_fields = rules["fields"]
+
+    # --- cert derived fields
+    cert_by_slug = {c["slug"]: c for c in certs}
+    max_practical = max((c for c in certs if c["fee"].get("practical")), key=lambda c: c["fee"]["practical"])
+    gisa_practical = next((c for c in certs if c["grade"] == "기사" and c["fee"].get("practical")), None)
+    forklift = cert_by_slug.get("forklift-craftsman")
+
+    for c in certs:
+        ev = c["_events"]
+        c["events"] = ev
+        nr, ongoing = pick_next_reg(ev, today)
+        if nr:
+            d = dday_num(nr["start"], today)
+            c["next_reg"] = dict(start=nr["start"], end=nr["end"], label=md_range(nr["start"], nr["end"]),
+                                 name=nr["label"], dday=d, dday_text=dday_text(nr["start"], today), ongoing=ongoing)
+        else:
+            c["next_reg"] = None
+        c["next_reg_line"] = (f"다음 접수 {c['next_reg']['label']}" if c["next_reg"] else "2027년 접수 일정 없음")
+        if nr:
+            if ongoing:
+                c["status_stamp"] = "접수 중"
+                c["status_text"] = f"원서접수 중 · {c['next_reg']['label']} · {nr['label']}"
+            else:
+                c["status_stamp"] = dday_text(nr["start"], today)
+                c["status_text"] = f"다음 원서접수 {nr['label']} · {c['next_reg']['label']} (시작까지 {max(0, dday_num(nr['start'], today))}일)"
+        else:
+            c["status_stamp"] = "일정 없음"
+            c["status_text"] = "2027년 남은 원서접수 일정이 없습니다."
+
+        has_practical = any(r.get("practicalRegStart") for r in c["schedule"].get("rounds", []))
+        c["has_practical"] = has_practical
+        c["exam_col_label"] = "필기시험" if has_practical else "시험일"
+        rows = []
+        for r in c["schedule"].get("rounds", []):
+            reg_end = r.get("regEnd")
+            if not reg_end and r.get("regStart") and r.get("examStart"):
+                gap = c.get("regCloseDays", 7 if c["examType"] == "rolling-cbt" else 4)
+                reg_end = (parse_iso(r["examStart"]) - timedelta(days=gap)).isoformat()
+            if r.get("passDate") and r.get("finalPass"):
+                pass_txt = f"필기 {md(r['passDate'])} · 최종 {md(r['finalPass'])}" + (f"/{md(r['finalPass2'])}" if r.get("finalPass2") else "")
+            elif r.get("passDate"):
+                pass_txt = md(r["passDate"]) + (" (필기)" if has_practical else "")
+            else:
+                pass_txt = r.get("passNote", "—")
+            rows.append(dict(
+                name=r["name"],
+                reg=md_range(r.get("regStart"), reg_end),
+                reg_note=r.get("regNote", ""),
+                exam=md_range(r.get("examStart"), r.get("examEnd")),
+                pass_txt=pass_txt,
+                prac_reg=md_range(r.get("practicalRegStart"), r.get("practicalRegEnd")),
+                prac_exam=md_range(r.get("practicalExamStart"), r.get("practicalExamEnd")),
+            ))
+        # template uses r.pass ; map
+        for r in rows:
+            r["pass"] = r.pop("pass_txt")
+        c["rounds_view"] = rows
+        c["schedule_note"] = c["schedule"].get("note", "")
+        c["schedule_extra"] = ""
+        if c["schedule"].get("kind") == "regular" and c["grade"] == "기능사":
+            c["schedule_extra"] = "필기 합격자는 합격자 발표일부터 2년간 필기시험이 면제됩니다. 실기시험은 필기 합격자 발표 다음 날부터 접수할 수 있습니다."
+        if c["schedule"].get("kind") == "always":
+            c["schedule_extra"] = "위 표는 첫 회차입니다. 2027년 상시검정은 필기 36회(1.5~12.17)·실기 20회(1.7~12.23)로 운영되며 회차별 일정은 공고 별첨 1·2에 있습니다."
+
+        sched_src = SRC.get(c["schedule"].get("source"), {})
+        c["notice_url"] = sched_src.get("url", "")
+        c["notice_label"] = sched_src.get("label", "공식 공고")
+        c["fee_source_label"] = c["fee"].get("sourceLabel", "시행기관 수수료 안내")
+        if c["fee"].get("source") and not str(c["fee"]["source"]).startswith("http"):
+            c["fee"]["source"] = SRC.get(c["fee"]["source"], {}).get("url", "")
+
+        c["elig"] = dict(c["eligibility"])
+        c["elig"]["source_url"] = SRC[c["eligibility"]["source"]]["url"]
+        c["elig"]["source_label"] = SRC[c["eligibility"]["source"]]["label"]
+        c["prereq"] = bool(c["eligibility"]["prereqFlag"])
+
+        total = c["fee"].get("total")
+        if total:
+            c["fee_text"] = won(total)
+            if has_practical:
+                c["fee_sub"] = f"필기 {won(c['fee']['written'])} + 실기 {won(c['fee']['practical'])}"
+            elif c["kind"] == "국가전문자격":
+                c["fee_sub"] = f"1차 {won(c['fee']['written'])} + 2차 {won(c['fee']['practical'])}"
+            else:
+                c["fee_sub"] = "단일 응시료"
+            c["fee_sort"] = total
+        else:
+            c["fee_text"] = "응시료 없음"
+            c["fee_sub"] = "발급 50,000원(협회 안내)"
+            c["fee_sort"] = ""
+
+        # fee comparison line
+        c["fee_compare"] = ""
+        if c["slug"] == "electrician-craftsman" and forklift and gisa_practical:
+            r1 = round(c["fee"]["practical"] / forklift["fee"]["practical"], 1)
+            r2 = round(c["fee"]["practical"] / gisa_practical["fee"]["practical"], 1)
+            c["fee_compare"] = (f"같은 기능사인 지게차운전기능사 실기({won(forklift['fee']['practical'])})의 {r1}배, "
+                                f"기사 등급인 {gisa_practical['name']} 실기({won(gisa_practical['fee']['practical'])})의 {r2}배입니다. "
+                                "등급이 높을수록 응시료가 비싸다는 통념과 어긋납니다(2026-12-22 큐넷 수수료 확인).")
+        elif has_practical and c["fee"].get("practical", 0) >= 50000 and c["slug"] != "electrician-craftsman":
+            r1 = round(c["fee"]["practical"] / 14500, 1)
+            c["fee_compare"] = f"실기 응시료 {won(c['fee']['practical'])}은 기능사 필기 응시료(14,500원)의 {r1}배입니다."
+
+        # sources list
+        sl, seen = [], set()
+        for label, url in [(c["fee_source_label"], c["fee"]["source"]),
+                           (c["elig"]["source_label"], c["elig"]["source_url"])] + \
+                          [(SRC[k]["label"], SRC[k]["url"]) for k in c.get("sources", []) if k in SRC]:
+            if url not in seen:
+                seen.add(url)
+                sl.append(dict(label=label, url=url))
+        c["source_list"] = sl
+        c["apply_label"] = ("큐넷 원서접수 페이지 열기" if c["qnet"] else "주관처 접수 페이지 열기")
+        c["jan_reg"] = any(e["type"] == "reg" and e["start"].startswith("2027-01") for e in c["events"])
+        c["applyUrl"] = c.get("applyUrl", "https://www.q-net.or.kr/")
+
+    # --- process GenRank dataset
+    questions = gr.get("questions", [])
+    q_by_slug = {q["slug"]: q for q in questions}
+    audiences_cfg = qcfg.get("audiences", [])
+    audiences = []
+    for a in audiences_cfg:
+        q = q_by_slug.get(a["question_slug"])
+        if not q:
+            q = next((x for x in questions if x.get("role") == f"audience:{a['key']}"), None)
+        if q:
+            audiences.append(dict(a, resolved_slug=q["slug"], text=q["text"]))
+    role_labels = {
+        "midlife": "40~50대 재취업 질문", "worker": "직장인 자기계발 질문",
+        "study:academy": "자격증 학원·인강 질문", "study:app": "자격증 기출문제 앱 질문",
+        "study:public-academy": "공무원 및 자격증 학원 질문",
+    }
+
+    # per-question processing
+    cert_ai = {c["slug"]: [] for c in certs}
+    all_responses = []
+    for q in questions:
+        responses = q.get("responses", [])
+        q["responses"] = responses
+        qstats = {f["key"]: 0 for f in rule_fields}
+        for r in responses:
+            hits = rule_hits(r.get("response_text", ""), rule_fields)
+            r["_hits"] = hits
+            all_responses.append((q, r, hits))
+            for k, v in hits.items():
+                if v:
+                    qstats[k] += 1
+        q["_stats"] = qstats
+        q["_n"] = len(responses)
+        q["role_label"] = role_labels.get(q.get("role", ""), "")
+        q["genrank_url"] = f"https://www.genrank.com/ko-kr/q/{q['slug']}"
+        q["role_key"] = q.get("role", "").split(":")[-1] if q.get("role", "").startswith("audience:") else None
+        q["audience_key"] = q["role_key"] if q.get("role", "").startswith("audience:") else None
+
+        # entity mention counts from responses
+        for e in q.get("entities", []):
+            names = {e["name"], e.get("slug", "")}
+            mention_n = 0
+            for r in responses:
+                rnames = {x["name"] for x in r.get("entities", [])} | {x.get("slug", "") for x in r.get("entities", [])}
+                if names & rnames:
+                    mention_n += 1
+            e["mention_n"] = mention_n
+            e["mention_of"] = len(responses)
+            e["prev"] = e.get("previous_rank")
+
+        # cert appearances
+        for e in q.get("entities", []):
+            cslug = e.get("cert_slug")
+            if not cslug or cslug not in cert_by_slug:
+                continue
+            cert = cert_by_slug[cslug]
+            resp_views = []
+            for r in responses:
+                rnames = {x["name"] for x in r.get("entities", [])}
+                if e["name"] not in rnames:
+                    continue
+                rank_in_resp = next((x.get("rank") for x in r.get("entities", []) if x["name"] == e["name"]), None)
+                flags = r["_hits"]
+                flag_list = [dict(key=f["key"], label=f["display"], on=bool(flags.get(f["key"]))) for f in rule_fields]
+                resp_views.append(dict(
+                    model_name=r.get("model_name") or r.get("model_id"),
+                    rank=rank_in_resp,
+                    excerpt=excerpt_around(r.get("response_text", ""), e["name"]),
+                    flags=flags,
+                    flag_list=flag_list,
+                    sample=bool(r.get("sample")),
+                ))
+            stat_cards = []
+            for f in rule_fields:
+                n = sum(1 for rv in resp_views if rv["flags"].get(f["key"]))
+                stat_cards.append(dict(key=f["key"], label=f["display"], n=n, of=len(resp_views)))
+            cert_ai.setdefault(cslug, []).append(dict(
+                qslug=q["slug"], qtext=q["text"], qrole=q.get("role", ""),
+                qurl=q["genrank_url"], rank=e["rank"], score=e["score"], prev=e.get("previous_rank"),
+                mention_n=e["mention_n"], mention_of=e["mention_of"],
+                responses=resp_views, stat_cards=stat_cards,
+            ))
+
+    # audience order: midlife first (default chip)
+    audience_order = [a["key"] for a in audiences] or ["midlife"]
+    for cslug, lst in cert_ai.items():
+        lst.sort(key=lambda a: (0 if a["qrole"].endswith("midlife") else 1, a["rank"]))
+    for q in questions:
+        q["is_audience"] = q.get("audience_key") is not None
+    questions_sorted = sorted(questions, key=lambda q: (0 if q.get("audience_key") else 1, q.get("order", 0)))
+
+    # --- cert AI summary
+    for c in certs:
+        apps = cert_ai.get(c["slug"], [])
+        a_by_key = {}
+        for a in apps:
+            if a["qrole"].startswith("audience:"):
+                key = a["qrole"].split(":")[1]
+                if key not in a_by_key:
+                    a_by_key[key] = a
+        c["ai_appearances"] = apps
+        c["rank_midlife"] = a_by_key.get("midlife", {}).get("rank")
+        c["rank_worker"] = a_by_key.get("worker", {}).get("rank")
+        c["mention_midlife"] = (f"{a_by_key['midlife']['mention_of']}곳 중 {a_by_key['midlife']['mention_n']}곳 추천" if "midlife" in a_by_key else "")
+        c["mention_worker"] = (f"{a_by_key['worker']['mention_of']}곳 중 {a_by_key['worker']['mention_n']}곳 추천" if "worker" in a_by_key else "")
+        c["genrank_q_midlife"] = (f"https://www.genrank.com/ko-kr/q/{a_by_key['midlife']['qslug']}" if "midlife" in a_by_key else None)
+        c["genrank_q_worker"] = (f"https://www.genrank.com/ko-kr/q/{a_by_key['worker']['qslug']}" if "worker" in a_by_key else None)
+        ai_row = []
+        for a_cfg in audiences_cfg:
+            k = a_cfg["key"]
+            ap = a_by_key.get(k)
+            ai_row.append(dict(key=k, short=a_cfg.get("short", a_cfg["label"]), label=a_cfg["label"],
+                               rank=(ap["rank"] if ap else None),
+                               mention_n=(ap["mention_n"] if ap else None),
+                               mention_of=(ap["mention_of"] if ap else None),
+                               qurl=(f"https://www.genrank.com/ko-kr/q/{ap['qslug']}" if ap else None)))
+        c["ai_row"] = ai_row
+        # lede (no particle helpers)
+        bits = [f"자격 종류 {c['kind']}" + (f"({c['grade']})" if c["grade"] else ""), f"주관 {c['organizer']}"]
+        if "midlife" in a_by_key:
+            a = a_by_key["midlife"]
+            bits.append(f"AI 추천(중장년 재취업) {a['rank']}위 · {a['mention_of']}곳 중 {a['mention_n']}곳 추천")
+        elif "worker" in a_by_key:
+            a = a_by_key["worker"]
+            bits.append(f"AI 추천(직장인) {a['rank']}위 · {a['mention_of']}곳 중 {a['mention_n']}곳 추천")
+        bits.append("응시료 " + (c["fee_text"] if c["fee"].get("total") else "없음(발급 50,000원)"))
+        if c["next_reg"]:
+            bits.append(f"다음 원서접수 {c['next_reg']['label']} {dday_text(c['next_reg']['start'], today)}")
+            bits.append(f"응시자격 {c['elig']['summary']}")
+        c["lede"] = " · ".join(bits) + "."
+
+    # --- findings
+    aud_qs = [q for q in questions if q.get("audience_key")]
+    def sum_stat(key):
+        n = sum(q["_stats"].get(key, 0) for q in aud_qs)
+        of = sum(q["_n"] for q in aud_qs)
+        return dict(n=n, of=of)
+
+    midlife_q = next((q for q in questions if q.get("audience_key") == "midlife"), aud_qs[0] if aud_qs else None)
+    mid_top = (midlife_q.get("entities", [])[:10] if midlife_q else [])
+    mid_qnet = sum(1 for e in mid_top if e.get("cert_slug") in cert_by_slug and cert_by_slug[e["cert_slug"]]["qnet"])
+    mid_nonqnet = sum(1 for e in mid_top if e.get("cert_slug") in cert_by_slug and not cert_by_slug[e["cert_slug"]]["qnet"])
+    mid_prog = sum(1 for e in mid_top if e.get("cert_slug") not in cert_by_slug)
+    mid_prereq = sum(1 for e in mid_top if e.get("cert_slug") in cert_by_slug and cert_by_slug[e["cert_slug"]]["prereq"])
+    below = (midlife_q.get("entities", [])[10:14] if midlife_q else [])
+    prog_below = sum(1 for e in below if e.get("cert_slug") not in cert_by_slug)
+
+    jan5_certs = [c for c in certs if any(e["type"] == "reg" and e["start"] == "2027-01-05" for e in c["events"])]
+    jan5_craftsman = [c for c in jan5_certs if c["qnet"] and c["grade"] == "기능사"]
+    jan5_others = [c["name"] for c in jan5_certs if c not in jan5_craftsman]
+    top_prac = max_practical
+    cmp1 = forklift if forklift else None
+    cmp2 = gisa_practical
+    fee_gap = dict(
+        cert=top_prac["name"], practical=top_prac["fee"]["practical"],
+        compare_name=cmp1["name"], compare_practical=cmp1["fee"]["practical"],
+        ratio=f"{top_prac['fee']['practical'] / cmp1['fee']['practical']:.1f}",
+        compare2_name=cmp2["name"], compare2_practical=cmp2["fee"]["practical"],
+        ratio2=f"{top_prac['fee']['practical'] / cmp2['fee']['practical']:.1f}",
+    )
+    findings = dict(
+        audience_responses=sum(q["_n"] for q in aud_qs),
+        fee=sum_stat("fee"), registration=sum_stat("registration"), eligibility=sum_stat("eligibility"),
+        organizer=sum_stat("organizer"),
+        midlife=dict(total=len(mid_top), qnet=mid_qnet, nonqnet=mid_nonqnet, program=mid_prog, prereq=mid_prereq, program_below=prog_below),
+        fee_gap=fee_gap,
+        jan5=dict(count=len(jan5_certs), qnet_craftsman=len(jan5_craftsman), others=" · ".join(jan5_others), date="2027-01-05"),
+        question_href="https://www.genrank.com/ko-kr/q/" + (midlife_q["slug"] if midlife_q else ""),
+    )
+
+    # --- all events, upcoming groups, months
+    all_events = sorted([e for c in certs for e in c["events"]],
+                        key=lambda e: (e["start"], {"reg": 0, "exam": 1, "pass": 2}[e["type"]], e["end"]))
+    ts = today.isoformat()
+    upcoming_groups = {}
+    for e in all_events:
+        if e["type"] != "reg" or e["start"] < ts:
+            continue
+        key = (e["start"], e["end"], e["label"])
+        g = upcoming_groups.setdefault(key, dict(date=e["start"], end=e["end"], label=e["label"], note=e.get("note", ""), certs=[]))
+        if e["cert_slug"] not in [x[0] for x in g["certs"]]:
+            g["certs"].append((e["cert_slug"], e["cert_name"]))
+    upcoming_groups = sorted(upcoming_groups.values(), key=lambda g: (g["date"], g["end"]))
+    upcoming = []
+    for g in upcoming_groups[:6]:
+        names = [n for _, n in g["certs"]]
+        disp = " · ".join(names[:2]) + (f" 외 {len(names) - 2}종목" if len(names) > 2 else "")
+        upcoming.append(dict(date=g["date"], cert_name=disp, cert_slug=g["certs"][0][0], round_name="",
+                             label=g["label"], note=g["note"], dday_text=dday_text(g["date"], today)))
+
+    # now banner: ongoing or next opening
+    ongoing_regs = [e for e in all_events if e["type"] == "reg" and e["start"] <= ts <= e["end"]]
+    if ongoing_regs:
+        e = ongoing_regs[0]
+        now_banner = dict(stamp="접수 중", label="지금 접수 중", title=f"{e['cert_name']} {e['label']}",
+                          sub=f"{md_range(e['start'], e['end'])} · 오늘 마감일까지", date=e["end"],
+                          dday_text=dday_text(e["end"], today), href=f"/cert/{e['cert_slug']}/", link_label="접수표 보기")
+    elif upcoming_groups:
+        g = upcoming_groups[0]
+        names = [n for _, n in g["certs"]]
+        disp = " · ".join(names[:2]) + (f" 외 {len(names) - 2}종목" if len(names) > 2 else "")
+        now_banner = dict(stamp=dday_text(g["date"], today), label="다음 원서접수", title=disp,
+                          sub=f"{g['label']} · {md_range(g['date'], g['end'])} · 10:00 시작(공고 기준)",
+                          date=g["date"], dday_text=dday_text(g["date"], today),
+                          href=f"/cert/{g['certs'][0][0]}/", link_label="접수표 보기")
+    else:
+        now_banner = dict(stamp="예정", label="다음 원서접수", title="2027년 남은 접수 일정이 없습니다.",
+                          sub="다음 측정 주에 새 일정이 공고되면 반영합니다.", date=ts, dday_text="", href=None, link_label="")
+
+    # months for schedule
+    month_names = [f"{i}월" for i in range(1, 13)]
+    months_map = {i: [] for i in range(1, 13)}
+    for e in all_events:
+        d = parse_iso(e["start"])
+        if d.year != 2027:
+            continue
+        months_map[d.month].append(dict(
+            date=e["start"], md=md(e["start"]), cert_name=e["cert_name"], cert_slug=e["cert_slug"],
+            step={"reg": "접수", "exam": "시험", "pass": "발표"}[e["type"]], tone=e["type"],
+            what=e["label"], note=e["note"], dday_text=dday_text(e["start"], today)))
+    months = []
+    for i in range(1, 13):
+        if months_map[i]:
+            months.append(dict(num=i, name=month_names[i - 1], rows=months_map[i]))
+
+    # --- home cert rows (order: midlife rank then worker rank etc. default server order = midlife)
+    def sort_key_row(c):
+        return (0 if c["rank_midlife"] else 1, c["rank_midlife"] or 0, 0 if c["rank_worker"] else 1,
+                c["rank_worker"] or 0, c["fee_sort"] if c["fee_sort"] != "" else 10 ** 9, c["name"])
+    cert_rows = sorted(certs, key=sort_key_row)
+    ranked_count = sum(1 for c in cert_rows if c["rank_midlife"])
+    unranked_count = len(cert_rows) - ranked_count
+    default_audience = audience_order[0]
+
+    # --- client data
+    client = {
+        "site": {"name": SITE_NAME, "url": site_url},
+        "week": {"code": wcode, "start": gr["week_start"], "mode": gr["mode"]},
+        "today": today.isoformat(),
+        "certs": {
+            c["slug"]: {
+                "name": c["name"], "kind": c["kind"], "grade": c.get("grade", ""),
+                "feeTotal": c["fee"].get("total"), "feeText": c["fee_text"],
+                "nextReg": c["next_reg"], "url": f"/cert/{c['slug']}/", "ics": f"/ics/{c['slug']}.ics",
+                "events": [dict(start=e["start"], end=e["end"], type=e["type"], label=e["label"]) for e in c["events"]],
+            } for c in certs
+        },
+    }
+    client_json = json.dumps(client, ensure_ascii=False).replace("</", "<\\/")
+
+    # --- Jinja env
+    env = Environment(loader=FileSystemLoader(str(TEMPLATES)), autoescape=select_autoescape(["html", "xml"]))
+    env.globals.update(md=md, ymd=ymd, won=won, dday_text=lambda iso: dday_text(iso, today), today=today.isoformat())
+
+    def render(tpl_name: str, out_rel: str, ctx: dict):
+        tpl = env.get_template(tpl_name)
+        html_out = tpl.render(**ctx)
+        out = DIST / out_rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html_out, encoding="utf-8")
+        return out
+
+    # --- prepare dist
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+    shutil.copytree(STATIC, DIST / "static", dirs_exist_ok=True)
+    (DIST / "og").mkdir(exist_ok=True)
+    (DIST / "ics").mkdir(exist_ok=True)
+
+    base_ctx = dict(
+        site={"name": SITE_NAME, "tagline": TAGLINE, "url": site_url},
+        gr=gr, sample=sample, today=today, today_long=f"{today.year}. {today.month}. {today.day}.({WEEKDAYS[today.weekday()]})",
+        client_json=client_json, sources_count=len(SRC),
+    )
+
+    # --- OG images
+    og_home = "/og/home.png"
+    make_og(DIST / "og" / "home.png", "AI가 뽑은 자격증 1위,\n2027년 접수표로.",
+            "응시료·접수일·응시자격은 큐넷 2027 공고에서 확인했습니다.",
+            "기능사 1회 접수 1.5(화)~1.8(금)", "GenRank.com AI 추천 × 큐넷·시행기관 2027 공고", "2027", sample=sample)
+    make_og(DIST / "og" / "default.png", "접수표", "AI가 뽑은 자격증 1위, 2027년 접수표로.",
+            "응시료 · 원서접수 · 응시자격", "GenRank.com AI 추천 × 2027 공식 시험 공고", "2027", sample=sample)
+    for c in certs:
+        big = f"{c['fee_text']}" + (f" · {c['next_reg']['label']} 접수" if c["next_reg"] else "")
+        make_og(DIST / "og" / f"cert-{c['slug']}.png", c["name"],
+                f"{c['kind']} · {c['organizer']} · 응시자격 {c['elig']['summary']}",
+                big, "출처: GenRank.com · 공식 자료 확인 2026-12-22", "2027", sample=sample)
+
+    # --- ICS
+    ics_all = make_ics(all_events, "접수표 2027 — 전체 일정", site_url)
+    (DIST / "ics" / "all-2027.ics").write_text(ics_all, encoding="utf-8")
+    for c in certs:
+        if c["events"]:
+            (DIST / "ics" / f"{c['slug']}.ics").write_text(
+                make_ics(c["events"], f"접수표 2027 — {c['name']}", site_url), encoding="utf-8")
+    (DIST / "ics" / "group-qnet-regular.ics").write_text(
+        make_ics([e for c in certs if c["qnet"] and c["examType"] in ("regular", "professional", "always") for e in c["events"] if c["examType"] != "always"],
+                 "접수표 2027 — Q-net 정기검정", site_url), encoding="utf-8")
+    (DIST / "ics" / "group-qnet-always.ics").write_text(
+        make_ics([e for c in certs if c["examType"] == "always" for e in c["events"]],
+                 "접수표 2027 — Q-net 상시검정", site_url), encoding="utf-8")
+    (DIST / "ics" / "group-etc.ics").write_text(
+        make_ics([e for c in certs if not c["qnet"] for e in c["events"]],
+                 "접수표 2027 — 국가전문·민간자격", site_url), encoding="utf-8")
+
+    # --- official_sources for method/schedule
+    official_sources = [dict(key=k, label=v["label"], url=v["url"]) for k, v in SRC.items()]
+
+    # --- question views
+    for idx, q in enumerate(questions_sorted):
+        q["categories_view"] = [dict(key=k, name=(next((c["name_ko"] for c in gr.get("categories", []) if c["key"] == k), k))) for k in q.get("categoryKeys", [])]
+        ev = []
+        for e in q.get("entities", []):
+            cslug = e.get("cert_slug")
+            c = cert_by_slug.get(cslug) if cslug else None
+            if c:
+                ev.append(dict(rank=e["rank"], name=e["name"], score=e["score"], mention_n=e["mention_n"],
+                               mention_of=e["mention_of"], cert_slug=cslug, fee_text=c["fee_text"],
+                               next_reg=c["next_reg"], note=c["kind"], cert_note=""))
+            else:
+                ev.append(dict(rank=e["rank"], name=e["name"], score=e["score"], mention_n=e["mention_n"],
+                               mention_of=e["mention_of"], cert_slug=None, fee_text="—", next_reg=None, note="",
+                               cert_note="2027 접수표에 없는 이름(자격증 외)"))
+        q["entities_view"] = ev
+        q["first_cert_entity"] = next((x for x in ev if x["cert_slug"]), None)
+        rv = []
+        for r in q.get("responses", []):
+            text = (r.get("response_text") or "").strip()
+            shown = text if len(text) <= 700 else text[:700] + "…"
+            names_line = " · ".join(f"{i + 1}. {x['name']}" for i, x in enumerate(r.get("entities", [])[:5])) or "이름 없음"
+            rv.append(dict(model_name=r.get("model_name") or r.get("model_id"), text=shown, names_line=names_line,
+                           citations=r.get("citations", [])[:3]))
+        q["responses_view"] = rv
+        q["stat_cards"] = [dict(key=f["key"], label=f["display"], n=q["_stats"].get(f["key"], 0), of=q["_n"]) for f in rule_fields]
+        hv = []
+        for h in q.get("history", [])[-9:]:
+            top = (h.get("top") or [{}])[0]
+            hv.append(dict(week_short=h["week_start"][5:].replace("-", "."), first=top.get("name", "—")))
+        q["history_view"] = hv
+        q["other_questions"] = []
+
+    # per-question other_questions (same category, else all)
+    for q in questions_sorted:
+        same = [o for o in questions_sorted if o["slug"] != q["slug"] and set(o.get("categoryKeys", [])) & set(q.get("categoryKeys", []))]
+        others = same or [o for o in questions_sorted if o["slug"] != q["slug"]]
+        q["other_questions"] = [dict(slug=o["slug"], text=o["text"], role_label=o.get("role_label", "")) for o in others[:4]]
+
+    # --- category views
+    categories = gr.get("categories", [])
+    cat_by_key = {c["key"]: c for c in categories}
+    for c in categories:
+        c["genrank_url"] = f"https://www.genrank.com/ko-kr/c/{c['key']}"
+        rv = []
+        for r in c.get("rankings", [])[:10]:
+            cslug = r.get("cert_slug")
+            cert = cert_by_slug.get(cslug) if cslug else None
+            rv.append(dict(rank=r["rank"], name=r["name"], score=r.get("score"), prev=r.get("previous_rank") or "—",
+                           cert_slug=cslug if cert else None, cert_name=cert["name"] if cert else ""))
+        c["rankings_view"] = rv
+        c["questions_view"] = [dict(slug=q["slug"], text=q["text"], role_label=q.get("role_label", ""))
+                               for q in questions_sorted if c["key"] in q.get("categoryKeys", [])]
+        c["other_categories"] = [dict(key=o["key"], name_ko=o["name_ko"]) for o in categories if o["key"] != c["key"]]
+
+    # --- method helpers
+    rule_stats = [dict(key=f["key"], label=f["display"], n=sum(1 for (_, _, h) in all_responses if h.get(f["key"])),
+                       of=len(all_responses)) for f in rule_fields]
+    models_view = [dict(name=m.get("name") or m.get("id"), model=m.get("model", ""), weight_pct=round((m.get("weight") or 0) * 100),
+                        web_search=m.get("web_search")) for m in gr.get("models", [])]
+    update_log = [dict(date=gr["generated_at"][:10], text=("샘플 데이터(레이아웃 확인용)로 정적 사이트 빌드. 공식 자료 18종목 원문 확인."
+                                                          if sample else f"GenRank.com API v2에서 {gr['week_start']} 측정값 수집·빌드.")),
+                  dict(date=official["checkedAt"], text="공식 자료 원문 확인: 큐넷 공고 제2026-195호·제2026-229호, 국시원 제2026-127호, 데이터자격검정, 대한상공회의소, 한국세무사회, 삼일회계법인.")]
+
+    # --- render: home
+    audience_questions = [q for q in questions_sorted if q.get("audience_key")]
+    home_ctx = dict(base_ctx,
+        canonical=f"{site_url}/", og_image=og_home,
+        audiences=audiences, default_audience=default_audience,
+        audience_questions=audience_questions,
+        cert_rows=cert_rows, ranked_count=ranked_count, unranked_count=unranked_count,
+        now_banner=now_banner, upcoming=upcoming, findings=findings)
+    render("home.html", "index.html", home_ctx)
+
+    # --- render: cert pages
+    for i, c in enumerate(certs):
+        apps = c["ai_appearances"]
+        stat_cards = []
+        if apps:
+            keys = [f["key"] for f in rule_fields]
+            # aggregate across all appearances' responses (mentioning the cert)
+            all_resp = [rv for a in apps for rv in a["responses"]]
+            for f in rule_fields:
+                n = sum(1 for rv in all_resp if rv["flags"].get(f["key"]))
+                stat_cards.append(dict(key=f["key"], label=f["display"], n=n, of=len(all_resp)))
+        ai_ctx = dict(appearances=apps, stat_cards=stat_cards,
+                      mentioned_total=sum(a["mention_n"] for a in apps),
+                      first_genrank_q=(apps[0]["qurl"] if apps else None))
+        ctx = dict(base_ctx,
+            canonical=f"{site_url}/cert/{c['slug']}/", og_image=f"/og/cert-{c['slug']}.png",
+            cert=c, ai=ai_ctx,
+            prev_cert=(certs[i - 1] if i > 0 else None), next_cert=(certs[i + 1] if i < len(certs) - 1 else None))
+        render("cert.html", f"cert/{c['slug']}/index.html", ctx)
+
+    # --- render: question pages
+    for q in questions_sorted:
+        ctx = dict(base_ctx, canonical=f"{site_url}/q/{q['slug']}/", og_image="/og/default.png",
+                   q=q, other_questions=q["other_questions"])
+        render("question.html", f"q/{q['slug']}/index.html", ctx)
+
+    # --- render: category pages
+    for c in categories:
+        ctx = dict(base_ctx, canonical=f"{site_url}/c/{c['key']}/", og_image="/og/default.png",
+                   cat=c, other_categories=c["other_categories"])
+        render("category.html", f"c/{c['key']}/index.html", ctx)
+
+    # --- render: schedule
+    qnet_count = sum(1 for c in certs if c["qnet"])
+    other_count = len(certs) - qnet_count
+    render("schedule.html", "schedule/index.html", dict(base_ctx, canonical=f"{site_url}/schedule/", og_image="/og/default.png",
+        months=months, official_sources=official_sources, unverified_global=official["unverified_global"],
+        qnet_count=qnet_count, other_count=other_count))
+
+    # --- render: method
+    render("method.html", "method/index.html", dict(base_ctx, canonical=f"{site_url}/method/", og_image="/og/default.png",
+        question_count=len(questions), response_count=len(all_responses),
+        models=models_view, rule_fields=rule_fields, rule_stats=rule_stats,
+        rules_note=rules.get("method", ""), rules_version=rules.get("version", ""),
+        findings=findings, official_sources=official_sources, unverified_global=official["unverified_global"],
+        update_log=update_log))
+
+    # --- render: 404
+    render("404.html", "404.html", dict(base_ctx, canonical=f"{site_url}/404.html", og_image="/og/default.png"))
+
+    # --- robots.txt & sitemap.xml
+    (DIST / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\n\nSitemap: " + site_url + "/sitemap.xml\n", encoding="utf-8")
+    urls = [("/", 1.0), ("/schedule/", 0.8), ("/method/", 0.8)]
+    urls += [(f"/q/{q['slug']}/", 0.8) for q in questions_sorted]
+    urls += [(f"/c/{c['key']}/", 0.6) for c in categories]
+    urls += [(f"/cert/{c['slug']}/", 0.7) for c in certs]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for path, pri in urls:
+        sm.append(f"  <url><loc>{site_url}{path}</loc><lastmod>{today.isoformat()}</lastmod><priority>{pri:.1f}</priority></url>")
+    sm.append("</urlset>")
+    (DIST / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
+
+    # --- build report json for check_site.py
+    report = dict(
+        site_url=site_url, today=today.isoformat(), week=gr["week_start"], week_code=wcode, mode=gr["mode"],
+        pages=dict(home="/", certs=[f"/cert/{c['slug']}/" for c in certs],
+                   questions=[f"/q/{q['slug']}/" for q in questions_sorted],
+                   categories=[f"/c/{c['key']}/" for c in categories],
+                   schedule="/schedule/", method="/method/", notfound="/404.html"),
+        counts=dict(certs=len(certs), questions=len(questions), responses=len(all_responses),
+                    events=len(all_events), og=len(certs) + 2),
+    )
+    (DIST / "_build_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[build] mode={gr['mode']} week={wcode} ({gr['week_start']}) today={today.isoformat()} site={site_url}")
+    print(f"[build] pages: 1 home + {len(certs)} cert + {len(questions_sorted)} q + {len(categories)} c + schedule + method + 404")
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--site-url", default=os.environ.get("SITE_URL", "https://jeopsupyo.github.io"))
+    ap.add_argument("--today", default=None, help="YYYY-MM-DD (기본: 오늘 KST)")
+    args = ap.parse_args()
+    today = parse_iso(args.today) if args.today else today_kst()
+    build(args.site_url, today)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import src, dday %}
+{% block page_key %}c{% endblock %}
+{% block title %}{{ cat.name_ko }} — GenRank.com 카테고리 순위와 접수표 | 접수표{% endblock %}
+{% block description %}{{ cat.name_ko }} 카테고리의 GenRank.com AI 순위(측정 {{ gr.week_code }}, 출처: GenRank.com)와 2027 자격증 접수표 연결.{% endblock %}
+
+{% block main %}
+<article class="cpage">
+  <p class="crumbs"><a href="/">접수표</a> <span aria-hidden="true">›</span> <span>GenRank.com 카테고리</span></p>
+  <header class="q-head">
+    <p class="tags"><span class="tag tag--solid">GenRank.com 카테고리</span><span class="tag tag--line">{{ cat.key }}</span></p>
+    <h1 class="q-title">{{ cat.name_ko }}</h1>
+    <p class="q-meta">측정 {{ gr.week_code }} · {{ gr.week_start }} 측정 · 질문 {{ cat.question_count }}개 · <a href="{{ cat.genrank_url }}" target="_blank" rel="noopener">GenRank.com 카테고리 페이지</a> · {{ src(cat.genrank_url, sample) }}</p>
+  </header>
+
+  <section class="cert-sec" aria-labelledby="c-rank-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="c-rank-title">이번 주 순위</h2>
+      <p class="sec-src">{{ src(cat.genrank_url, sample) }} · {{ gr.week_code }}</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th scope="col">순위</th><th scope="col">이름</th><th scope="col">점수</th><th scope="col">지난주</th><th scope="col">접수표</th></tr></thead>
+        <tbody>
+          {% for r in cat.rankings_view %}
+          <tr>
+            <td class="num"><strong>{{ r.rank }}</strong></td>
+            <td>{{ r.name }}</td>
+            <td class="num">{{ r.score }}</td>
+            <td class="num">{{ r.prev }}</td>
+            <td>{% if r.cert_slug %}<a href="/cert/{{ r.cert_slug }}/">{{ r.cert_name }} 접수표 →</a>{% else %}<span class="cell-note">자격증 외(학원·서비스)</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="cert-note">이 카테고리의 순위는 GenRank.com의 같은 주차 측정값이며 품질·판매 순위가 아닙니다. {{ src(cat.genrank_url, sample) }}</p>
+  </section>
+
+  <section class="cert-sec" aria-labelledby="c-q-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="c-q-title">이 카테고리의 질문</h2>
+      <p class="sec-src">질문별 AI 추천 순위와 접수표</p>
+    </div>
+    <ul class="link-list">
+      {% for q in cat.questions_view %}
+      <li><a href="/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label or 'GenRank.com 질문' }}</span></li>
+      {% else %}
+      <li class="empty-note">이번 측정 주에 이 카테고리에서 수집한 질문이 없습니다.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="cert-sec">
+    <h2 class="sec-title">다른 카테고리</h2>
+    <ul class="link-list">
+      {% for o in other_categories %}<li><a href="/c/{{ o.key }}/">{{ o.name_ko }}</a></li>{% endfor %}
+    </ul>
+  </section>
+</article>
+{% endblock %}

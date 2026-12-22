@@ -1,0 +1,90 @@
+name: sync-genrank
+
+# 매주 월요일 08:00 KST(일요일 23:00 UTC)에 GenRank.com API v2의 새 측정 주를 받아
+# 정적 사이트를 다시 빌드하고 GitHub Pages에 배포한다.
+on:
+  schedule:
+    - cron: "0 23 * * 0"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data/genrank/**"   # 자동 커밋이 다시 워크플로우를 부르지 않게
+      - "docs/**"
+      - "README.md"
+      - "dist/**"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Fetch GenRank.com API v2 (latest completed week)
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          if [ -n "$GENRANK_API_KEY" ]; then
+            python scripts/fetch_genrank.py
+          else
+            echo "::warning::GENRANK_API_KEY secret is not set — building with the stored dataset as-is."
+          fi
+
+      - name: Build static site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}
+        run: python build.py
+
+      - name: Static checks (no API key in files, links, ICS, OG, sitemap)
+        run: python scripts/check_site.py --static
+
+      - name: Commit updated GenRank dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/genrank
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(genrank): sync weekly dataset $(date -u +%Y-%m-%d)"
+            git push
+          else
+            echo "No GenRank dataset change to commit."
+          fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

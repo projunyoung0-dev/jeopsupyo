@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#f4efe2"/>
+  <rect x="0" y="0" width="64" height="6" fill="#15161a"/>
+  <rect x="10" y="14" width="44" height="36" fill="none" stroke="#15161a" stroke-width="2"/>
+  <line x1="16" y1="24" x2="48" y2="24" stroke="#15161a" stroke-width="1.5"/>
+  <line x1="16" y1="32" x2="48" y2="32" stroke="#15161a" stroke-width="1.5"/>
+  <line x1="16" y1="40" x2="38" y2="40" stroke="#15161a" stroke-width="1.5"/>
+  <rect x="34" y="36" width="22" height="18" fill="none" stroke="#c8322b" stroke-width="2.5" transform="rotate(-7 45 45)"/>
+  <text x="45" y="49" font-family="serif" font-size="9" font-weight="700" fill="#c8322b" text-anchor="middle" transform="rotate(-7 45 45)">2027</text>
+</svg>

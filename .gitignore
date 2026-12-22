@@ -1,0 +1,15 @@
+# 빌드 산출물 (Actions가 매번 다시 만든다)
+dist/
+# 파이썬
+__pycache__/
+*.pyc
+.venv/
+# 환경변수 파일 (API 키를 여기만 둔다 — 절대 커밋 금지)
+.env
+.env.*
+!.env.example
+# OS / 편집기
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

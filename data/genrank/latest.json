@@ -1,0 +1,3342 @@
+{
+  "schema": "jeopsupyo.genrank.dataset.v1",
+  "mode": "sample",
+  "language": "ko",
+  "generated_at": "2026-12-22T21:20:00+09:00",
+  "week_start": "2026-12-20",
+  "week_label": "2026-52주",
+  "next_week_start": "2026-12-27",
+  "methodology_version": "v7.2 (샘플)",
+  "edition": "2026-12-20",
+  "models": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "model": "GPT-6 Luna",
+      "provider": "OpenAI",
+      "weight": 0.25,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "id": "naver_briefing",
+      "name": "네이버 AI 브리핑",
+      "model": "",
+      "provider": "네이버",
+      "weight": 0.23,
+      "web_search": true,
+      "collection": "serp"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "model": "Haiku 5.5",
+      "provider": "Anthropic",
+      "weight": 0.19,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "model": "3.5 Flash-Lite",
+      "provider": "Google",
+      "weight": 0.16,
+      "web_search": true,
+      "collection": "api"
+    },
+    {
+      "id": "google_ai_overview",
+      "name": "구글 AI 개요",
+      "model": "",
+      "provider": "Google",
+      "weight": 0.09,
+      "web_search": true,
+      "collection": "serp"
+    },
+    {
+      "id": "naver_ai_tab",
+      "name": "네이버 AI탭",
+      "model": "",
+      "provider": "네이버",
+      "weight": 0.08,
+      "web_search": true,
+      "collection": "serp"
+    }
+  ],
+  "questions": [
+    {
+      "slug": "learning-best-general-2",
+      "text": "중장년 재취업에 도움 되는 자격증 뭐 있어?",
+      "categoryKeys": [
+        "learning"
+      ],
+      "role": "audience:midlife",
+      "week_start": "2026-12-20",
+      "entities": [
+        {
+          "rank": 1,
+          "entity_id": "sample-78713",
+          "slug": "sample-전기기능사",
+          "name": "전기기능사",
+          "score": 100.0,
+          "previous_rank": 1,
+          "cert_slug": "electrician-craftsman",
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 2,
+          "entity_id": "sample-65585",
+          "slug": "sample-요양보호사",
+          "name": "요양보호사",
+          "score": 93.9,
+          "previous_rank": 3,
+          "cert_slug": "care-worker",
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 3,
+          "entity_id": "sample-60711",
+          "slug": "sample-지게차운전기능사",
+          "name": "지게차운전기능사",
+          "score": 87.8,
+          "previous_rank": 3,
+          "cert_slug": "forklift-craftsman",
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 4,
+          "entity_id": "sample-12071",
+          "slug": "sample-에너지관리기능사",
+          "name": "에너지관리기능사",
+          "score": 81.7,
+          "previous_rank": 4,
+          "cert_slug": "energy-management-craftsman",
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 5,
+          "entity_id": "sample-72509",
+          "slug": "sample-공조냉동기계기능사",
+          "name": "공조냉동기계기능사",
+          "score": 75.6,
+          "previous_rank": 5,
+          "cert_slug": "hvac-craftsman",
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        },
+        {
+          "rank": 6,
+          "entity_id": "sample-17560",
+          "slug": "sample-사회복지사-2급",
+          "name": "사회복지사 2급",
+          "score": 69.5,
+          "previous_rank": 6,
+          "cert_slug": "social-worker-2",
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        },
+        {
+          "rank": 7,
+          "entity_id": "sample-78719",
+          "slug": "sample-한식조리기능사",
+          "name": "한식조리기능사",
+          "score": 63.4,
+          "previous_rank": 7,
+          "cert_slug": "korean-cuisine-craftsman",
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        },
+        {
+          "rank": 8,
+          "entity_id": "sample-27211",
+          "slug": "sample-주택관리사(보)",
+          "name": "주택관리사(보)",
+          "score": 57.3,
+          "previous_rank": 8,
+          "cert_slug": "housing-manager",
+          "trials": 4,
+          "mentions": 3,
+          "responses_mentioning": 3,
+          "responses_total": 6
+        },
+        {
+          "rank": 9,
+          "entity_id": "sample-71862",
+          "slug": "sample-직업상담사-2급",
+          "name": "직업상담사 2급",
+          "score": 51.2,
+          "previous_rank": 9,
+          "cert_slug": "vocational-counselor-2",
+          "trials": 4,
+          "mentions": 3,
+          "responses_mentioning": 3,
+          "responses_total": 6
+        },
+        {
+          "rank": 10,
+          "entity_id": "sample-68849",
+          "slug": "sample-산업안전기사",
+          "name": "산업안전기사",
+          "score": 45.1,
+          "previous_rank": 10,
+          "cert_slug": "industrial-safety-engineer",
+          "trials": 4,
+          "mentions": 3,
+          "responses_mentioning": 3,
+          "responses_total": 6
+        },
+        {
+          "rank": 11,
+          "entity_id": "sample-66836",
+          "slug": "sample-내일배움카드",
+          "name": "내일배움카드",
+          "score": 39.0,
+          "previous_rank": 11,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 2,
+          "responses_mentioning": 2,
+          "responses_total": 6
+        },
+        {
+          "rank": 12,
+          "entity_id": "sample-63016",
+          "slug": "sample-중장년내일센터",
+          "name": "중장년내일센터",
+          "score": 32.9,
+          "previous_rank": 12,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 2,
+          "responses_mentioning": 2,
+          "responses_total": 6
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "chatgpt",
+          "model_name": "ChatGPT",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 ChatGPT의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-78713",
+              "slug": "sample-전기기능사",
+              "name": "전기기능사",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-65585",
+              "slug": "sample-요양보호사",
+              "name": "요양보호사",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-60711",
+              "slug": "sample-지게차운전기능사",
+              "name": "지게차운전기능사",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-12071",
+              "slug": "sample-에너지관리기능사",
+              "name": "에너지관리기능사",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-72509",
+              "slug": "sample-공조냉동기계기능사",
+              "name": "공조냉동기계기능사",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-17560",
+              "slug": "sample-사회복지사-2급",
+              "name": "사회복지사 2급",
+              "rank": 6,
+              "role": "answer"
+            },
+            {
+              "id": "sample-78719",
+              "slug": "sample-한식조리기능사",
+              "name": "한식조리기능사",
+              "rank": 7,
+              "role": "answer"
+            },
+            {
+              "id": "sample-27211",
+              "slug": "sample-주택관리사(보)",
+              "name": "주택관리사(보)",
+              "rank": 8,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71862",
+              "slug": "sample-직업상담사-2급",
+              "name": "직업상담사 2급",
+              "rank": 9,
+              "role": "answer"
+            },
+            {
+              "id": "sample-68849",
+              "slug": "sample-산업안전기사",
+              "name": "산업안전기사",
+              "rank": 10,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66836",
+              "slug": "sample-내일배움카드",
+              "name": "내일배움카드",
+              "rank": 11,
+              "role": "answer"
+            },
+            {
+              "id": "sample-63016",
+              "slug": "sample-중장년내일센터",
+              "name": "중장년내일센터",
+              "rank": 12,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_briefing",
+          "model_name": "네이버 AI 브리핑",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI 브리핑의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-78713",
+              "slug": "sample-전기기능사",
+              "name": "전기기능사",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-65585",
+              "slug": "sample-요양보호사",
+              "name": "요양보호사",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-60711",
+              "slug": "sample-지게차운전기능사",
+              "name": "지게차운전기능사",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-12071",
+              "slug": "sample-에너지관리기능사",
+              "name": "에너지관리기능사",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-72509",
+              "slug": "sample-공조냉동기계기능사",
+              "name": "공조냉동기계기능사",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-17560",
+              "slug": "sample-사회복지사-2급",
+              "name": "사회복지사 2급",
+              "rank": 6,
+              "role": "answer"
+            },
+            {
+              "id": "sample-78719",
+              "slug": "sample-한식조리기능사",
+              "name": "한식조리기능사",
+              "rank": 7,
+              "role": "answer"
+            },
+            {
+              "id": "sample-27211",
+              "slug": "sample-주택관리사(보)",
+              "name": "주택관리사(보)",
+              "rank": 8,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71862",
+              "slug": "sample-직업상담사-2급",
+              "name": "직업상담사 2급",
+              "rank": 9,
+              "role": "answer"
+            },
+            {
+              "id": "sample-68849",
+              "slug": "sample-산업안전기사",
+              "name": "산업안전기사",
+              "rank": 10,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66836",
+              "slug": "sample-내일배움카드",
+              "name": "내일배움카드",
+              "rank": 11,
+              "role": "answer"
+            },
+            {
+              "id": "sample-63016",
+              "slug": "sample-중장년내일센터",
+              "name": "중장년내일센터",
+              "rank": 12,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "claude",
+          "model_name": "Claude",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Claude의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-78713",
+              "slug": "sample-전기기능사",
+              "name": "전기기능사",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-65585",
+              "slug": "sample-요양보호사",
+              "name": "요양보호사",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-60711",
+              "slug": "sample-지게차운전기능사",
+              "name": "지게차운전기능사",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-12071",
+              "slug": "sample-에너지관리기능사",
+              "name": "에너지관리기능사",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-72509",
+              "slug": "sample-공조냉동기계기능사",
+              "name": "공조냉동기계기능사",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-17560",
+              "slug": "sample-사회복지사-2급",
+              "name": "사회복지사 2급",
+              "rank": 6,
+              "role": "answer"
+            },
+            {
+              "id": "sample-78719",
+              "slug": "sample-한식조리기능사",
+              "name": "한식조리기능사",
+              "rank": 7,
+              "role": "answer"
+            },
+            {
+              "id": "sample-27211",
+              "slug": "sample-주택관리사(보)",
+              "name": "주택관리사(보)",
+              "rank": 8,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71862",
+              "slug": "sample-직업상담사-2급",
+              "name": "직업상담사 2급",
+              "rank": 9,
+              "role": "answer"
+            },
+            {
+              "id": "sample-68849",
+              "slug": "sample-산업안전기사",
+              "name": "산업안전기사",
+              "rank": 10,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "gemini",
+          "model_name": "Gemini",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Gemini의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-78713",
+              "slug": "sample-전기기능사",
+              "name": "전기기능사",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-65585",
+              "slug": "sample-요양보호사",
+              "name": "요양보호사",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-60711",
+              "slug": "sample-지게차운전기능사",
+              "name": "지게차운전기능사",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-12071",
+              "slug": "sample-에너지관리기능사",
+              "name": "에너지관리기능사",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-72509",
+              "slug": "sample-공조냉동기계기능사",
+              "name": "공조냉동기계기능사",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-17560",
+              "slug": "sample-사회복지사-2급",
+              "name": "사회복지사 2급",
+              "rank": 6,
+              "role": "answer"
+            },
+            {
+              "id": "sample-78719",
+              "slug": "sample-한식조리기능사",
+              "name": "한식조리기능사",
+              "rank": 7,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "google_ai_overview",
+          "model_name": "구글 AI 개요",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 구글 AI 개요의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-78713",
+              "slug": "sample-전기기능사",
+              "name": "전기기능사",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-65585",
+              "slug": "sample-요양보호사",
+              "name": "요양보호사",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-60711",
+              "slug": "sample-지게차운전기능사",
+              "name": "지게차운전기능사",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-12071",
+              "slug": "sample-에너지관리기능사",
+              "name": "에너지관리기능사",
+              "rank": 4,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "model_name": "네이버 AI탭",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI탭의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-78713",
+              "slug": "sample-전기기능사",
+              "name": "전기기능사",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-65585",
+              "slug": "sample-요양보호사",
+              "name": "요양보호사",
+              "rank": 2,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        }
+      ],
+      "history": [
+        {
+          "week_start": "2026-10-25",
+          "top": [
+            {
+              "name": "전기기능사",
+              "rank": 1
+            },
+            {
+              "name": "요양보호사",
+              "rank": 2
+            },
+            {
+              "name": "지게차운전기능사",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-01",
+          "top": [
+            {
+              "name": "전기기능사",
+              "rank": 1
+            },
+            {
+              "name": "요양보호사",
+              "rank": 2
+            },
+            {
+              "name": "지게차운전기능사",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-08",
+          "top": [
+            {
+              "name": "전기기능사",
+              "rank": 1
+            },
+            {
+              "name": "요양보호사",
+              "rank": 2
+            },
+            {
+              "name": "지게차운전기능사",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-15",
+          "top": [
+            {
+              "name": "전기기능사",
+              "rank": 1
+            },
+            {
+              "name": "요양보호사",
+              "rank": 2
+            },
+            {
+              "name": "지게차운전기능사",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-22",
+          "top": [
+            {
+              "name": "전기기능사",
+              "rank": 1
+            },
+            {
+              "name": "요양보호사",
+              "rank": 2
+            },
+            {
+              "name": "지게차운전기능사",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-29",
+          "top": [
+            {
+              "name": "전기기능사",
+              "rank": 1
+            },
+            {
+              "name": "요양보호사",
+              "rank": 2
+            },
+            {
+              "name": "지게차운전기능사",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-06",
+          "top": [
+            {
+              "name": "전기기능사",
+              "rank": 1
+            },
+            {
+              "name": "요양보호사",
+              "rank": 2
+            },
+            {
+              "name": "지게차운전기능사",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-13",
+          "top": [
+            {
+              "name": "요양보호사",
+              "rank": 1
+            },
+            {
+              "name": "요양보호사",
+              "rank": 2
+            },
+            {
+              "name": "지게차운전기능사",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-20",
+          "top": [
+            {
+              "name": "전기기능사",
+              "rank": 1
+            },
+            {
+              "name": "요양보호사",
+              "rank": 2
+            },
+            {
+              "name": "지게차운전기능사",
+              "rank": 3
+            }
+          ]
+        }
+      ],
+      "sample": true
+    },
+    {
+      "slug": "learning-best-general",
+      "text": "직장인이 따 두면 좋은 자격증 추천해 줘",
+      "categoryKeys": [
+        "learning"
+      ],
+      "role": "audience:worker",
+      "week_start": "2026-12-20",
+      "entities": [
+        {
+          "rank": 1,
+          "entity_id": "sample-16912",
+          "slug": "sample-SQLD",
+          "name": "SQLD",
+          "score": 100.0,
+          "previous_rank": 1,
+          "cert_slug": "sqld",
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 2,
+          "entity_id": "sample-4195",
+          "slug": "sample-컴퓨터활용능력-1급",
+          "name": "컴퓨터활용능력 1급",
+          "score": 93.9,
+          "previous_rank": 2,
+          "cert_slug": "computer-literacy-1",
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 3,
+          "entity_id": "sample-333",
+          "slug": "sample-ADsP",
+          "name": "ADsP",
+          "score": 87.8,
+          "previous_rank": 3,
+          "cert_slug": "adsp",
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 4,
+          "entity_id": "sample-71219",
+          "slug": "sample-정보처리기사",
+          "name": "정보처리기사",
+          "score": 81.7,
+          "previous_rank": 4,
+          "cert_slug": "information-processing-engineer",
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 5,
+          "entity_id": "sample-68849",
+          "slug": "sample-산업안전기사",
+          "name": "산업안전기사",
+          "score": 75.6,
+          "previous_rank": 5,
+          "cert_slug": "industrial-safety-engineer",
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        },
+        {
+          "rank": 6,
+          "entity_id": "sample-43117",
+          "slug": "sample-전산회계-1급",
+          "name": "전산회계 1급",
+          "score": 69.5,
+          "previous_rank": 6,
+          "cert_slug": "computerized-accounting-1",
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        },
+        {
+          "rank": 7,
+          "entity_id": "sample-81123",
+          "slug": "sample-재경관리사",
+          "name": "재경관리사",
+          "score": 63.4,
+          "previous_rank": 7,
+          "cert_slug": "certified-accounting-manager",
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        },
+        {
+          "rank": 8,
+          "entity_id": "sample-55938",
+          "slug": "sample-컴퓨터활용능력-2급",
+          "name": "컴퓨터활용능력 2급",
+          "score": 57.3,
+          "previous_rank": 8,
+          "cert_slug": "computer-literacy-2",
+          "trials": 4,
+          "mentions": 3,
+          "responses_mentioning": 3,
+          "responses_total": 6
+        },
+        {
+          "rank": 9,
+          "entity_id": "sample-71862",
+          "slug": "sample-직업상담사-2급",
+          "name": "직업상담사 2급",
+          "score": 51.2,
+          "previous_rank": 9,
+          "cert_slug": "vocational-counselor-2",
+          "trials": 4,
+          "mentions": 3,
+          "responses_mentioning": 3,
+          "responses_total": 6
+        },
+        {
+          "rank": 10,
+          "entity_id": "sample-17199",
+          "slug": "sample-전산회계-2급",
+          "name": "전산회계 2급",
+          "score": 45.1,
+          "previous_rank": 10,
+          "cert_slug": "computerized-accounting-2",
+          "trials": 4,
+          "mentions": 3,
+          "responses_mentioning": 3,
+          "responses_total": 6
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "chatgpt",
+          "model_name": "ChatGPT",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 ChatGPT의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-16912",
+              "slug": "sample-SQLD",
+              "name": "SQLD",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-4195",
+              "slug": "sample-컴퓨터활용능력-1급",
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-333",
+              "slug": "sample-ADsP",
+              "name": "ADsP",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71219",
+              "slug": "sample-정보처리기사",
+              "name": "정보처리기사",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-68849",
+              "slug": "sample-산업안전기사",
+              "name": "산업안전기사",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-43117",
+              "slug": "sample-전산회계-1급",
+              "name": "전산회계 1급",
+              "rank": 6,
+              "role": "answer"
+            },
+            {
+              "id": "sample-81123",
+              "slug": "sample-재경관리사",
+              "name": "재경관리사",
+              "rank": 7,
+              "role": "answer"
+            },
+            {
+              "id": "sample-55938",
+              "slug": "sample-컴퓨터활용능력-2급",
+              "name": "컴퓨터활용능력 2급",
+              "rank": 8,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71862",
+              "slug": "sample-직업상담사-2급",
+              "name": "직업상담사 2급",
+              "rank": 9,
+              "role": "answer"
+            },
+            {
+              "id": "sample-17199",
+              "slug": "sample-전산회계-2급",
+              "name": "전산회계 2급",
+              "rank": 10,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_briefing",
+          "model_name": "네이버 AI 브리핑",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI 브리핑의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-16912",
+              "slug": "sample-SQLD",
+              "name": "SQLD",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-4195",
+              "slug": "sample-컴퓨터활용능력-1급",
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-333",
+              "slug": "sample-ADsP",
+              "name": "ADsP",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71219",
+              "slug": "sample-정보처리기사",
+              "name": "정보처리기사",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-68849",
+              "slug": "sample-산업안전기사",
+              "name": "산업안전기사",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-43117",
+              "slug": "sample-전산회계-1급",
+              "name": "전산회계 1급",
+              "rank": 6,
+              "role": "answer"
+            },
+            {
+              "id": "sample-81123",
+              "slug": "sample-재경관리사",
+              "name": "재경관리사",
+              "rank": 7,
+              "role": "answer"
+            },
+            {
+              "id": "sample-55938",
+              "slug": "sample-컴퓨터활용능력-2급",
+              "name": "컴퓨터활용능력 2급",
+              "rank": 8,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71862",
+              "slug": "sample-직업상담사-2급",
+              "name": "직업상담사 2급",
+              "rank": 9,
+              "role": "answer"
+            },
+            {
+              "id": "sample-17199",
+              "slug": "sample-전산회계-2급",
+              "name": "전산회계 2급",
+              "rank": 10,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "claude",
+          "model_name": "Claude",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Claude의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-16912",
+              "slug": "sample-SQLD",
+              "name": "SQLD",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-4195",
+              "slug": "sample-컴퓨터활용능력-1급",
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-333",
+              "slug": "sample-ADsP",
+              "name": "ADsP",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71219",
+              "slug": "sample-정보처리기사",
+              "name": "정보처리기사",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-68849",
+              "slug": "sample-산업안전기사",
+              "name": "산업안전기사",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-43117",
+              "slug": "sample-전산회계-1급",
+              "name": "전산회계 1급",
+              "rank": 6,
+              "role": "answer"
+            },
+            {
+              "id": "sample-81123",
+              "slug": "sample-재경관리사",
+              "name": "재경관리사",
+              "rank": 7,
+              "role": "answer"
+            },
+            {
+              "id": "sample-55938",
+              "slug": "sample-컴퓨터활용능력-2급",
+              "name": "컴퓨터활용능력 2급",
+              "rank": 8,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71862",
+              "slug": "sample-직업상담사-2급",
+              "name": "직업상담사 2급",
+              "rank": 9,
+              "role": "answer"
+            },
+            {
+              "id": "sample-17199",
+              "slug": "sample-전산회계-2급",
+              "name": "전산회계 2급",
+              "rank": 10,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "gemini",
+          "model_name": "Gemini",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Gemini의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-16912",
+              "slug": "sample-SQLD",
+              "name": "SQLD",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-4195",
+              "slug": "sample-컴퓨터활용능력-1급",
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-333",
+              "slug": "sample-ADsP",
+              "name": "ADsP",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71219",
+              "slug": "sample-정보처리기사",
+              "name": "정보처리기사",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-68849",
+              "slug": "sample-산업안전기사",
+              "name": "산업안전기사",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-43117",
+              "slug": "sample-전산회계-1급",
+              "name": "전산회계 1급",
+              "rank": 6,
+              "role": "answer"
+            },
+            {
+              "id": "sample-81123",
+              "slug": "sample-재경관리사",
+              "name": "재경관리사",
+              "rank": 7,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "google_ai_overview",
+          "model_name": "구글 AI 개요",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 구글 AI 개요의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-16912",
+              "slug": "sample-SQLD",
+              "name": "SQLD",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-4195",
+              "slug": "sample-컴퓨터활용능력-1급",
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-333",
+              "slug": "sample-ADsP",
+              "name": "ADsP",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-71219",
+              "slug": "sample-정보처리기사",
+              "name": "정보처리기사",
+              "rank": 4,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "model_name": "네이버 AI탭",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI탭의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-16912",
+              "slug": "sample-SQLD",
+              "name": "SQLD",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-4195",
+              "slug": "sample-컴퓨터활용능력-1급",
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        }
+      ],
+      "history": [
+        {
+          "week_start": "2026-10-25",
+          "top": [
+            {
+              "name": "SQLD",
+              "rank": 1
+            },
+            {
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2
+            },
+            {
+              "name": "ADsP",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-01",
+          "top": [
+            {
+              "name": "SQLD",
+              "rank": 1
+            },
+            {
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2
+            },
+            {
+              "name": "ADsP",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-08",
+          "top": [
+            {
+              "name": "SQLD",
+              "rank": 1
+            },
+            {
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2
+            },
+            {
+              "name": "ADsP",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-15",
+          "top": [
+            {
+              "name": "SQLD",
+              "rank": 1
+            },
+            {
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2
+            },
+            {
+              "name": "ADsP",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-22",
+          "top": [
+            {
+              "name": "SQLD",
+              "rank": 1
+            },
+            {
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2
+            },
+            {
+              "name": "ADsP",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-29",
+          "top": [
+            {
+              "name": "SQLD",
+              "rank": 1
+            },
+            {
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2
+            },
+            {
+              "name": "ADsP",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-06",
+          "top": [
+            {
+              "name": "SQLD",
+              "rank": 1
+            },
+            {
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2
+            },
+            {
+              "name": "ADsP",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-13",
+          "top": [
+            {
+              "name": "SQLD",
+              "rank": 1
+            },
+            {
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2
+            },
+            {
+              "name": "ADsP",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-20",
+          "top": [
+            {
+              "name": "SQLD",
+              "rank": 1
+            },
+            {
+              "name": "컴퓨터활용능력 1급",
+              "rank": 2
+            },
+            {
+              "name": "ADsP",
+              "rank": 3
+            }
+          ]
+        }
+      ],
+      "sample": true
+    },
+    {
+      "slug": "education-best-general-3",
+      "text": "자격증 공부하기 좋은 학원이나 인강 추천해 줘",
+      "categoryKeys": [
+        "learning"
+      ],
+      "role": "study:academy",
+      "week_start": "2026-12-20",
+      "entities": [
+        {
+          "rank": 1,
+          "entity_id": "sample-19062",
+          "slug": "sample-에듀윌",
+          "name": "에듀윌",
+          "score": 100.0,
+          "previous_rank": 1,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 2,
+          "entity_id": "sample-46765",
+          "slug": "sample-해커스자격증",
+          "name": "해커스자격증",
+          "score": 93.9,
+          "previous_rank": 2,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 3,
+          "entity_id": "sample-16616",
+          "slug": "sample-박문각",
+          "name": "박문각",
+          "score": 87.8,
+          "previous_rank": 3,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 4,
+          "entity_id": "sample-62950",
+          "slug": "sample-시대고시기획",
+          "name": "시대고시기획",
+          "score": 81.7,
+          "previous_rank": 4,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 5,
+          "entity_id": "sample-59705",
+          "slug": "sample-SD에듀",
+          "name": "SD에듀",
+          "score": 75.6,
+          "previous_rank": 5,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        },
+        {
+          "rank": 6,
+          "entity_id": "sample-34969",
+          "slug": "sample-한솔아카데미",
+          "name": "한솔아카데미",
+          "score": 69.5,
+          "previous_rank": 6,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "chatgpt",
+          "model_name": "ChatGPT",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 ChatGPT의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-46765",
+              "slug": "sample-해커스자격증",
+              "name": "해커스자격증",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-62950",
+              "slug": "sample-시대고시기획",
+              "name": "시대고시기획",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-59705",
+              "slug": "sample-SD에듀",
+              "name": "SD에듀",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-34969",
+              "slug": "sample-한솔아카데미",
+              "name": "한솔아카데미",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_briefing",
+          "model_name": "네이버 AI 브리핑",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI 브리핑의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-46765",
+              "slug": "sample-해커스자격증",
+              "name": "해커스자격증",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-62950",
+              "slug": "sample-시대고시기획",
+              "name": "시대고시기획",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-59705",
+              "slug": "sample-SD에듀",
+              "name": "SD에듀",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-34969",
+              "slug": "sample-한솔아카데미",
+              "name": "한솔아카데미",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "claude",
+          "model_name": "Claude",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Claude의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-46765",
+              "slug": "sample-해커스자격증",
+              "name": "해커스자격증",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-62950",
+              "slug": "sample-시대고시기획",
+              "name": "시대고시기획",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-59705",
+              "slug": "sample-SD에듀",
+              "name": "SD에듀",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-34969",
+              "slug": "sample-한솔아카데미",
+              "name": "한솔아카데미",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "gemini",
+          "model_name": "Gemini",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Gemini의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-46765",
+              "slug": "sample-해커스자격증",
+              "name": "해커스자격증",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-62950",
+              "slug": "sample-시대고시기획",
+              "name": "시대고시기획",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-59705",
+              "slug": "sample-SD에듀",
+              "name": "SD에듀",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-34969",
+              "slug": "sample-한솔아카데미",
+              "name": "한솔아카데미",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "google_ai_overview",
+          "model_name": "구글 AI 개요",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 구글 AI 개요의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-46765",
+              "slug": "sample-해커스자격증",
+              "name": "해커스자격증",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-62950",
+              "slug": "sample-시대고시기획",
+              "name": "시대고시기획",
+              "rank": 4,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "model_name": "네이버 AI탭",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI탭의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-46765",
+              "slug": "sample-해커스자격증",
+              "name": "해커스자격증",
+              "rank": 2,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        }
+      ],
+      "history": [
+        {
+          "week_start": "2026-10-25",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스자격증",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-01",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스자격증",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-08",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스자격증",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-15",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스자격증",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-22",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스자격증",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-29",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스자격증",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-06",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스자격증",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-13",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스자격증",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-20",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스자격증",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        }
+      ],
+      "sample": true
+    },
+    {
+      "slug": "education-study-best-general-3",
+      "text": "자격증 기출문제 풀기 좋은 앱 추천해 줘",
+      "categoryKeys": [
+        "learning"
+      ],
+      "role": "study:app",
+      "week_start": "2026-12-20",
+      "entities": [
+        {
+          "rank": 1,
+          "entity_id": "sample-7688",
+          "slug": "sample-전자문제집-CBT",
+          "name": "전자문제집 CBT",
+          "score": 100.0,
+          "previous_rank": 1,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 2,
+          "entity_id": "sample-19062",
+          "slug": "sample-에듀윌",
+          "name": "에듀윌",
+          "score": 93.9,
+          "previous_rank": 2,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 3,
+          "entity_id": "sample-22119",
+          "slug": "sample-해커스",
+          "name": "해커스",
+          "score": 87.8,
+          "previous_rank": 3,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 4,
+          "entity_id": "sample-16616",
+          "slug": "sample-박문각",
+          "name": "박문각",
+          "score": 81.7,
+          "previous_rank": 4,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 5,
+          "entity_id": "sample-55586",
+          "slug": "sample-시나공",
+          "name": "시나공",
+          "score": 75.6,
+          "previous_rank": 5,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        },
+        {
+          "rank": 6,
+          "entity_id": "sample-66778",
+          "slug": "sample-유튜브-기출-해설",
+          "name": "유튜브 기출 해설",
+          "score": 69.5,
+          "previous_rank": 6,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "chatgpt",
+          "model_name": "ChatGPT",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 ChatGPT의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-7688",
+              "slug": "sample-전자문제집-CBT",
+              "name": "전자문제집 CBT",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-22119",
+              "slug": "sample-해커스",
+              "name": "해커스",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-55586",
+              "slug": "sample-시나공",
+              "name": "시나공",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66778",
+              "slug": "sample-유튜브-기출-해설",
+              "name": "유튜브 기출 해설",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_briefing",
+          "model_name": "네이버 AI 브리핑",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI 브리핑의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-7688",
+              "slug": "sample-전자문제집-CBT",
+              "name": "전자문제집 CBT",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-22119",
+              "slug": "sample-해커스",
+              "name": "해커스",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-55586",
+              "slug": "sample-시나공",
+              "name": "시나공",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66778",
+              "slug": "sample-유튜브-기출-해설",
+              "name": "유튜브 기출 해설",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "claude",
+          "model_name": "Claude",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Claude의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-7688",
+              "slug": "sample-전자문제집-CBT",
+              "name": "전자문제집 CBT",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-22119",
+              "slug": "sample-해커스",
+              "name": "해커스",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-55586",
+              "slug": "sample-시나공",
+              "name": "시나공",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66778",
+              "slug": "sample-유튜브-기출-해설",
+              "name": "유튜브 기출 해설",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "gemini",
+          "model_name": "Gemini",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Gemini의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-7688",
+              "slug": "sample-전자문제집-CBT",
+              "name": "전자문제집 CBT",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-22119",
+              "slug": "sample-해커스",
+              "name": "해커스",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-55586",
+              "slug": "sample-시나공",
+              "name": "시나공",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66778",
+              "slug": "sample-유튜브-기출-해설",
+              "name": "유튜브 기출 해설",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "google_ai_overview",
+          "model_name": "구글 AI 개요",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 구글 AI 개요의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-7688",
+              "slug": "sample-전자문제집-CBT",
+              "name": "전자문제집 CBT",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-22119",
+              "slug": "sample-해커스",
+              "name": "해커스",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 4,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "model_name": "네이버 AI탭",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI탭의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-7688",
+              "slug": "sample-전자문제집-CBT",
+              "name": "전자문제집 CBT",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 2,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        }
+      ],
+      "history": [
+        {
+          "week_start": "2026-10-25",
+          "top": [
+            {
+              "name": "전자문제집 CBT",
+              "rank": 1
+            },
+            {
+              "name": "에듀윌",
+              "rank": 2
+            },
+            {
+              "name": "해커스",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-01",
+          "top": [
+            {
+              "name": "전자문제집 CBT",
+              "rank": 1
+            },
+            {
+              "name": "에듀윌",
+              "rank": 2
+            },
+            {
+              "name": "해커스",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-08",
+          "top": [
+            {
+              "name": "전자문제집 CBT",
+              "rank": 1
+            },
+            {
+              "name": "에듀윌",
+              "rank": 2
+            },
+            {
+              "name": "해커스",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-15",
+          "top": [
+            {
+              "name": "전자문제집 CBT",
+              "rank": 1
+            },
+            {
+              "name": "에듀윌",
+              "rank": 2
+            },
+            {
+              "name": "해커스",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-22",
+          "top": [
+            {
+              "name": "전자문제집 CBT",
+              "rank": 1
+            },
+            {
+              "name": "에듀윌",
+              "rank": 2
+            },
+            {
+              "name": "해커스",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-29",
+          "top": [
+            {
+              "name": "전자문제집 CBT",
+              "rank": 1
+            },
+            {
+              "name": "에듀윌",
+              "rank": 2
+            },
+            {
+              "name": "해커스",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-06",
+          "top": [
+            {
+              "name": "전자문제집 CBT",
+              "rank": 1
+            },
+            {
+              "name": "에듀윌",
+              "rank": 2
+            },
+            {
+              "name": "해커스",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-13",
+          "top": [
+            {
+              "name": "전자문제집 CBT",
+              "rank": 1
+            },
+            {
+              "name": "에듀윌",
+              "rank": 2
+            },
+            {
+              "name": "해커스",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-20",
+          "top": [
+            {
+              "name": "전자문제집 CBT",
+              "rank": 1
+            },
+            {
+              "name": "에듀윌",
+              "rank": 2
+            },
+            {
+              "name": "해커스",
+              "rank": 3
+            }
+          ]
+        }
+      ],
+      "sample": true
+    },
+    {
+      "slug": "education-certification-best-general",
+      "text": "공무원 및 자격증 학원 추천해 줘",
+      "categoryKeys": [
+        "services-education-certification"
+      ],
+      "role": "study:public-academy",
+      "week_start": "2026-12-20",
+      "entities": [
+        {
+          "rank": 1,
+          "entity_id": "sample-19062",
+          "slug": "sample-에듀윌",
+          "name": "에듀윌",
+          "score": 100.0,
+          "previous_rank": 1,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 2,
+          "entity_id": "sample-54704",
+          "slug": "sample-해커스공무원",
+          "name": "해커스공무원",
+          "score": 93.9,
+          "previous_rank": 2,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 6,
+          "responses_mentioning": 6,
+          "responses_total": 6
+        },
+        {
+          "rank": 3,
+          "entity_id": "sample-16616",
+          "slug": "sample-박문각",
+          "name": "박문각",
+          "score": 87.8,
+          "previous_rank": 3,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 4,
+          "entity_id": "sample-23065",
+          "slug": "sample-메가공무원",
+          "name": "메가공무원",
+          "score": 81.7,
+          "previous_rank": 4,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 5,
+          "responses_mentioning": 5,
+          "responses_total": 6
+        },
+        {
+          "rank": 5,
+          "entity_id": "sample-30672",
+          "slug": "sample-공단기",
+          "name": "공단기",
+          "score": 75.6,
+          "previous_rank": 5,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        },
+        {
+          "rank": 6,
+          "entity_id": "sample-66304",
+          "slug": "sample-에듀피디",
+          "name": "에듀피디",
+          "score": 69.5,
+          "previous_rank": 6,
+          "cert_slug": null,
+          "trials": 4,
+          "mentions": 4,
+          "responses_mentioning": 4,
+          "responses_total": 6
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "chatgpt",
+          "model_name": "ChatGPT",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 ChatGPT의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-54704",
+              "slug": "sample-해커스공무원",
+              "name": "해커스공무원",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-23065",
+              "slug": "sample-메가공무원",
+              "name": "메가공무원",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-30672",
+              "slug": "sample-공단기",
+              "name": "공단기",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66304",
+              "slug": "sample-에듀피디",
+              "name": "에듀피디",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_briefing",
+          "model_name": "네이버 AI 브리핑",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI 브리핑의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-54704",
+              "slug": "sample-해커스공무원",
+              "name": "해커스공무원",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-23065",
+              "slug": "sample-메가공무원",
+              "name": "메가공무원",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-30672",
+              "slug": "sample-공단기",
+              "name": "공단기",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66304",
+              "slug": "sample-에듀피디",
+              "name": "에듀피디",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "claude",
+          "model_name": "Claude",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Claude의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-54704",
+              "slug": "sample-해커스공무원",
+              "name": "해커스공무원",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-23065",
+              "slug": "sample-메가공무원",
+              "name": "메가공무원",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-30672",
+              "slug": "sample-공단기",
+              "name": "공단기",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66304",
+              "slug": "sample-에듀피디",
+              "name": "에듀피디",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "gemini",
+          "model_name": "Gemini",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 Gemini의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-54704",
+              "slug": "sample-해커스공무원",
+              "name": "해커스공무원",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-23065",
+              "slug": "sample-메가공무원",
+              "name": "메가공무원",
+              "rank": 4,
+              "role": "answer"
+            },
+            {
+              "id": "sample-30672",
+              "slug": "sample-공단기",
+              "name": "공단기",
+              "rank": 5,
+              "role": "answer"
+            },
+            {
+              "id": "sample-66304",
+              "slug": "sample-에듀피디",
+              "name": "에듀피디",
+              "rank": 6,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "google_ai_overview",
+          "model_name": "구글 AI 개요",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 구글 AI 개요의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-54704",
+              "slug": "sample-해커스공무원",
+              "name": "해커스공무원",
+              "rank": 2,
+              "role": "answer"
+            },
+            {
+              "id": "sample-16616",
+              "slug": "sample-박문각",
+              "name": "박문각",
+              "rank": 3,
+              "role": "answer"
+            },
+            {
+              "id": "sample-23065",
+              "slug": "sample-메가공무원",
+              "name": "메가공무원",
+              "rank": 4,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        },
+        {
+          "model_id": "naver_ai_tab",
+          "model_name": "네이버 AI탭",
+          "measured_at": "2026-12-20T02:00:00Z",
+          "week_start": "2026-12-20",
+          "status": "ok",
+          "response_text": "[샘플 응답] GENRANK_API_KEY를 연결하면 이 자리에 네이버 AI탭의 실제 답변 원문이 들어갑니다. 지금 보이는 글은 화면 확인용 자리표시자이며 실제 AI 응답이 아닙니다.",
+          "entities": [
+            {
+              "id": "sample-19062",
+              "slug": "sample-에듀윌",
+              "name": "에듀윌",
+              "rank": 1,
+              "role": "answer"
+            },
+            {
+              "id": "sample-54704",
+              "slug": "sample-해커스공무원",
+              "name": "해커스공무원",
+              "rank": 2,
+              "role": "answer"
+            }
+          ],
+          "citations": [
+            {
+              "url": "https://www.q-net.or.kr/",
+              "domain": "q-net.or.kr",
+              "title": "샘플 인용 자리(q-net.or.kr)"
+            }
+          ],
+          "sample": true
+        }
+      ],
+      "history": [
+        {
+          "week_start": "2026-10-25",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스공무원",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-01",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스공무원",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-08",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스공무원",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-15",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스공무원",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-22",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스공무원",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-11-29",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스공무원",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-06",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스공무원",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-13",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스공무원",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "week_start": "2026-12-20",
+          "top": [
+            {
+              "name": "에듀윌",
+              "rank": 1
+            },
+            {
+              "name": "해커스공무원",
+              "rank": 2
+            },
+            {
+              "name": "박문각",
+              "rank": 3
+            }
+          ]
+        }
+      ],
+      "sample": true
+    }
+  ],
+  "categories": [
+    {
+      "key": "learning",
+      "name_ko": "학습 및 스킬 개발",
+      "question_count": 2,
+      "rankings": [
+        {
+          "rank": 1,
+          "name": "전기기능사",
+          "slug": "sample-electrician",
+          "score": 100.0,
+          "previous_rank": 1,
+          "cert_slug": "electrician-craftsman"
+        },
+        {
+          "rank": 2,
+          "name": "요양보호사",
+          "slug": "sample-care",
+          "score": 93.9,
+          "previous_rank": 3,
+          "cert_slug": "care-worker"
+        },
+        {
+          "rank": 3,
+          "name": "SQLD",
+          "slug": "sample-sqld",
+          "score": 87.8,
+          "previous_rank": 2,
+          "cert_slug": "sqld"
+        },
+        {
+          "rank": 4,
+          "name": "컴퓨터활용능력 1급",
+          "slug": "sample-com1",
+          "score": 81.7,
+          "previous_rank": 4,
+          "cert_slug": "computer-literacy-1"
+        },
+        {
+          "rank": 5,
+          "name": "지게차운전기능사",
+          "slug": "sample-fork",
+          "score": 75.6,
+          "previous_rank": 5,
+          "cert_slug": "forklift-craftsman"
+        },
+        {
+          "rank": 6,
+          "name": "정보처리기사",
+          "slug": "sample-jip",
+          "score": 69.5,
+          "previous_rank": 6,
+          "cert_slug": "information-processing-engineer"
+        }
+      ]
+    },
+    {
+      "key": "services-education-certification",
+      "name_ko": "공무원 및 자격증 학원",
+      "question_count": 1,
+      "rankings": [
+        {
+          "rank": 1,
+          "name": "에듀윌",
+          "slug": "sample-eduwill",
+          "score": 100.0,
+          "previous_rank": 1,
+          "cert_slug": null
+        },
+        {
+          "rank": 2,
+          "name": "해커스공무원",
+          "slug": "sample-hackers",
+          "score": 91.2,
+          "previous_rank": 2,
+          "cert_slug": null
+        },
+        {
+          "rank": 3,
+          "name": "박문각",
+          "slug": "sample-pmg",
+          "score": 84.3,
+          "previous_rank": 4,
+          "cert_slug": null
+        },
+        {
+          "rank": 4,
+          "name": "메가공무원",
+          "slug": "sample-mega",
+          "score": 77.1,
+          "previous_rank": 3,
+          "cert_slug": null
+        },
+        {
+          "rank": 5,
+          "name": "공단기",
+          "slug": "sample-gong",
+          "score": 70.9,
+          "previous_rank": 5,
+          "cert_slug": null
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "note": "샘플 데이터 — GENRANK_API_KEY를 연결해 스크립트로 수집하기 전까지 레이아웃 확인용으로 쓰는 예시값입니다. 실제 GenRank.com 측정값이 아닙니다.",
+    "source": "샘플(미연결)"
+  }
+}

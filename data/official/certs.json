@@ -1,0 +1,1667 @@
+{
+  "schema": "jeopsupyo.official.v1",
+  "checkedAt": "2026-12-22",
+  "title": "2027년 자격증 공식 자료 (원문 확인)",
+  "notice": "모든 날짜·금액은 2026-12-22 KST에 시행기관 원문에서 확인한 값입니다. 확인한 값과 확인하지 못한 값을 각 항목에 나눠 두었습니다.",
+  "unverified_global": [
+    "2027년 청년 응시료 지원(만 34세 이하 50%, 연 3회)은 2027년 공지가 확인되지 않아 수치를 표시하지 않았습니다(2026년 기준 제도).",
+    "2027년 시험일정은 시행기관 사정으로 바뀔 수 있습니다. 접수 전 시행기관 원문을 다시 확인해야 합니다.",
+    "민간자격 주관처의 응시료는 2026-12-22 현재 공시된 금액이며 변경될 수 있습니다."
+  ],
+  "sources": {
+    "qnet_notice_195": {
+      "label": "2027년도 국가기술자격검정 시행공고 (한국산업인력공단 공고 제2026-195호, 2026-11-27, 최종수정 2026-11-30)",
+      "url": "https://www.q-net.or.kr/man004.do?ARTL_SEQ=5283125&BOARD_ID=Q001&gSite=Q&id=man00402",
+      "file": "https://www.q-net.or.kr/man004.do?id=man00402s01&gSite=Q&gId=&fileCode=R001&BOARD_ID=Q001&ARTL_SEQ=5283125&filePath=bbs%2FQ001%2FQ001_2271874&fileName=2027%EB%85%84%EB%8F%84+%EA%B5%AD%EA%B0%80%EA%B8%B0%EC%88%A0%EC%9E%90%EA%B2%A9+%EA%B2%80%EC%A0%95+%EC%8B%9C%ED%96%89%EA%B3%84%ED%9A%8D%28%EB%8C%80%EC%99%B8+%EA%B3%B5%EA%B3%A0%29%E2%98%85%E2%98%85.pdf&fileSeq=2271874&href=0"
+    },
+    "qnet_notice_229": {
+      "label": "2027년도 국가기술자격 상시검정 시행계획 공고 (한국산업인력공단 공고 제2026-229호, 2026-12-22)",
+      "url": "https://www.q-net.or.kr/man004.do?ARTL_SEQ=5285125&BOARD_ID=Q001&gSite=Q&id=man00402",
+      "file": "https://www.q-net.or.kr/man004.do?id=man00402s01&gSite=Q&gId=&fileCode=R001&BOARD_ID=Q001&ARTL_SEQ=5285125&filePath=bbs%2FQ001%2FQ001_2272843&fileName=2027%EB%85%84%EB%8F%84+%EA%B5%AD%EA%B0%80%EA%B8%B0%EC%88%A0%EC%9E%90%EA%B2%A9+%EC%83%81%EC%8B%9C%EA%B2%80%EC%A0%95+%EC%8B%9C%ED%96%89%EA%B3%84%ED%9A%8D+%EA%B3%B5%EA%B3%A0%E2%98%85%E2%98%85.pdf&fileSeq=2272843&href=0"
+    },
+    "qnet_elig_gisa": {
+      "label": "Q-net 기사 응시자격 안내",
+      "url": "https://www.q-net.or.kr/crf006.do?gId=&gSite=Q&gradeType=30&id=crf00603s10"
+    },
+    "qnet_elig_service": {
+      "label": "Q-net 서비스분야 응시자격 안내",
+      "url": "https://www.q-net.or.kr/crf006.do?gradeType=32&id=crf00603s10"
+    },
+    "qnet_elig_docs": {
+      "label": "Q-net 응시자격서류안내 (기능사 응시자격 제한 없음)",
+      "url": "https://www.q-net.or.kr/inf/inf04_0120_p.htm"
+    },
+    "qnet_fee": {
+      "label": "Q-net 종목별 수수료조회",
+      "url": "https://www.q-net.or.kr/rcv011.do?gId=&gSite=Q&id=rcv01103"
+    },
+    "qnet_prof_2027": {
+      "label": "2027년도 국가전문자격시험 시행일정 사전공고 (한국산업인력공단 공고 제2026-192호, 2026-11-27)",
+      "url": "https://www.epass-adm.com/global/gbl_upload/download.asp?filename=2027%EB%85%84%EB%8F%84+%EA%B5%AD%EA%B0%80%EC%A0%84%EB%AC%B8%EC%9E%90%EA%B2%A9%EC%8B%9C%ED%97%98+%EC%8B%9C%ED%96%89%EC%9D%BC%EC%A0%95+%EC%82%AC%EC%A0%84%EA%B3%B5%EA%B3%A0%28%EC%B5%9C%EC%A2%85%29.pdf&filepath=B2C%5CBoard"
+    },
+    "kuksiwon_2027": {
+      "label": "2027년도 요양보호사 자격시험 시행계획 공고 (한국보건의료인국가시험원 공고 제2026-127호, 2026-11-06)",
+      "url": "https://www.kuksiwon.or.kr/ss/index.do?jj_Code=35"
+    },
+    "kuksiwon_2027_guide": {
+      "label": "2027년도 요양보호사 자격시험(CBT) 종합안내서 (2026-12-10)",
+      "url": "https://www.kuksiwon.or.kr/ss/index.do?jj_Code=35"
+    },
+    "law_care_240": {
+      "label": "노인복지법 시행규칙 별표 10의2 요양보호사의 교육과정 (이론 80·실기 80·현장실습 80 = 240시간)",
+      "url": "https://law.go.kr/LSW/lsLinkProc.do?joNo=002902&lsNm=%EB%85%B8%EC%9D%B8%EB%B3%B5%EC%A7%80%EB%B2%95%EC%8B%9C%ED%96%89%EA%B7%9C%EC%B9%99&mode=11"
+    },
+    "cb_social2": {
+      "label": "학점은행제 사회복지사 2급 자격기준 (국가평생교육진흥원)",
+      "url": "https://www.cb.or.kr/creditbank/impartion/impartion3_1_1.do"
+    },
+    "kasw_guideline": {
+      "label": "2025년 사회복지사 자격관리 지침 (한국사회복지사협회) — 2020년 이후 필수 10과목 + 선택 7과목",
+      "url": "https://sasw.or.kr/newpage/data/2025_%EC%82%AC%ED%9A%8C%EB%B3%B5%EC%A7%80%EC%82%AC_%EC%9E%90%EA%B2%A9%EA%B4%80%EB%A6%AC%EC%A7%80%EC%B9%A8.pdf"
+    },
+    "dataq_schedule": {
+      "label": "데이터자격검정 시험일정 (한국데이터산업진흥원)",
+      "url": "https://dataq.or.kr/www/accept/schedule.do"
+    },
+    "dataq_guide": {
+      "label": "데이터자격검정 접수안내 — 검정수수료 (SQLD 50,000원 / ADsP 50,000원)",
+      "url": "https://dataq.or.kr/www/accept/guide.do"
+    },
+    "dataq_sqld": {
+      "label": "SQL 개발자(SQLD) 자격소개",
+      "url": "https://www.dataq.or.kr/www/sub/a_04.do"
+    },
+    "dataq_adsp": {
+      "label": "데이터분석준전문가(ADsP) 자격소개",
+      "url": "https://www.dataq.or.kr/www/sub/a_06.do"
+    },
+    "korcham_guide": {
+      "label": "대한상공회의소 컴퓨터활용능력 종목소개 (수험료 필기 20,500원·실기 25,000원, 응시자격)",
+      "url": "https://license.korcham.net/co/examguide.do?cd=0103"
+    },
+    "kacpta_2027": {
+      "label": "한국세무사회 국가공인 전산세무회계 자격시험 2027년 시험일정",
+      "url": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    "kacpta_outline": {
+      "label": "한국세무사회 국가공인자격시험 시험개요 (접수수수료 30,000원·발급비 6,000원)",
+      "url": "https://license.kacpta.or.kr/web/info/info_outline.aspx"
+    },
+    "samilexam_schedule": {
+      "label": "삼일회계법인 자격시험 시험일정 (재경관리사)",
+      "url": "https://www.samilexam.com/exam-register/schedule"
+    },
+    "samilexam_info": {
+      "label": "삼일회계법인 자격시험 시험소개 (재경관리사 응시료 70,000원)",
+      "url": "https://www.samilexam.com/exam-info"
+    },
+    "qnet_housing": {
+      "label": "Q-net 주택관리사보 시험정보 (응시수수료 1차 21,000원·2차 14,000원)",
+      "url": "https://www.q-net.or.kr/crf005.do?gId=59&gSite=L&id=crf00503s02&jmCd=9744"
+    }
+  },
+  "certs": [
+    {
+      "slug": "electrician-craftsman",
+      "name": "전기기능사",
+      "aliases": [
+        "전기기능사",
+        "전기 기능사"
+      ],
+      "kind": "국가기술자격",
+      "grade": "기능사",
+      "organizer": "한국산업인력공단",
+      "host": "Q-net",
+      "qnet": true,
+      "qnetCode": "7780",
+      "examType": "regular",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "기능사 등급은 학력·경력·나이 제한이 없습니다.",
+          "응시자격 서류를 제출하지 않습니다."
+        ],
+        "source": "qnet_elig_docs"
+      },
+      "fee": {
+        "written": 14500,
+        "practical": 106200,
+        "total": 120700,
+        "note": "필기·실기 각각 접수할 때 결제",
+        "source": "https://www.q-net.or.kr/rcv011.do?gId=&gSite=Q&id=rcv01103s02&jmCd=7780",
+        "sourceLabel": "Q-net 수수료조회 전기기능사(7780)"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제1회",
+            "regStart": "2027-01-05",
+            "regEnd": "2027-01-08",
+            "examStart": "2027-01-19",
+            "examEnd": "2027-01-23",
+            "passDate": "2027-01-29",
+            "practicalRegStart": "2027-02-02",
+            "practicalRegEnd": "2027-02-05",
+            "practicalExamStart": "2027-03-13",
+            "practicalExamEnd": "2027-03-31",
+            "finalPass": "2027-04-09",
+            "finalPass2": "2027-04-16"
+          },
+          {
+            "name": "제2회",
+            "regStart": "2027-03-15",
+            "regEnd": "2027-03-19",
+            "regNote": "3.18(목) 제외",
+            "examStart": "2027-04-03",
+            "examEnd": "2027-04-08",
+            "passDate": "2027-04-21",
+            "practicalRegStart": "2027-04-26",
+            "practicalRegEnd": "2027-04-29",
+            "practicalExamStart": "2027-05-29",
+            "practicalExamEnd": "2027-06-13",
+            "finalPass": "2027-06-25",
+            "finalPass2": "2027-07-02"
+          },
+          {
+            "name": "제3회",
+            "regStart": "2027-06-07",
+            "regEnd": "2027-06-10",
+            "examStart": "2027-06-26",
+            "examEnd": "2027-06-30",
+            "passDate": "2027-07-07",
+            "practicalRegStart": "2027-07-26",
+            "practicalRegEnd": "2027-07-29",
+            "practicalExamStart": "2027-08-28",
+            "practicalExamEnd": "2027-09-17",
+            "finalPass": "2027-09-24",
+            "finalPass2": "2027-09-30"
+          },
+          {
+            "name": "제4회",
+            "regStart": "2027-08-23",
+            "regEnd": "2027-08-26",
+            "examStart": "2027-09-21",
+            "examEnd": "2027-09-25",
+            "passDate": "2027-09-30",
+            "practicalRegStart": "2027-10-05",
+            "practicalRegEnd": "2027-10-08",
+            "practicalExamStart": "2027-11-27",
+            "practicalExamEnd": "2027-12-15",
+            "finalPass": "2027-12-24",
+            "finalPass2": "2027-12-31"
+          }
+        ],
+        "note": "정기 기능사 1·2·3·4회 시행 (공고 제2026-195호 종목별 시행회)",
+        "source": "qnet_notice_195",
+        "roundNote": "원서접수 첫날 10:00 ~ 마지막 날 18:00"
+      },
+      "detailUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=7780",
+      "schedUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503s02&jmCd=7780",
+      "applyUrl": "https://www.q-net.or.kr/",
+      "sources": [
+        "qnet_notice_195",
+        "qnet_fee",
+        "qnet_elig_docs"
+      ],
+      "shortNote": "실기 응시료가 106,200원으로 기능사 가운데 가장 높은 축"
+    },
+    {
+      "slug": "care-worker",
+      "name": "요양보호사",
+      "aliases": [
+        "요양보호사",
+        "요양 보호사"
+      ],
+      "kind": "국가자격",
+      "grade": "",
+      "organizer": "보건복지부 · 한국보건의료인국가시험원",
+      "host": "국시원",
+      "qnet": false,
+      "qnetCode": null,
+      "examType": "rolling-cbt",
+      "regCloseDays": 7,
+      "eligibility": {
+        "summary": "교육 240시간 선행 필요",
+        "prereqFlag": true,
+        "bullets": [
+          "요양보호사 교육기관에서 표준교육과정 240시간 이수(이론 80·실기연습 80·현장실습 80)",
+          "교육과정을 이수(예정)한 사람이 국시원 자격시험(CBT 80문항)에 응시",
+          "Q-net 국가기술자격이 아닙니다 — 국시원 상시(기간제) 시험 홈페이지에서 접수합니다."
+        ],
+        "source": "law_care_240"
+      },
+      "fee": {
+        "written": 35000,
+        "practical": 0,
+        "total": 35000,
+        "note": "응시수수료 35,000원 (기초생활수급자·차상위·한부모가족은 전액 감면)",
+        "sourceLabel": "국시원 공고 제2026-127호",
+        "source": "kuksiwon_2027"
+      },
+      "schedule": {
+        "kind": "rolling",
+        "rounds": [
+          {
+            "name": "1월 시험",
+            "regStart": "2027-01-04",
+            "regEnd": null,
+            "examStart": "2027-01-18",
+            "examEnd": "2027-01-28",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 1일차 1.4 / 2일차 1.5 / 3일차 1.6 (센터별)"
+          },
+          {
+            "name": "2월 시험",
+            "regStart": "2027-01-14",
+            "regEnd": null,
+            "examStart": "2027-02-01",
+            "examEnd": "2027-02-25",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 1일차 1.14 / 2일차 1.15 / 3일차 1.18"
+          },
+          {
+            "name": "3월 시험",
+            "regStart": "2027-02-02",
+            "regEnd": null,
+            "examStart": "2027-03-02",
+            "examEnd": "2027-03-31",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 2일차 2.3 / 3일차 2.4"
+          },
+          {
+            "name": "4월 시험",
+            "regStart": "2027-03-02",
+            "regEnd": null,
+            "examStart": "2027-04-01",
+            "examEnd": "2027-04-30",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 3.2 / 3.3 / 3.4"
+          },
+          {
+            "name": "5월 시험",
+            "regStart": "2027-04-01",
+            "regEnd": null,
+            "examStart": "2027-05-04",
+            "examEnd": "2027-05-31",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 4.1 / 4.2 / 4.5"
+          },
+          {
+            "name": "6월 시험",
+            "regStart": "2027-05-04",
+            "regEnd": null,
+            "examStart": "2027-06-01",
+            "examEnd": "2027-06-30",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 5.4 / 5.6 / 5.7"
+          },
+          {
+            "name": "7월 시험",
+            "regStart": "2027-06-01",
+            "regEnd": null,
+            "examStart": "2027-07-01",
+            "examEnd": "2027-07-30",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 6.1 / 6.2 / 6.3"
+          },
+          {
+            "name": "8월 시험",
+            "regStart": "2027-07-01",
+            "regEnd": null,
+            "examStart": "2027-08-02",
+            "examEnd": "2027-08-31",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 7.1 / 7.2 / 7.5"
+          },
+          {
+            "name": "9월 시험",
+            "regStart": "2027-08-02",
+            "regEnd": null,
+            "examStart": "2027-09-01",
+            "examEnd": "2027-09-30",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 8.2 / 8.3 / 8.4"
+          },
+          {
+            "name": "10월 시험",
+            "regStart": "2027-09-01",
+            "regEnd": null,
+            "examStart": "2027-10-01",
+            "examEnd": "2027-10-29",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 9.1 / 9.2 / 9.3"
+          },
+          {
+            "name": "11월 시험",
+            "regStart": "2027-10-01",
+            "regEnd": null,
+            "examStart": "2027-11-01",
+            "examEnd": "2027-11-30",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 10.1 / 10.5 / 10.6"
+          },
+          {
+            "name": "12월 시험",
+            "regStart": "2027-11-01",
+            "regEnd": null,
+            "examStart": "2027-12-01",
+            "examEnd": "2027-12-17",
+            "passNote": "시험 다음 날 10:00 이후(주말·공휴일이면 다음 평일)",
+            "regNote": "접수 시작: 11.1 / 11.2 / 11.3"
+          }
+        ],
+        "note": "2027-01-18 ~ 2027-12-17, 국시원 9개 시험센터 CBT. 접수는 시험일 7일 전까지(센터·시험일별 마감). 3~12월 세부일정은 시행계획 기준이며 월별 일정표는 시험 2개월 전 공개됩니다.",
+        "source": "kuksiwon_2027",
+        "roundNote": "접수 시작일은 센터별 1·2·3일차로 나뉩니다"
+      },
+      "detailUrl": "https://www.kuksiwon.or.kr/subcnt/c_2027/1/view.do?seq=7",
+      "schedUrl": "https://www.kuksiwon.or.kr/ss/index.do?jj_Code=35",
+      "applyUrl": "https://www.kuksiwon.or.kr/ss/index.do?jj_Code=35",
+      "sources": [
+        "kuksiwon_2027",
+        "kuksiwon_2027_guide",
+        "law_care_240"
+      ],
+      "shortNote": "시험 전에 240시간 교육을 먼저 이수해야 합니다",
+      "unverified": [
+        "2027년 3~12월 월별 세부 시험일정(센터·시험일 배정)은 해당 월 세부일정 공개 전이라 시행계획의 월별 기간만 반영했습니다."
+      ]
+    },
+    {
+      "slug": "forklift-craftsman",
+      "name": "지게차운전기능사",
+      "aliases": [
+        "지게차운전기능사",
+        "지게차운전 기능사",
+        "지게차"
+      ],
+      "kind": "국가기술자격",
+      "grade": "기능사",
+      "organizer": "한국산업인력공단",
+      "host": "Q-net",
+      "qnet": true,
+      "qnetCode": "7875",
+      "examType": "always",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "기능사 등급은 학력·경력·나이 제한이 없습니다.",
+          "응시자격 서류를 제출하지 않습니다."
+        ],
+        "source": "qnet_elig_docs"
+      },
+      "fee": {
+        "written": 14500,
+        "practical": 25200,
+        "total": 39700,
+        "note": "필기·실기 각각 접수할 때 결제",
+        "source": "https://www.q-net.or.kr/rcv011.do?gId=&gSite=Q&id=rcv01103s02&jmCd=7875",
+        "sourceLabel": "Q-net 수수료조회 지게차운전기능사(7875)"
+      },
+      "schedule": {
+        "kind": "always",
+        "rounds": [
+          {
+            "name": "필기 제1회",
+            "regStart": "2027-01-05",
+            "regEnd": "2027-01-06",
+            "examStart": "2027-01-11",
+            "examEnd": "2027-01-15",
+            "passNote": "CBT 시험 종료 즉시 합격 여부 확인"
+          },
+          {
+            "name": "실기 제1회",
+            "regStart": "2027-01-07",
+            "regEnd": "2027-01-08",
+            "examStart": "2027-01-18",
+            "examEnd": "2027-01-29",
+            "passDate": "2027-02-04"
+          }
+        ],
+        "note": "2027년 상시검정 14종목. 필기 36회(1.5~12.17), 실기 20회(1.7~12.23). 정기검정 기간에는 상시 시험이 없을 수 있습니다.",
+        "source": "qnet_notice_229",
+        "roundNote": "상시검정 — 회차별 접수 10:00~18:00, 정원 차면 조기 마감"
+      },
+      "detailUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=7875",
+      "schedUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503s02&jmCd=7875",
+      "applyUrl": "https://www.q-net.or.kr/",
+      "sources": [
+        "qnet_notice_195",
+        "qnet_notice_229",
+        "qnet_fee",
+        "qnet_elig_docs"
+      ],
+      "shortNote": "상시검정이라 1월 5일 필기 1회부터 연중 응시 가능"
+    },
+    {
+      "slug": "energy-management-craftsman",
+      "name": "에너지관리기능사",
+      "aliases": [
+        "에너지관리기능사",
+        "에너지관리 기능사"
+      ],
+      "kind": "국가기술자격",
+      "grade": "기능사",
+      "organizer": "한국산업인력공단",
+      "host": "Q-net",
+      "qnet": true,
+      "qnetCode": "7761",
+      "examType": "regular",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "기능사 등급은 학력·경력·나이 제한이 없습니다.",
+          "응시자격 서류를 제출하지 않습니다."
+        ],
+        "source": "qnet_elig_docs"
+      },
+      "fee": {
+        "written": 14500,
+        "practical": 56700,
+        "total": 71200,
+        "note": "필기·실기 각각 접수할 때 결제",
+        "source": "https://www.q-net.or.kr/rcv011.do?gId=&gSite=Q&id=rcv01103s02&jmCd=7761",
+        "sourceLabel": "Q-net 수수료조회 에너지관리기능사(7761)"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제1회",
+            "regStart": "2027-01-05",
+            "regEnd": "2027-01-08",
+            "examStart": "2027-01-19",
+            "examEnd": "2027-01-23",
+            "passDate": "2027-01-29",
+            "practicalRegStart": "2027-02-02",
+            "practicalRegEnd": "2027-02-05",
+            "practicalExamStart": "2027-03-13",
+            "practicalExamEnd": "2027-03-31",
+            "finalPass": "2027-04-09",
+            "finalPass2": "2027-04-16"
+          },
+          {
+            "name": "제2회",
+            "regStart": "2027-03-15",
+            "regEnd": "2027-03-19",
+            "regNote": "3.18(목) 제외",
+            "examStart": "2027-04-03",
+            "examEnd": "2027-04-08",
+            "passDate": "2027-04-21",
+            "practicalRegStart": "2027-04-26",
+            "practicalRegEnd": "2027-04-29",
+            "practicalExamStart": "2027-05-29",
+            "practicalExamEnd": "2027-06-13",
+            "finalPass": "2027-06-25",
+            "finalPass2": "2027-07-02"
+          },
+          {
+            "name": "제3회",
+            "regStart": "2027-06-07",
+            "regEnd": "2027-06-10",
+            "examStart": "2027-06-26",
+            "examEnd": "2027-06-30",
+            "passDate": "2027-07-07",
+            "practicalRegStart": "2027-07-26",
+            "practicalRegEnd": "2027-07-29",
+            "practicalExamStart": "2027-08-28",
+            "practicalExamEnd": "2027-09-17",
+            "finalPass": "2027-09-24",
+            "finalPass2": "2027-09-30"
+          },
+          {
+            "name": "제4회",
+            "regStart": "2027-08-23",
+            "regEnd": "2027-08-26",
+            "examStart": "2027-09-21",
+            "examEnd": "2027-09-25",
+            "passDate": "2027-09-30",
+            "practicalRegStart": "2027-10-05",
+            "practicalRegEnd": "2027-10-08",
+            "practicalExamStart": "2027-11-27",
+            "practicalExamEnd": "2027-12-15",
+            "finalPass": "2027-12-24",
+            "finalPass2": "2027-12-31"
+          }
+        ],
+        "note": "정기 기능사 1·2·3·4회 시행 (공고 제2026-195호 종목별 시행회)",
+        "source": "qnet_notice_195",
+        "roundNote": "원서접수 첫날 10:00 ~ 마지막 날 18:00"
+      },
+      "detailUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=7761",
+      "schedUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503s02&jmCd=7761",
+      "applyUrl": "https://www.q-net.or.kr/",
+      "sources": [
+        "qnet_notice_195",
+        "qnet_fee",
+        "qnet_elig_docs"
+      ]
+    },
+    {
+      "slug": "hvac-craftsman",
+      "name": "공조냉동기계기능사",
+      "aliases": [
+        "공조냉동기계기능사",
+        "공조냉동기계 기능사",
+        "공조냉동기능사"
+      ],
+      "kind": "국가기술자격",
+      "grade": "기능사",
+      "organizer": "한국산업인력공단",
+      "host": "Q-net",
+      "qnet": true,
+      "qnetCode": "6320",
+      "examType": "regular",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "기능사 등급은 학력·경력·나이 제한이 없습니다.",
+          "응시자격 서류를 제출하지 않습니다."
+        ],
+        "source": "qnet_elig_docs"
+      },
+      "fee": {
+        "written": 14500,
+        "practical": 77100,
+        "total": 91600,
+        "note": "필기·실기 각각 접수할 때 결제",
+        "source": "https://www.q-net.or.kr/rcv011.do?gId=&gSite=Q&id=rcv01103s02&jmCd=6320",
+        "sourceLabel": "Q-net 수수료조회 공조냉동기계기능사(6320)"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제1회",
+            "regStart": "2027-01-05",
+            "regEnd": "2027-01-08",
+            "examStart": "2027-01-19",
+            "examEnd": "2027-01-23",
+            "passDate": "2027-01-29",
+            "practicalRegStart": "2027-02-02",
+            "practicalRegEnd": "2027-02-05",
+            "practicalExamStart": "2027-03-13",
+            "practicalExamEnd": "2027-03-31",
+            "finalPass": "2027-04-09",
+            "finalPass2": "2027-04-16"
+          },
+          {
+            "name": "제2회",
+            "regStart": "2027-03-15",
+            "regEnd": "2027-03-19",
+            "regNote": "3.18(목) 제외",
+            "examStart": "2027-04-03",
+            "examEnd": "2027-04-08",
+            "passDate": "2027-04-21",
+            "practicalRegStart": "2027-04-26",
+            "practicalRegEnd": "2027-04-29",
+            "practicalExamStart": "2027-05-29",
+            "practicalExamEnd": "2027-06-13",
+            "finalPass": "2027-06-25",
+            "finalPass2": "2027-07-02"
+          },
+          {
+            "name": "제3회",
+            "regStart": "2027-06-07",
+            "regEnd": "2027-06-10",
+            "examStart": "2027-06-26",
+            "examEnd": "2027-06-30",
+            "passDate": "2027-07-07",
+            "practicalRegStart": "2027-07-26",
+            "practicalRegEnd": "2027-07-29",
+            "practicalExamStart": "2027-08-28",
+            "practicalExamEnd": "2027-09-17",
+            "finalPass": "2027-09-24",
+            "finalPass2": "2027-09-30"
+          },
+          {
+            "name": "제4회",
+            "regStart": "2027-08-23",
+            "regEnd": "2027-08-26",
+            "examStart": "2027-09-21",
+            "examEnd": "2027-09-25",
+            "passDate": "2027-09-30",
+            "practicalRegStart": "2027-10-05",
+            "practicalRegEnd": "2027-10-08",
+            "practicalExamStart": "2027-11-27",
+            "practicalExamEnd": "2027-12-15",
+            "finalPass": "2027-12-24",
+            "finalPass2": "2027-12-31"
+          }
+        ],
+        "note": "정기 기능사 1·2·3·4회 시행 (공고 제2026-195호 종목별 시행회)",
+        "source": "qnet_notice_195",
+        "roundNote": "원서접수 첫날 10:00 ~ 마지막 날 18:00"
+      },
+      "detailUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=6320",
+      "schedUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503s02&jmCd=6320",
+      "applyUrl": "https://www.q-net.or.kr/",
+      "sources": [
+        "qnet_notice_195",
+        "qnet_fee",
+        "qnet_elig_docs"
+      ]
+    },
+    {
+      "slug": "social-worker-2",
+      "name": "사회복지사 2급",
+      "aliases": [
+        "사회복지사 2급",
+        "사회복지사2급",
+        "사회복지사"
+      ],
+      "kind": "국가자격",
+      "grade": "2급",
+      "organizer": "보건복지부 · 한국사회복지사협회",
+      "host": "한국사회복지사협회",
+      "qnet": false,
+      "qnetCode": null,
+      "examType": "no-exam",
+      "eligibility": {
+        "summary": "학위·과목 선행 필요 (국가시험 없음)",
+        "prereqFlag": true,
+        "bullets": [
+          "전문대학 이상 학위 또는 동등 학력이 있어야 합니다.",
+          "2020년 이후 기준: 사회복지 관련 필수 10과목 + 선택 7과목(51학점) 이상 이수",
+          "필수 과목에 사회복지현장실습(기관실습 160시간 이상)이 포함됩니다.",
+          "국가시험 없이 한국사회복지사협회 자격심사를 거쳐 발급됩니다."
+        ],
+        "source": "kasw_guideline"
+      },
+      "fee": {
+        "written": 0,
+        "practical": 0,
+        "total": null,
+        "note": "응시료 없음. 자격증 발급 신청 수수료 50,000원(발급 1만 + 협회 회원증 1만 + 연회비 3만, 협회 안내 기준)",
+        "sourceLabel": "국가평생교육진흥원 학점은행제 안내",
+        "source": "cb_social2"
+      },
+      "schedule": {
+        "kind": "none",
+        "rounds": [],
+        "note": "국가시험이 없습니다. 학점은행제 학위·과목 이수 후 협회 자격심사로 발급(학위수여는 통상 2월·8월).",
+        "source": "cb_social2",
+        "roundNote": ""
+      },
+      "detailUrl": "https://www.welfare.net/lic/",
+      "schedUrl": "https://www.cb.or.kr/creditbank/impartion/impartion3_1_1.do",
+      "applyUrl": "https://www.welfare.net/lic/",
+      "sources": [
+        "kasw_guideline",
+        "cb_social2",
+        "qnet_notice_195"
+      ],
+      "shortNote": "시험 없음 · 학위와 17과목(51학점)·실습 160시간이 먼저"
+    },
+    {
+      "slug": "housing-manager",
+      "name": "주택관리사(보)",
+      "aliases": [
+        "주택관리사보",
+        "주택관리사(보)",
+        "주택관리사"
+      ],
+      "kind": "국가전문자격",
+      "grade": "",
+      "organizer": "국토교통부 · 한국산업인력공단",
+      "host": "Q-net",
+      "qnet": true,
+      "qnetCode": "9744",
+      "examType": "professional",
+      "eligibility": {
+        "summary": "제한 없음 (결격사유 제외)",
+        "prereqFlag": false,
+        "bullets": [
+          "학력·경력·나이 제한이 없습니다.",
+          "「공동주택관리법」상 결격사유에 해당하면 응시할 수 없습니다.",
+          "1차·2차 시험을 각각 접수합니다(1차 면제 시 2차만 접수)."
+        ],
+        "source": "qnet_housing"
+      },
+      "fee": {
+        "written": 21000,
+        "practical": 14000,
+        "total": 35000,
+        "note": "1차 21,000원 + 2차 14,000원 (각각 접수)",
+        "source": "qnet_housing",
+        "sourceLabel": "Q-net 주택관리사보 시험정보(9744)"
+      },
+      "schedule": {
+        "kind": "professional",
+        "rounds": [
+          {
+            "name": "제30회 1차",
+            "regStart": "2027-05-10",
+            "regEnd": "2027-05-14",
+            "examStart": "2027-06-26",
+            "passDate": "2027-07-28",
+            "regNote": "빈자리 6.17~6.18"
+          },
+          {
+            "name": "제30회 2차",
+            "regStart": "2027-08-09",
+            "regEnd": "2027-08-13",
+            "examStart": "2027-09-25",
+            "passDate": "2027-12-08",
+            "regNote": "빈자리 9.16~9.17"
+          }
+        ],
+        "note": "2027년 제30회 — 한국산업인력공단 공고 제2026-192호(2027년도 국가전문자격시험 시행일정 사전공고)",
+        "source": "qnet_prof_2027",
+        "roundNote": "원서접수 첫날 09:00 ~ 마지막 날 18:00"
+      },
+      "detailUrl": "https://www.q-net.or.kr/crf005.do?gId=59&gSite=L&id=crf00503s02&jmCd=9744",
+      "schedUrl": "https://www.q-net.or.kr/crf005.do?gId=59&gSite=L&id=crf00503s02&jmCd=9744",
+      "applyUrl": "https://www.q-net.or.kr/",
+      "sources": [
+        "qnet_prof_2027",
+        "qnet_housing"
+      ]
+    },
+    {
+      "slug": "vocational-counselor-2",
+      "name": "직업상담사 2급",
+      "aliases": [
+        "직업상담사 2급",
+        "직업상담사2급",
+        "직업상담사"
+      ],
+      "kind": "국가기술자격",
+      "grade": "서비스분야",
+      "organizer": "한국산업인력공단",
+      "host": "Q-net",
+      "qnet": true,
+      "qnetCode": "9511",
+      "examType": "regular",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "서비스분야 2급 — 학력·경력·나이 제한이 없습니다.",
+          "1급은 2급 취득 후 실무 2년 또는 실무 3년이 필요합니다.",
+          "응시자격 서류를 제출하지 않습니다."
+        ],
+        "source": "qnet_elig_service"
+      },
+      "fee": {
+        "written": 19400,
+        "practical": 20800,
+        "total": 40200,
+        "note": "필기·실기 각각 접수할 때 결제",
+        "source": "https://www.q-net.or.kr/rcv011.do?gId=&gSite=Q&id=rcv01103s02&jmCd=9511",
+        "sourceLabel": "Q-net 수수료조회 직업상담사2급(9511)"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제1회",
+            "regStart": "2027-01-18",
+            "regEnd": "2027-01-21",
+            "examStart": "2027-02-12",
+            "examEnd": "2027-03-02",
+            "passDate": "2027-03-10",
+            "practicalRegStart": "2027-03-22",
+            "practicalRegEnd": "2027-03-25",
+            "practicalExamStart": "2027-04-17",
+            "practicalExamEnd": "2027-05-04",
+            "finalPass": "2027-06-04",
+            "finalPass2": "2027-06-11"
+          },
+          {
+            "name": "제2회",
+            "regStart": "2027-04-12",
+            "regEnd": "2027-04-15",
+            "examStart": "2027-05-07",
+            "examEnd": "2027-05-26",
+            "passDate": "2027-06-02",
+            "practicalRegStart": "2027-06-15",
+            "practicalRegEnd": "2027-06-18",
+            "practicalExamStart": "2027-07-10",
+            "practicalExamEnd": "2027-07-28",
+            "finalPass": "2027-09-03",
+            "finalPass2": "2027-09-10"
+          },
+          {
+            "name": "제3회",
+            "regStart": "2027-07-20",
+            "regEnd": "2027-07-23",
+            "examStart": "2027-08-13",
+            "examEnd": "2027-09-01",
+            "passDate": "2027-09-08",
+            "practicalRegStart": "2027-09-21",
+            "practicalRegEnd": "2027-09-24",
+            "practicalExamStart": "2027-10-30",
+            "practicalExamEnd": "2027-11-19",
+            "finalPass": "2027-12-24",
+            "finalPass2": "2027-12-31"
+          }
+        ],
+        "note": "기사(산업기사·서비스분야) 제1·2·3회 시행 (공고 제2026-195호)",
+        "source": "qnet_notice_195",
+        "roundNote": "원서접수 첫날 10:00 ~ 마지막 날 18:00"
+      },
+      "detailUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=9511",
+      "schedUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503s02&jmCd=9511",
+      "applyUrl": "https://www.q-net.or.kr/",
+      "sources": [
+        "qnet_notice_195",
+        "qnet_fee",
+        "qnet_elig_service"
+      ]
+    },
+    {
+      "slug": "sqld",
+      "name": "SQLD (SQL 개발자)",
+      "aliases": [
+        "SQLD",
+        "SQL 개발자",
+        "SQL개발자",
+        "SQL Developer"
+      ],
+      "kind": "국가공인 민간자격",
+      "grade": "",
+      "organizer": "한국데이터산업진흥원 (데이터자격검정)",
+      "host": "데이터자격검정",
+      "qnet": false,
+      "qnetCode": null,
+      "examType": "regular",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "응시자격 제한이 없습니다.",
+          "국가공인 민간자격(공인자격 제2022-04호) — Q-net이 아닌 데이터자격검정에서 접수합니다."
+        ],
+        "source": "dataq_guide"
+      },
+      "fee": {
+        "written": 50000,
+        "practical": 0,
+        "total": 50000,
+        "note": "검정수수료 50,000원 (단일 필기시험)",
+        "source": "dataq_guide",
+        "sourceLabel": "데이터자격검정 접수안내 검정수수료"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제64회",
+            "regStart": "2027-02-01",
+            "regEnd": "2027-02-05",
+            "examStart": "2027-03-13",
+            "passDate": "2027-04-09"
+          },
+          {
+            "name": "제65회",
+            "regStart": "2027-04-26",
+            "regEnd": "2027-04-30",
+            "examStart": "2027-05-29",
+            "passDate": "2027-06-25"
+          },
+          {
+            "name": "제66회",
+            "regStart": "2027-07-26",
+            "regEnd": "2027-07-30",
+            "examStart": "2027-08-28",
+            "passDate": "2027-09-24"
+          },
+          {
+            "name": "제67회",
+            "regStart": "2027-10-12",
+            "regEnd": "2027-10-18",
+            "examStart": "2027-11-14",
+            "passDate": "2027-12-10"
+          }
+        ],
+        "note": "2027년도 데이터자격검정 시행 공고(한국데이터산업진흥원, 2026-11-27) — 연 4회",
+        "source": "dataq_schedule",
+        "roundNote": "접수 첫날 10:00 ~ 마지막 날 18:00"
+      },
+      "detailUrl": "https://www.dataq.or.kr/www/sub/a_04.do",
+      "schedUrl": "https://dataq.or.kr/www/accept/schedule.do",
+      "applyUrl": "https://dataq.or.kr/www/accept/schedule.do",
+      "sources": [
+        "dataq_schedule",
+        "dataq_guide",
+        "dataq_sqld"
+      ]
+    },
+    {
+      "slug": "computer-literacy-1",
+      "name": "컴퓨터활용능력 1급",
+      "aliases": [
+        "컴퓨터활용능력 1급",
+        "컴퓨터활용능력1급",
+        "컴활 1급",
+        "컴활1급",
+        "컴활 1 급"
+      ],
+      "kind": "국가기술자격",
+      "grade": "1급",
+      "organizer": "대한상공회의소",
+      "host": "대한상공회의소 자격평가사업단",
+      "qnet": false,
+      "qnetCode": null,
+      "examType": "rolling-cbt",
+      "regCloseDays": 4,
+      "eligibility": {
+        "summary": "제한 없음 (실기는 필기 합격 후 2년 이내)",
+        "prereqFlag": false,
+        "bullets": [
+          "학력·경력·나이 제한이 없습니다.",
+          "실기시험은 필기합격 후 2년 이내에 응시할 수 있습니다.",
+          "Q-net이 아닌 대한상공회의소 자격평가사업단에서 접수합니다."
+        ],
+        "source": "korcham_guide"
+      },
+      "fee": {
+        "written": 20500,
+        "practical": 25000,
+        "total": 45500,
+        "note": "인터넷 접수 수수료 1,200원 별도(필기 21,700원·실기 26,200원 결제)",
+        "source": "korcham_guide",
+        "sourceLabel": "대한상공회의소 컴퓨터활용능력 시험안내"
+      },
+      "schedule": {
+        "kind": "rolling",
+        "rounds": [
+          {
+            "name": "2027년 상시 (첫 회차)",
+            "regStart": "2027-01-04",
+            "regEnd": null,
+            "examStart": "2027-01-08",
+            "regNote": "지역 상공회의소 시험장별 개설 일정. 접수는 시험 개설일부터 시험일 4일 전까지"
+          }
+        ],
+        "note": "지역별 상시시험. 2027년 원서접수 1월 4일(월) 시작, 서울·전국상의 첫 시험 1월 8일(금). 시험장별 개설 일정에 따라 다릅니다.",
+        "source": "korcham_guide",
+        "roundNote": "접수: 시험 개설일 ~ 시험일 4일 전. 필기 합격 발표는 시험 다음 날 10:00"
+      },
+      "detailUrl": "https://license.korcham.net/co/examguide.do?cd=0103",
+      "schedUrl": "https://license.korcham.net/co/examguide.do?cd=0103",
+      "applyUrl": "https://license.korcham.net/",
+      "sources": [
+        "korcham_guide"
+      ],
+      "unverified": [
+        "2027년 지역 상공회의소별 시험 개설 일정(시험 날짜·좌석)은 접수 화면에서 확인해야 합니다."
+      ]
+    },
+    {
+      "slug": "computer-literacy-2",
+      "name": "컴퓨터활용능력 2급",
+      "aliases": [
+        "컴퓨터활용능력 2급",
+        "컴퓨터활용능력2급",
+        "컴활 2급",
+        "컴활2급",
+        "컴활 2 급"
+      ],
+      "kind": "국가기술자격",
+      "grade": "2급",
+      "organizer": "대한상공회의소",
+      "host": "대한상공회의소 자격평가사업단",
+      "qnet": false,
+      "qnetCode": null,
+      "examType": "rolling-cbt",
+      "regCloseDays": 4,
+      "eligibility": {
+        "summary": "제한 없음 (실기는 필기 합격 후 2년 이내)",
+        "prereqFlag": false,
+        "bullets": [
+          "학력·경력·나이 제한이 없습니다.",
+          "실기시험은 필기합격 후 2년 이내에 응시할 수 있습니다.",
+          "Q-net이 아닌 대한상공회의소 자격평가사업단에서 접수합니다."
+        ],
+        "source": "korcham_guide"
+      },
+      "fee": {
+        "written": 20500,
+        "practical": 25000,
+        "total": 45500,
+        "note": "인터넷 접수 수수료 1,200원 별도(필기 21,700원·실기 26,200원 결제)",
+        "source": "korcham_guide",
+        "sourceLabel": "대한상공회의소 컴퓨터활용능력 시험안내"
+      },
+      "schedule": {
+        "kind": "rolling",
+        "rounds": [
+          {
+            "name": "2027년 상시 (첫 회차)",
+            "regStart": "2027-01-04",
+            "regEnd": null,
+            "examStart": "2027-01-08",
+            "regNote": "지역 상공회의소 시험장별 개설 일정. 접수는 시험 개설일부터 시험일 4일 전까지"
+          }
+        ],
+        "note": "지역별 상시시험. 2027년 원서접수 1월 4일(월) 시작, 서울·전국상의 첫 시험 1월 8일(금). 시험장별 개설 일정에 따라 다릅니다.",
+        "source": "korcham_guide",
+        "roundNote": "접수: 시험 개설일 ~ 시험일 4일 전. 필기 합격 발표는 시험 다음 날 10:00"
+      },
+      "detailUrl": "https://license.korcham.net/co/examguide.do?cd=0103",
+      "schedUrl": "https://license.korcham.net/co/examguide.do?cd=0103",
+      "applyUrl": "https://license.korcham.net/",
+      "sources": [
+        "korcham_guide"
+      ],
+      "unverified": [
+        "2027년 지역 상공회의소별 시험 개설 일정(시험 날짜·좌석)은 접수 화면에서 확인해야 합니다."
+      ]
+    },
+    {
+      "slug": "adsp",
+      "name": "ADsP (데이터분석 준전문가)",
+      "aliases": [
+        "ADsP",
+        "데이터분석 준전문가",
+        "데이터분석준전문가"
+      ],
+      "kind": "국가공인 민간자격",
+      "grade": "",
+      "organizer": "한국데이터산업진흥원 (데이터자격검정)",
+      "host": "데이터자격검정",
+      "qnet": false,
+      "qnetCode": null,
+      "examType": "regular",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "응시자격 제한이 없습니다.",
+          "국가공인 민간자격(공인자격 제2022-05호) — 데이터자격검정에서 접수합니다."
+        ],
+        "source": "dataq_guide"
+      },
+      "fee": {
+        "written": 50000,
+        "practical": 0,
+        "total": 50000,
+        "note": "검정수수료 50,000원 (단일 필기시험)",
+        "source": "dataq_guide",
+        "sourceLabel": "데이터자격검정 접수안내 검정수수료"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제52회",
+            "regStart": "2027-01-25",
+            "regEnd": "2027-01-29",
+            "examStart": "2027-02-27",
+            "passDate": "2027-03-26"
+          },
+          {
+            "name": "제53회",
+            "regStart": "2027-04-12",
+            "regEnd": "2027-04-16",
+            "examStart": "2027-05-15",
+            "passDate": "2027-06-11"
+          },
+          {
+            "name": "제54회",
+            "regStart": "2027-07-12",
+            "regEnd": "2027-07-16",
+            "examStart": "2027-08-14",
+            "passDate": "2027-09-10"
+          },
+          {
+            "name": "제55회",
+            "regStart": "2027-09-27",
+            "regEnd": "2027-10-01",
+            "examStart": "2027-10-31",
+            "passDate": "2027-11-26"
+          }
+        ],
+        "note": "2027년도 데이터자격검정 시행 공고(한국데이터산업진흥원, 2026-11-27) — 연 4회",
+        "source": "dataq_schedule",
+        "roundNote": "접수 첫날 10:00 ~ 마지막 날 18:00"
+      },
+      "detailUrl": "https://www.dataq.or.kr/www/sub/a_06.do",
+      "schedUrl": "https://dataq.or.kr/www/accept/schedule.do",
+      "applyUrl": "https://dataq.or.kr/www/accept/schedule.do",
+      "sources": [
+        "dataq_schedule",
+        "dataq_guide",
+        "dataq_adsp"
+      ]
+    },
+    {
+      "slug": "industrial-safety-engineer",
+      "name": "산업안전기사",
+      "aliases": [
+        "산업안전기사"
+      ],
+      "kind": "국가기술자격",
+      "grade": "기사",
+      "organizer": "한국산업인력공단",
+      "host": "Q-net",
+      "qnet": true,
+      "qnetCode": "1431",
+      "examType": "regular",
+      "eligibility": {
+        "summary": "관련학과 대학 졸업(예정) 또는 실무경력 등",
+        "prereqFlag": true,
+        "bullets": [
+          "관련학과 대학 졸업자 또는 졸업예정자",
+          "관련학과 3년제 전문대 졸업 후 1년, 2년제 졸업 후 2년 실무경력",
+          "기능사 취득 후 3년, 산업기사 취득 후 1년 실무경력",
+          "동일·유사 직무분야 4년 이상 실무경력 등"
+        ],
+        "source": "qnet_elig_gisa"
+      },
+      "fee": {
+        "written": 19400,
+        "practical": 34600,
+        "total": 54000,
+        "note": "필기·실기 각각 접수할 때 결제",
+        "source": "https://www.q-net.or.kr/rcv011.do?gId=&gSite=Q&id=rcv01103s02&jmCd=1431",
+        "sourceLabel": "Q-net 수수료조회 산업안전기사(1431)"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제1회",
+            "regStart": "2027-01-18",
+            "regEnd": "2027-01-21",
+            "examStart": "2027-02-12",
+            "examEnd": "2027-03-02",
+            "passDate": "2027-03-10",
+            "practicalRegStart": "2027-03-22",
+            "practicalRegEnd": "2027-03-25",
+            "practicalExamStart": "2027-04-17",
+            "practicalExamEnd": "2027-05-04",
+            "finalPass": "2027-06-04",
+            "finalPass2": "2027-06-11"
+          },
+          {
+            "name": "제2회",
+            "regStart": "2027-04-12",
+            "regEnd": "2027-04-15",
+            "examStart": "2027-05-07",
+            "examEnd": "2027-05-26",
+            "passDate": "2027-06-02",
+            "practicalRegStart": "2027-06-15",
+            "practicalRegEnd": "2027-06-18",
+            "practicalExamStart": "2027-07-10",
+            "practicalExamEnd": "2027-07-28",
+            "finalPass": "2027-09-03",
+            "finalPass2": "2027-09-10"
+          },
+          {
+            "name": "제3회",
+            "regStart": "2027-07-20",
+            "regEnd": "2027-07-23",
+            "examStart": "2027-08-13",
+            "examEnd": "2027-09-01",
+            "passDate": "2027-09-08",
+            "practicalRegStart": "2027-09-21",
+            "practicalRegEnd": "2027-09-24",
+            "practicalExamStart": "2027-10-30",
+            "practicalExamEnd": "2027-11-19",
+            "finalPass": "2027-12-24",
+            "finalPass2": "2027-12-31"
+          }
+        ],
+        "note": "정기 기사 제1·2·3회 시행 (공고 제2026-195호). 제3회 필답형 실기는 11.6(토)·11.14(일) 분산",
+        "source": "qnet_notice_195",
+        "roundNote": "원서접수 첫날 10:00 ~ 마지막 날 18:00"
+      },
+      "detailUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=1431",
+      "schedUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503s02&jmCd=1431",
+      "applyUrl": "https://www.q-net.or.kr/",
+      "sources": [
+        "qnet_notice_195",
+        "qnet_fee",
+        "qnet_elig_gisa"
+      ]
+    },
+    {
+      "slug": "certified-accounting-manager",
+      "name": "재경관리사",
+      "aliases": [
+        "재경관리사",
+        "CAM"
+      ],
+      "kind": "국가공인 민간자격",
+      "grade": "",
+      "organizer": "삼일회계법인",
+      "host": "삼일회계법인 자격시험",
+      "qnet": false,
+      "qnetCode": null,
+      "examType": "regular",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "연령·학력·경력 제한이 없습니다.",
+          "K-IFRS 재무회계·세무회계·원가관리회계 3과목, 과목별 70점 이상."
+        ],
+        "source": "samilexam_info"
+      },
+      "fee": {
+        "written": 70000,
+        "practical": 0,
+        "total": 70000,
+        "note": "응시료 70,000원 (자격증 발급 시 5,000원 별도)",
+        "source": "samilexam_info",
+        "sourceLabel": "삼일회계법인 자격시험 시험소개"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제130회",
+            "regStart": "2027-01-05",
+            "regEnd": "2027-01-12",
+            "examStart": "2027-01-30",
+            "passDate": "2027-02-05"
+          },
+          {
+            "name": "제131회",
+            "regStart": "2027-02-25",
+            "regEnd": "2027-03-04",
+            "examStart": "2027-03-27",
+            "passDate": "2027-04-02"
+          },
+          {
+            "name": "제132회",
+            "regStart": "2027-04-22",
+            "regEnd": "2027-04-29",
+            "examStart": "2027-05-22",
+            "passDate": "2027-05-28"
+          },
+          {
+            "name": "제133회",
+            "regStart": "2027-06-01",
+            "regEnd": "2027-06-08",
+            "examStart": "2027-06-26",
+            "passDate": "2027-07-02"
+          },
+          {
+            "name": "제134회",
+            "regStart": "2027-07-06",
+            "regEnd": "2027-07-13",
+            "examStart": "2027-07-31",
+            "passDate": "2027-08-06"
+          },
+          {
+            "name": "제135회",
+            "regStart": "2027-08-26",
+            "regEnd": "2027-09-02",
+            "examStart": "2027-09-25",
+            "passDate": "2027-10-01"
+          },
+          {
+            "name": "제136회",
+            "regStart": "2027-10-14",
+            "regEnd": "2027-10-21",
+            "examStart": "2027-11-13",
+            "passDate": "2027-11-19"
+          },
+          {
+            "name": "제137회",
+            "regStart": "2027-11-23",
+            "regEnd": "2027-11-30",
+            "examStart": "2027-12-18",
+            "passDate": "2027-12-24"
+          }
+        ],
+        "note": "삼일회계법인 2027년 시험일정 — 연 8회",
+        "source": "samilexam_schedule",
+        "roundNote": "접수 첫날 10:00 ~ 마지막 날 24:00"
+      },
+      "detailUrl": "https://www.samilexam.com/exam-info",
+      "schedUrl": "https://www.samilexam.com/exam-register/schedule",
+      "applyUrl": "https://www.samilexam.com/exam-register/schedule",
+      "sources": [
+        "samilexam_schedule",
+        "samilexam_info"
+      ]
+    },
+    {
+      "slug": "information-processing-engineer",
+      "name": "정보처리기사",
+      "aliases": [
+        "정보처리기사"
+      ],
+      "kind": "국가기술자격",
+      "grade": "기사",
+      "organizer": "한국산업인력공단",
+      "host": "Q-net",
+      "qnet": true,
+      "qnetCode": "1320",
+      "examType": "regular",
+      "eligibility": {
+        "summary": "관련학과 대학 졸업(예정) 또는 실무경력 등",
+        "prereqFlag": true,
+        "bullets": [
+          "관련학과 대학 졸업자 또는 졸업예정자 (Q-net 안내: 모든 학과 응시 가능)",
+          "관련학과 2·3년제 전문대 졸업 후 1~2년 실무경력",
+          "기능사 취득 후 3년, 산업기사 취득 후 1년 실무경력",
+          "동일·유사 직무분야 4년 이상 실무경력 등"
+        ],
+        "source": "qnet_elig_gisa"
+      },
+      "fee": {
+        "written": 19400,
+        "practical": 22600,
+        "total": 42000,
+        "note": "필기·실기 각각 접수할 때 결제",
+        "source": "https://www.q-net.or.kr/rcv011.do?gId=&gSite=Q&id=rcv01103s02&jmCd=1320",
+        "sourceLabel": "Q-net 수수료조회 정보처리기사(1320)"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제1회",
+            "regStart": "2027-01-18",
+            "regEnd": "2027-01-21",
+            "examStart": "2027-02-12",
+            "examEnd": "2027-03-02",
+            "passDate": "2027-03-10",
+            "practicalRegStart": "2027-03-22",
+            "practicalRegEnd": "2027-03-25",
+            "practicalExamStart": "2027-04-17",
+            "practicalExamEnd": "2027-05-04",
+            "finalPass": "2027-06-04",
+            "finalPass2": "2027-06-11"
+          },
+          {
+            "name": "제2회",
+            "regStart": "2027-04-12",
+            "regEnd": "2027-04-15",
+            "examStart": "2027-05-07",
+            "examEnd": "2027-05-26",
+            "passDate": "2027-06-02",
+            "practicalRegStart": "2027-06-15",
+            "practicalRegEnd": "2027-06-18",
+            "practicalExamStart": "2027-07-10",
+            "practicalExamEnd": "2027-07-28",
+            "finalPass": "2027-09-03",
+            "finalPass2": "2027-09-10"
+          },
+          {
+            "name": "제3회",
+            "regStart": "2027-07-20",
+            "regEnd": "2027-07-23",
+            "examStart": "2027-08-13",
+            "examEnd": "2027-09-01",
+            "passDate": "2027-09-08",
+            "practicalRegStart": "2027-09-21",
+            "practicalRegEnd": "2027-09-24",
+            "practicalExamStart": "2027-10-30",
+            "practicalExamEnd": "2027-11-19",
+            "finalPass": "2027-12-24",
+            "finalPass2": "2027-12-31"
+          }
+        ],
+        "note": "정기 기사 제1·2·3회 시행 (공고 제2026-195호). 제3회 필답형 실기는 11.6(토) 시행",
+        "source": "qnet_notice_195",
+        "roundNote": "원서접수 첫날 10:00 ~ 마지막 날 18:00"
+      },
+      "detailUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=1320",
+      "schedUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503s02&jmCd=1320",
+      "applyUrl": "https://www.q-net.or.kr/",
+      "sources": [
+        "qnet_notice_195",
+        "qnet_fee",
+        "qnet_elig_gisa"
+      ]
+    },
+    {
+      "slug": "computerized-accounting-1",
+      "name": "전산회계 1급",
+      "aliases": [
+        "전산회계 1급",
+        "전산회계1급",
+        "전산회계 1 급"
+      ],
+      "kind": "국가공인 민간자격",
+      "grade": "1급",
+      "organizer": "한국세무사회",
+      "host": "한국세무사회 자격시험",
+      "qnet": false,
+      "qnetCode": null,
+      "examType": "regular",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "응시자격 제한이 없습니다(부정행위 처분 시 2년간 응시 제한).",
+          "이론 30% + 실무 70%를 한 시험시간에 함께 봅니다."
+        ],
+        "source": "kacpta_outline"
+      },
+      "fee": {
+        "written": 30000,
+        "practical": 0,
+        "total": 30000,
+        "note": "접수수수료 30,000원 (전자결제 이용수수료 400원 별도, 자격증 발급비 6,000원)",
+        "source": "kacpta_outline",
+        "sourceLabel": "한국세무사회 시험개요"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제130회",
+            "regStart": "2027-01-01",
+            "regEnd": "2027-01-08",
+            "examStart": "2027-01-30",
+            "passDate": "2027-02-25"
+          },
+          {
+            "name": "제131회",
+            "regStart": "2027-03-04",
+            "regEnd": "2027-03-10",
+            "examStart": "2027-04-03",
+            "passDate": "2027-04-22"
+          },
+          {
+            "name": "제132회",
+            "regStart": "2027-04-29",
+            "regEnd": "2027-05-06",
+            "examStart": "2027-06-05",
+            "passDate": "2027-06-24"
+          },
+          {
+            "name": "제133회",
+            "regStart": "2027-07-01",
+            "regEnd": "2027-07-07",
+            "examStart": "2027-07-31",
+            "passDate": "2027-08-19"
+          },
+          {
+            "name": "제134회",
+            "regStart": "2027-08-26",
+            "regEnd": "2027-09-01",
+            "examStart": "2027-10-02",
+            "passDate": "2027-10-28"
+          },
+          {
+            "name": "제135회",
+            "regStart": "2027-11-04",
+            "regEnd": "2027-11-10",
+            "examStart": "2027-12-04",
+            "passDate": "2027-12-23"
+          }
+        ],
+        "note": "한국세무사회 2027년 전산세무회계 자격시험 일정 — 연 6회(130~135회)",
+        "source": "kacpta_2027",
+        "roundNote": "접수 마지막 날 18:00 마감"
+      },
+      "detailUrl": "https://license.kacpta.or.kr/web/info/info_outline.aspx",
+      "schedUrl": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx",
+      "applyUrl": "https://license.kacpta.or.kr/",
+      "sources": [
+        "kacpta_2027",
+        "kacpta_outline"
+      ]
+    },
+    {
+      "slug": "computerized-accounting-2",
+      "name": "전산회계 2급",
+      "aliases": [
+        "전산회계 2급",
+        "전산회계2급",
+        "전산회계 2 급"
+      ],
+      "kind": "국가공인 민간자격",
+      "grade": "2급",
+      "organizer": "한국세무사회",
+      "host": "한국세무사회 자격시험",
+      "qnet": false,
+      "qnetCode": null,
+      "examType": "regular",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "응시자격 제한이 없습니다(부정행위 처분 시 2년간 응시 제한).",
+          "이론 30% + 실무 70%를 한 시험시간에 함께 봅니다."
+        ],
+        "source": "kacpta_outline"
+      },
+      "fee": {
+        "written": 30000,
+        "practical": 0,
+        "total": 30000,
+        "note": "접수수수료 30,000원 (전자결제 이용수수료 400원 별도, 자격증 발급비 6,000원)",
+        "source": "kacpta_outline",
+        "sourceLabel": "한국세무사회 시험개요"
+      },
+      "schedule": {
+        "kind": "regular",
+        "rounds": [
+          {
+            "name": "제130회",
+            "regStart": "2027-01-01",
+            "regEnd": "2027-01-08",
+            "examStart": "2027-01-30",
+            "passDate": "2027-02-25"
+          },
+          {
+            "name": "제131회",
+            "regStart": "2027-03-04",
+            "regEnd": "2027-03-10",
+            "examStart": "2027-04-03",
+            "passDate": "2027-04-22"
+          },
+          {
+            "name": "제132회",
+            "regStart": "2027-04-29",
+            "regEnd": "2027-05-06",
+            "examStart": "2027-06-05",
+            "passDate": "2027-06-24"
+          },
+          {
+            "name": "제133회",
+            "regStart": "2027-07-01",
+            "regEnd": "2027-07-07",
+            "examStart": "2027-07-31",
+            "passDate": "2027-08-19"
+          },
+          {
+            "name": "제134회",
+            "regStart": "2027-08-26",
+            "regEnd": "2027-09-01",
+            "examStart": "2027-10-02",
+            "passDate": "2027-10-28"
+          },
+          {
+            "name": "제135회",
+            "regStart": "2027-11-04",
+            "regEnd": "2027-11-10",
+            "examStart": "2027-12-04",
+            "passDate": "2027-12-23"
+          }
+        ],
+        "note": "한국세무사회 2027년 전산세무회계 자격시험 일정 — 연 6회(130~135회)",
+        "source": "kacpta_2027",
+        "roundNote": "접수 마지막 날 18:00 마감"
+      },
+      "detailUrl": "https://license.kacpta.or.kr/web/info/info_outline.aspx",
+      "schedUrl": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx",
+      "applyUrl": "https://license.kacpta.or.kr/",
+      "sources": [
+        "kacpta_2027",
+        "kacpta_outline"
+      ]
+    },
+    {
+      "slug": "korean-cuisine-craftsman",
+      "name": "한식조리기능사",
+      "aliases": [
+        "한식조리기능사",
+        "한식조리 기능사",
+        "한식조리"
+      ],
+      "kind": "국가기술자격",
+      "grade": "기능사",
+      "organizer": "한국산업인력공단",
+      "host": "Q-net",
+      "qnet": true,
+      "qnetCode": "7910",
+      "examType": "always",
+      "eligibility": {
+        "summary": "제한 없음",
+        "prereqFlag": false,
+        "bullets": [
+          "기능사 등급은 학력·경력·나이 제한이 없습니다.",
+          "응시자격 서류를 제출하지 않습니다."
+        ],
+        "source": "qnet_elig_docs"
+      },
+      "fee": {
+        "written": 14500,
+        "practical": 26900,
+        "total": 41400,
+        "note": "필기·실기 각각 접수할 때 결제",
+        "source": "https://www.q-net.or.kr/rcv013.do?gSite=Q&id=rcv01306s02&jmCd=7910",
+        "sourceLabel": "Q-net 수수료조회 한식조리기능사(7910)"
+      },
+      "schedule": {
+        "kind": "always",
+        "rounds": [
+          {
+            "name": "필기 제1회",
+            "regStart": "2027-01-05",
+            "regEnd": "2027-01-06",
+            "examStart": "2027-01-11",
+            "examEnd": "2027-01-15",
+            "passNote": "CBT 시험 종료 즉시 합격 여부 확인"
+          },
+          {
+            "name": "실기 제1회",
+            "regStart": "2027-01-07",
+            "regEnd": "2027-01-08",
+            "examStart": "2027-01-18",
+            "examEnd": "2027-01-29",
+            "passDate": "2027-02-04"
+          }
+        ],
+        "note": "2027년 상시검정 14종목. 필기 36회, 실기 20회. 조리 4종목 모두 상시 시행.",
+        "source": "qnet_notice_229",
+        "roundNote": "상시검정 — 회차별 접수 10:00~18:00, 정원 차면 조기 마감"
+      },
+      "detailUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=7910",
+      "schedUrl": "https://www.q-net.or.kr/crf005.do?id=crf00503s02&jmCd=7910",
+      "applyUrl": "https://www.q-net.or.kr/",
+      "sources": [
+        "qnet_notice_195",
+        "qnet_notice_229",
+        "qnet_fee",
+        "qnet_elig_docs"
+      ]
+    }
+  ]
+}

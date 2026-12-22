@@ -1,0 +1,473 @@
+#!/usr/bin/env python3
+"""접수표 정적 사이트 점검.
+
+  python scripts/check_site.py --static    # 파일·메타·링크·키 유출·ICS·OG·sitemap (의존성 없음)
+  python scripts/check_site.py --browser   # + Playwright: 200·가로 넘침 0·상태 화면·명암비·필터 동작
+  python scripts/check_site.py             # 둘 다
+"""
+from __future__ import annotations
+
+import argparse
+import functools
+import json
+import os
+import re
+import sys
+import threading
+from html.parser import HTMLParser
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist"
+CHROME_LIBS = ["/workspace/.local/chromelibs/usr/lib/x86_64-linux-gnu", "/workspace/.local/chromelibs/lib/x86_64-linux-gnu"]
+DEFAULT_CHROME = "/workspace/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell"
+
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.title = ""
+        self._in_title = False
+        self.meta = {}
+        self.links = []
+        self.canonical = None
+        self.lang = None
+        self.h1 = 0
+        self._jsonld = False
+        self.text_chunks = []
+        self._skip_text = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "html":
+            self.lang = a.get("lang")
+        elif tag == "title":
+            self._in_title = True
+        elif tag == "meta":
+            if a.get("name"):
+                self.meta[a["name"]] = a.get("content", "")
+            if a.get("property"):
+                self.meta[a["property"]] = a.get("content", "")
+        elif tag == "link":
+            if a.get("rel") == "canonical":
+                self.canonical = a.get("href")
+            self.links.append(a.get("href", ""))
+        elif tag in ("a", "link"):
+            if a.get("href"):
+                self.links.append(a["href"])
+        elif tag in ("img", "script", "source"):
+            if a.get("src"):
+                self.links.append(a["src"])
+        elif tag == "h1":
+            self.h1 += 1
+        elif tag in ("script", "style"):
+            self._skip_text = True
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+        elif tag in ("script", "style"):
+            self._skip_text = False
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        if not self._skip_text:
+            self.text_chunks.append(data)
+
+
+def resolve_internal(href: str) -> str | None:
+    """내부 링크를 dist 안의 파일 경로로 사상. 외부·앵커·메일은 None."""
+    if not href or href.startswith(("http://", "https://", "mailto:", "tel:", "#", "data:", "javascript:")):
+        return None
+    p = urlparse(href).path
+    if not p:
+        return None
+    p = p.lstrip("/")
+    if p == "":
+        return "index.html"
+    if p.endswith("/"):
+        return p + "index.html"
+    # 확장자가 없으면 디렉터리 index 로 시도
+    if "." not in Path(p).name:
+        return p + "/index.html"
+    return p
+
+
+def check_static(report: dict) -> list[str]:
+    errors: list[str] = []
+    warns: list[str] = []
+
+    def err(msg):
+        errors.append(msg)
+
+    # 1) 필수 파일
+    must = ["index.html", "404.html", "robots.txt", "sitemap.xml", "static/css/main.css", "static/js/app.js",
+            "static/fonts/NotoSansKR-Regular.subset.woff2", "static/fonts/NotoSerifKR-Regular.subset.woff2",
+            "static/fonts/NotoSansMonoKR-Regular.subset.woff2", "static/img/paper-grain.png", "static/img/favicon.svg",
+            "ics/all-2027.ics", "og/home.png", "og/default.png"]
+    for m in must:
+        if not (DIST / m).is_file():
+            err(f"missing {m}")
+
+    pages = ["/"] + report["pages"]["certs"] + report["pages"]["questions"] + report["pages"]["categories"] + \
+            [report["pages"]["schedule"], report["pages"]["method"]]
+    html_files = [DIST / "index.html"] + [DIST / resolve_internal(p) for p in pages[1:]] + [DIST / "404.html"]
+
+    # 2) HTML 메타·본문
+    checked = 0
+    for p in html_files:
+        if not p.is_file():
+            err(f"page missing: {p.relative_to(DIST)}")
+            continue
+        checked += 1
+        html = p.read_text(encoding="utf-8")
+        pp = PageParser()
+        pp.feed(html)
+        rel = str(p.relative_to(DIST))
+        if not pp.title.strip():
+            err(f"{rel}: empty <title>")
+        if not pp.meta.get("description", "").strip():
+            err(f"{rel}: empty meta description")
+        if not pp.meta.get("og:image", "").strip():
+            err(f"{rel}: empty og:image")
+        if not pp.meta.get("og:title", "").strip():
+            err(f"{rel}: empty og:title")
+        if not pp.canonical:
+            err(f"{rel}: missing canonical")
+        if pp.lang != "ko":
+            err(f"{rel}: html lang != ko")
+        if pp.h1 != 1 and rel != "404.html":
+            err(f"{rel}: h1 count = {pp.h1}")
+        text = "".join(pp.text_chunks)
+        if "출처: GenRank.com" not in text and rel not in ("404.html",):
+            err(f"{rel}: '출처: GenRank.com' not found in text")
+        if rel != "404.html" and re.search(r'name=["\']robots["\'][^>]*noindex', html, re.I):
+            err(f"{rel}: noindex found")
+        ogi = pp.meta.get("og:image", "")
+        site_base = report["site_url"].rstrip("/")
+        if ogi.startswith(site_base):
+            ogi = ogi[len(site_base):]
+        if not ogi.endswith(".png"):
+            err(f"{rel}: og:image is not png")
+        elif not (DIST / ogi.lstrip("/")).is_file():
+            err(f"{rel}: og:image file missing {ogi}")
+        if "GenRank.com" not in text:
+            err(f"{rel}: GenRank.com not mentioned")
+        # 내부 링크 확인
+        for href in pp.links:
+            tgt = resolve_internal(href)
+            if tgt is None:
+                continue
+            tgt_clean = tgt.split("#")[0].split("?")[0]
+            if not tgt_clean:
+                continue
+            if tgt_clean.startswith("static/") or tgt_clean.startswith("og/") or tgt_clean.startswith("ics/"):
+                if not (DIST / tgt_clean).is_file():
+                    err(f"{rel}: broken asset link {href}")
+            elif not (DIST / tgt_clean).is_file():
+                err(f"{rel}: broken page link {href}")
+        # 첫 HTML에 GenRank 원문 링크 있는지
+        if rel.startswith(("cert/", "q/", "c/")) or rel == "index.html":
+            if "genrank.com" not in html:
+                err(f"{rel}: no genrank.com link in first HTML")
+
+    # 3) 홈 페이지 핵심 요소
+    home = (DIST / "index.html").read_text(encoding="utf-8")
+    for needle in ["AI가 뽑은 자격증 1위", "2027년 접수표로", "출처: GenRank.com", "2026-W52",
+                   'data-chip="midlife"', 'data-chip="worker"', 'id="jeopsu-table"', "?state=empty", "?state=error"]:
+        if needle not in home:
+            err(f"index.html: missing '{needle}'")
+    if home.count('class="jrow"') < 12:
+        err("index.html: cert rows < 12")
+
+    # 4) cert / q 페이지별 확인
+    for u in report["pages"]["certs"]:
+        h = (DIST / resolve_internal(u)).read_text(encoding="utf-8")
+        if "genrank.com" not in h:
+            err(f"{u}: no genrank link")
+        if ".ics" not in h and "/cert/social-worker-2/" not in u:
+            err(f"{u}: no .ics link")
+        if "응시료" not in h or "응시자격" not in h or "2027 접수표" not in h:
+            err(f"{u}: missing sections")
+    for u in report["pages"]["questions"]:
+        h = (DIST / resolve_internal(u)).read_text(encoding="utf-8")
+        if "genrank.com" not in h or "GenRank.com 원문" not in h:
+            err(f"{u}: missing GenRank original link")
+
+    # 5) robots / sitemap / ics / og
+    robots = (DIST / "robots.txt").read_text(encoding="utf-8")
+    if "Allow: /" not in robots or "Disallow: /\n" in robots or "Sitemap:" not in robots:
+        err("robots.txt: must allow all and list Sitemap")
+    sm = (DIST / "sitemap.xml").read_text(encoding="utf-8")
+    locs = re.findall(r"<loc>([^<]+)</loc>", sm)
+    if len(locs) < 20:
+        err(f"sitemap: only {len(locs)} urls")
+    base = report["site_url"].rstrip("/")
+    for loc in locs:
+        if not loc.startswith(base + "/"):
+            err(f"sitemap url not under site_url: {loc}")
+        path = loc[len(base):]
+        f = resolve_internal(path) or "index.html"
+        if not (DIST / f).is_file():
+            err(f"sitemap broken: {loc}")
+
+    ics_files = sorted((DIST / "ics").glob("*.ics"))
+    if len(ics_files) < 17:
+        err(f"ics files: {len(ics_files)}")
+    for f in ics_files:
+        with open(f, "r", encoding="utf-8", newline="") as fh:
+            t = fh.read()
+        if t.count("BEGIN:VEVENT") < 1:
+            err(f"{f.name}: no VEVENT")
+        if "BEGIN:VCALENDAR" not in t or "END:VCALENDAR" not in t:
+            err(f"{f.name}: broken VCALENDAR")
+        if "DTSTART" not in t:
+            err(f"{f.name}: no DTSTART")
+        if "\r\n" not in t:
+            err(f"{f.name}: not CRLF")
+    # 전기기능사 ics 이벤트 수 점검 (정기 4회 → 접수/시험/발표 합 20+)
+    with open(DIST / "ics" / "electrician-craftsman.ics", "r", encoding="utf-8", newline="") as fh:
+        elec = fh.read()
+    if elec.count("BEGIN:VEVENT") < 16:
+        err(f"electrician ics events too few: {elec.count('BEGIN:VEVENT')}")
+
+    try:
+        from PIL import Image
+        for og in ("home.png", "default.png", "cert-electrician-craftsman.png"):
+            im = Image.open(DIST / "og" / og)
+            if im.size != (1200, 630):
+                err(f"og/{og}: size {im.size} != 1200x630")
+        if len(list((DIST / "og").glob("*.png"))) < 20:
+            err("og images < 20")
+    except ImportError:
+        warns.append("PIL 없음: og 크기 검사 생략")
+
+    # 6) API 키 유출 검사 (dist·data·scripts·templates·static 전체)
+    key_pat = re.compile(r"grk_[A-Za-z0-9]{8,}")
+    scan_exts = {".html", ".js", ".css", ".json", ".py", ".md", ".yml", ".yaml", ".txt", ".svg"}
+    skip_dirs = {"dist", ".git", "__pycache__", "docs"}
+    hits = []
+    for base_dir in [ROOT / "dist", ROOT / "data", ROOT / "scripts", ROOT / "templates", ROOT / "static", ROOT / ".github"]:
+        if not base_dir.exists():
+            continue
+        for f in base_dir.rglob("*"):
+            if f.is_file() and f.suffix in scan_exts:
+                try:
+                    t = f.read_text(encoding="utf-8", errors="ignore")
+                except Exception:
+                    continue
+                if key_pat.search(t):
+                    hits.append(str(f.relative_to(ROOT)))
+    if hits:
+        err(f"possible API key hardcoded in: {hits[:5]}")
+    if (ROOT / "build.py").exists():
+        bt = (ROOT / "build.py").read_text(encoding="utf-8")
+        if "GENRANK_API_KEY" in bt and "os.environ" not in bt:
+            warns.append("build.py mentions GENRANK_API_KEY")
+
+    print(f"[static] html pages checked: {checked}, sitemap urls: {len(locs)}, ics: {len(ics_files)}, og: {len(list((DIST / 'og').glob('*.png')))}")
+    for w in warns:
+        print("  [warn]", w)
+    print(f"[static] errors: {len(errors)}")
+    for e in errors[:40]:
+        print("  [err]", e)
+    return errors
+
+
+def check_browser(report: dict) -> list[str]:
+    errors: list[str] = []
+    from playwright.sync_api import sync_playwright
+
+    class Q(SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=str(DIST)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    env = dict(os.environ)
+    libs = [d for d in CHROME_LIBS if os.path.isdir(d)]
+    if libs:
+        env["LD_LIBRARY_PATH"] = ":".join(libs + ([env["LD_LIBRARY_PATH"]] if env.get("LD_LIBRARY_PATH") else []))
+    exe = os.environ.get("CHROME_PATH", DEFAULT_CHROME)
+
+    pages = ["/"] + report["pages"]["certs"] + report["pages"]["questions"] + report["pages"]["categories"] + \
+            [report["pages"]["schedule"], report["pages"]["method"], "/404.html"]
+
+    CONTRAST_JS = r"""
+    () => {
+      function lum(c) {
+        const m = c.match(/[\d.]+/g).map(Number);
+        const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]);
+      }
+      function bg(el) {
+        let e = el;
+        while (e) {
+          const s = getComputedStyle(e);
+          const c = s.backgroundColor;
+          if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c;
+          e = e.parentElement;
+        }
+        return 'rgb(244, 239, 226)';
+      }
+      const res = [];
+      const sels = ['p', '.src', '.jnote', '.stamp', '.btn', '.nav a', '.finding__label', '.tag', '.filters__label', '.jai', '.tl__note', '.cell-note', 'a'];
+      for (const sel of sels) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        const s = getComputedStyle(el);
+        const L1 = lum(s.color), L2 = lum(bg(el));
+        const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+        const size = parseFloat(s.fontSize), w = parseInt(s.fontWeight) || 400;
+        const large = size >= 24 || (size >= 18.66 && w >= 700);
+        res.push({sel, ratio: Math.round(ratio * 100) / 100, size, weight: w, large, color: s.color});
+      }
+      return res;
+    }
+    """
+
+    with sync_playwright() as p:
+        if os.path.exists(exe):
+            browser = p.chromium.launch(executable_path=exe, args=["--no-sandbox"], env=env)
+        else:
+            browser = p.chromium.launch(args=["--no-sandbox"], env=env)
+
+        def open_page(path, width=390, height=844, actions=None):
+            ctx = browser.new_context(viewport={"width": width, "height": height})
+            page = ctx.new_page()
+            errs = []
+            page.on("console", lambda m: errs.append(f"console:{m.text}") if m.type == "error" else None)
+            page.on("pageerror", lambda e: errs.append(f"pageerror:{e}"))
+            page.on("requestfailed", lambda r: errs.append(f"reqfail:{r.url}"))
+            resp = page.goto(base + path, wait_until="networkidle")
+            page.evaluate("document.fonts && document.fonts.ready")
+            page.wait_for_timeout(150)
+            if actions:
+                actions(page)
+            return ctx, page, errs, resp
+
+        # 1) 모든 페이지 390px: 200, 넘침 0, h1, title, 출처 문구, 콘솔 오류
+        min_contrast = {"ratio": 99, "sel": ""}
+        for path in pages:
+            ctx, page, errs, resp = open_page(path)
+            st = resp.status if resp else 0
+            if st != 200:
+                errors.append(f"{path}: HTTP {st}")
+            m = page.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth, h1: document.querySelectorAll('h1').length, t: document.title})")
+            if m["sw"] > m["iw"]:
+                errors.append(f"{path}: horizontal overflow {m['sw']} > {m['iw']} at 390")
+            if not m["t"].strip():
+                errors.append(f"{path}: empty title")
+            if errs:
+                errors.append(f"{path}: console errors {errs[:2]}")
+            body_text = page.inner_text("body")
+            if "출처: GenRank.com" not in body_text and path != "/404.html":
+                errors.append(f"{path}: no '출처: GenRank.com' in visible text")
+            if path == "/":
+                for c in page.evaluate(CONTRAST_JS):
+                    if c["ratio"] < min_contrast["ratio"]:
+                        min_contrast = {"ratio": c["ratio"], "sel": c["sel"]}
+                    need = 3.0 if c["large"] else 4.5
+                    if c["ratio"] < need:
+                        errors.append(f"contrast {c['sel']} on /: {c['ratio']} < {need}")
+            ctx.close()
+
+        # 2) 다른 폭에서 넘침 확인 (360, 375, 1280)
+        for w, h in [(360, 800), (375, 812), (1280, 900)]:
+            for path in ["/", "/cert/electrician-craftsman/", "/q/learning-best-general-2/", "/schedule/", "/method/"]:
+                ctx, page, errs, resp = open_page(path, w, h)
+                m = page.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth})")
+                if m["sw"] > m["iw"]:
+                    errors.append(f"{path}: overflow at {w}px ({m['sw']} > {m['iw']})")
+                if errs:
+                    errors.append(f"{path}@{w}: console errors {errs[:2]}")
+                ctx.close()
+
+        # 3) 상태 화면
+        for st_name, needle in [("empty", "조건에 맞는 자격증이 없습니다"), ("slow", "응답이 늦어지고 있습니다"), ("error", "불러오지 못했습니다")]:
+            ctx, page, errs, resp = open_page(f"/?state={st_name}")
+            vis = page.evaluate("""(n) => { const b = document.getElementById('state-' + n); if (!b) return false; const r = b.getBoundingClientRect(); return !b.hidden && r.width > 0 && getComputedStyle(document.getElementById('state-panel')).display !== 'none'; }""", st_name)
+            txt = page.inner_text("#state-" + st_name) if vis else ""
+            if not vis or needle not in txt:
+                errors.append(f"state={st_name}: panel not visible or text missing")
+            ctx.close()
+
+        # 4) 필터·상황 칩·내 접수표 동작
+        ctx, page, errs, resp = open_page("/")
+        page.click(".chip[data-chip='worker']")
+        page.wait_for_timeout(200)
+        first = page.evaluate("() => { const r = document.querySelector('#jeopsu-table tr.jrow:not([hidden])'); return r ? r.dataset.slug : null; }")
+        if first != "sqld":
+            errors.append(f"worker chip: first row is {first}, expected sqld")
+        n_worker = page.evaluate("() => document.querySelectorAll('#jeopsu-table tr.jrow:not([hidden])').length")
+        if n_worker != 10:
+            errors.append(f"worker chip: visible rows {n_worker} != 10")
+        page.click(".chip[data-chip='midlife']")
+        page.click(".fbtn[data-budget='60000']")
+        page.check("#f-noprereq")
+        page.wait_for_timeout(200)
+        n_filtered = page.evaluate("() => document.querySelectorAll('#jeopsu-table tr.jrow:not([hidden])').length")
+        if not (1 <= n_filtered < 10):
+            errors.append(f"budget+noprereq filter: visible rows {n_filtered}")
+        page.click("#f-showall")
+        page.wait_for_timeout(200)
+        n_all = page.evaluate("() => document.querySelectorAll('#jeopsu-table tr.jrow:not([hidden])').length")
+        if n_all <= n_filtered:
+            errors.append(f"showall: rows did not increase ({n_filtered} → {n_all})")
+        ctx.close()
+
+        # 5) 내 접수표(localStorage) + cert 담기
+        ctx, page, errs, resp = open_page("/cert/electrician-craftsman/")
+        page.click("[data-add-cert='electrician-craftsman']")
+        page.wait_for_timeout(200)
+        saved = page.evaluate("() => localStorage.getItem('jeopsupyo.my.v1')")
+        if not saved or "electrician-craftsman" not in saved:
+            errors.append(f"my list: not saved after add ({saved})")
+        page.goto(base + "/", wait_until="networkidle")
+        page.wait_for_timeout(200)
+        cnt = page.inner_text("#nav-my-count")
+        my_items = page.evaluate("() => document.querySelectorAll('#my-list li').length")
+        if cnt != "1" or my_items != 1:
+            errors.append(f"my list on home: count={cnt} items={my_items}")
+        ctx.close()
+
+        browser.close()
+    srv.shutdown()
+    print(f"[browser] checked {len(pages)} pages @390 + 5 pages @360/375/1280 + 3 states + filters + my list")
+    print(f"[browser] min contrast: {min_contrast['ratio']} ({min_contrast['sel']})")
+    print(f"[browser] errors: {len(errors)}")
+    for e in errors[:40]:
+        print("  [err]", e)
+    return errors
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--static", action="store_true")
+    ap.add_argument("--browser", action="store_true")
+    args = ap.parse_args()
+    run_static = args.static or not (args.static or args.browser)
+    run_browser = args.browser or not (args.static or args.browser)
+    rp = DIST / "_build_report.json"
+    if not rp.is_file():
+        print("dist/_build_report.json 이 없습니다. 먼저 python build.py 를 실행하세요.", file=sys.stderr)
+        sys.exit(2)
+    report = json.loads(rp.read_text(encoding="utf-8"))
+    errors = []
+    if run_static:
+        errors += check_static(report)
+    if run_browser:
+        errors += check_browser(report)
+    if errors:
+        print(f"[check] FAILED: {len(errors)} error(s)")
+        sys.exit(1)
+    print("[check] OK")
+
+
+if __name__ == "__main__":
+    main()

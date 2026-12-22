@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import src, dday %}
+{% block page_key %}schedule{% endblock %}
+{% block title %}2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표{% endblock %}
+{% block description %}2027년 국가기술자격·국가전문자격·민간자격 원서접수와 시험일을 월별로 모은 접수표. 큐넷 공고 제2026-195호·제2026-229호와 시행기관 원문 확인(2026-12-22). .ics 캘린더 다운로드.{% endblock %}
+
+{% block main %}
+<article class="sched">
+  <p class="crumbs"><a href="/">접수표</a> <span aria-hidden="true">›</span> <span>2027 접수 달력</span></p>
+  <header class="q-head">
+    <p class="tags"><span class="tag tag--solid">2027 접수 달력</span><span class="tag tag--line">공식 공고 기준</span></p>
+    <h1 class="q-title">2027년, 언제 접수하나</h1>
+    <p class="q-lede">큐넷(Q-net)에서 접수하는 {{ qnet_count }}종목과 그 밖의 기관에서 접수하는 {{ other_count }}종목의 원서접수·시험·발표일을 월별로 모았습니다. 모든 날짜는 2026-12-22 KST에 공식 원문에서 확인했습니다.</p>
+    <div class="actions__row">
+      <a class="btn btn--solid" href="/ics/all-2027.ics" download="jeopsupyo-2027-all.ics">전체 일정 캘린더(.ics)</a>
+      <a class="btn" href="/ics/group-qnet-regular.ics" download="jeopsupyo-2027-qnet-regular.ics">Q-net 정기검정(.ics)</a>
+      <a class="btn" href="/ics/group-qnet-always.ics" download="jeopsupyo-2027-qnet-always.ics">Q-net 상시검정(.ics)</a>
+      <a class="btn" href="/ics/group-etc.ics" download="jeopsupyo-2027-etc.ics">국가전문·민간자격(.ics)</a>
+    </div>
+  </header>
+
+  <nav class="month-nav" aria-label="월 선택">
+    {% for m in months %}
+    <a href="#m-{{ m.num }}">{{ m.num }}월</a>
+    {% endfor %}
+  </nav>
+
+  {% for m in months %}
+  <section class="month" id="m-{{ m.num }}" aria-labelledby="m-{{ m.num }}-title">
+    <div class="month__head">
+      <h2 class="month__title" id="m-{{ m.num }}-title">2027년 {{ m.num }}월</h2>
+      <span class="month__count">{{ m.rows|length }}개 일정</span>
+    </div>
+    <ol class="tl tl--dense">
+      {% for it in m.rows %}
+      <li class="tl__item">
+        <span class="tl__date">{{ it.md }}</span>
+        <span class="tl__what"><span class="tl__step tl__step--{{ it.tone }}">{{ it.step }}</span> <a href="/cert/{{ it.cert_slug }}/"><strong>{{ it.cert_name }}</strong></a> {{ it.what }}{% if it.note %}<span class="tl__note">{{ it.note }}</span>{% endif %}</span>
+        <time class="tl__dday js-dday" datetime="{{ it.date }}" data-date="{{ it.date }}">{{ it.dday_text }}</time>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+
+  <section class="cert-sec" aria-labelledby="sched-src-title">
+    <h2 class="sec-title" id="sched-src-title">원문</h2>
+    <ul class="source-list">
+      {% for s in official_sources %}
+      <li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.label }}</a> <span class="src">확인 2026-12-22</span></li>
+      {% endfor %}
+    </ul>
+    <div class="unverified">
+      <p class="unverified__label">아직 확인하지 못한 것</p>
+      <ul>
+        {% for u in unverified_global %}<li>{{ u }}</li>{% endfor %}
+        <li>요양보호사 3~12월 월별 세부 시험일정(센터·시험일 배정)은 시행계획의 월별 기간만 반영했습니다.</li>
+        <li>컴퓨터활용능력은 지역 상공회의소별 시험 개설 일정에 따라 날짜가 다릅니다.</li>
+      </ul>
+    </div>
+  </section>
+</article>
+{% endblock %}

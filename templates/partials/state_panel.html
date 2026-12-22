@@ -1,0 +1,21 @@
+<section id="state-panel" class="state-panel" hidden aria-live="polite" aria-label="화면 상태 안내">
+  <div class="state-panel__box" id="state-empty" hidden>
+    <p class="state-panel__stamp stamp">결과 없음</p>
+    <h2>조건에 맞는 자격증이 없습니다.</h2>
+    <p>예산을 10만 원까지 넓히거나 ‘학위·교육 선행 없는 것만’을 풀어 보세요. 이번 주 AI 추천 상위 10개 안에 없는 종목은 ‘추천 밖 종목 더 보기’로 확인할 수 있습니다.</p>
+    <p><a class="btn" href="/">조건을 풀고 다시 보기</a></p>
+  </div>
+  <div class="state-panel__box" id="state-slow" hidden>
+    <p class="state-panel__stamp stamp stamp--navy">느린 응답</p>
+    <h2>응답이 늦어지고 있습니다.</h2>
+    <p>GenRank.com API가 답을 늦게 주면 서버 캐시(5분)를 거쳐 마지막 저장본 <strong>{{ gr.week_code }} ({{ gr.week_start }} 측정)</strong>을 대신 보여 드립니다. 저장된 값은 그 사이에 바뀌지 않습니다.</p>
+    <p class="state-panel__wait" id="state-slow-msg">잠시만 기다려 주세요…</p>
+    <p><button class="btn" type="button" data-state-close>저장본으로 계속 보기</button></p>
+  </div>
+  <div class="state-panel__box" id="state-error" hidden>
+    <p class="state-panel__stamp stamp">불러오기 실패</p>
+    <h2>GenRank 데이터를 불러오지 못했습니다.</h2>
+    <p>API 오류가 나면 마지막으로 저장한 <strong>{{ gr.week_code }} ({{ gr.week_start }} 측정)</strong> 값을 대신 보여 드립니다. 값은 바뀌지 않습니다. 새 측정 주 갱신은 다음 월요일 08:00에 다시 시도합니다.</p>
+    <p><button class="btn" type="button" data-state-close>저장본으로 계속 보기</button> <a class="btn btn--ghost" href="/">다시 불러오기</a></p>
+  </div>
+</section>

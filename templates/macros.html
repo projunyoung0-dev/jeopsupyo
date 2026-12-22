@@ -1,0 +1,15 @@
+{% macro src(href=None, sample=False, extra='') -%}
+<span class="src">출처: {% if href %}<a href="{{ href }}" target="_blank" rel="noopener">GenRank.com</a>{% else %}GenRank.com{% endif %}{% if sample %} <b class="sample-word">샘플</b>{% endif %}{% if extra %} {{ extra }}{% endif %}</span>
+{%- endmacro %}
+
+{% macro stamp(text, tone='') -%}
+<span class="stamp {{ tone }}">{{ text }}</span>
+{%- endmacro %}
+
+{% macro fee_figure(cert) -%}
+{% if cert.fee.total %}<span class="num">{{ won(cert.fee.total) }}</span>{% else %}<span class="num num--none">응시료 없음</span>{% endif %}
+{%- endmacro %}
+
+{% macro dday(iso, cls='') -%}
+<time class="js-dday {{ cls }}" datetime="{{ iso }}" data-date="{{ iso }}">{{ dday_text(iso) }}</time>
+{%- endmacro %}

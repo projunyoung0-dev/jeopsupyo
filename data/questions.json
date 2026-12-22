@@ -1,0 +1,71 @@
+{
+  "audiences": [
+    {
+      "key": "midlife",
+      "label": "40~50대 재취업",
+      "question_slug": "learning-best-general-2",
+      "hint": "중장년 재취업에 도움 되는 자격증",
+      "match_keywords": [
+        "중장년",
+        "재취업",
+        "40",
+        "50"
+      ],
+      "short": "중장년"
+    },
+    {
+      "key": "worker",
+      "label": "직장인 자기계발",
+      "question_slug": "learning-best-general",
+      "hint": "직장인이 따 두면 좋은 자격증",
+      "match_keywords": [
+        "직장인",
+        "따 두면",
+        "따두면"
+      ],
+      "short": "직장인"
+    }
+  ],
+  "study": [
+    {
+      "slug": "education-best-general-3",
+      "role": "study:academy",
+      "label": "자격증 학원·인강",
+      "match_keywords": [
+        "학원",
+        "인강"
+      ]
+    },
+    {
+      "slug": "education-study-best-general-3",
+      "role": "study:app",
+      "label": "자격증 기출문제 앱",
+      "match_keywords": [
+        "기출",
+        "앱"
+      ]
+    },
+    {
+      "slug": "education-certification-best-general",
+      "role": "study:public-academy",
+      "label": "공무원 및 자격증 학원",
+      "match_keywords": [
+        "공무원"
+      ]
+    }
+  ],
+  "discovery": {
+    "category_queries": [
+      "자격증",
+      "자격증 학원",
+      "자격증 기출문제",
+      "자격증 인강"
+    ],
+    "question_keywords": [
+      "자격증",
+      "재취업",
+      "직장인"
+    ],
+    "max_discovered": 8
+  }
+}

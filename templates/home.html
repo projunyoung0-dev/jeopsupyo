@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import src, stamp, fee_figure, dday %}
+{% block page_key %}home{% endblock %}
+{% block title %}접수표 — AI가 뽑은 자격증 1위, 2027년 접수표로{% endblock %}
+{% block description %}GenRank.com AI 추천 자격증 순위를 큐넷 2027년 시험 공고와 응시료에 연결한 2027 접수표. 자격증별 응시료·원서접수·응시자격과 D-day를 한 장에. 측정 {{ gr.week_code }} ({{ gr.week_start }}). 출처: GenRank.com{% endblock %}
+
+{% block main %}
+<section class="hero" aria-labelledby="hero-title">
+  <p class="kicker">2027년 1월 · 자격증 접수를 앞둔 40~50대 재취업 준비자와 직장인을 위한 한 장의 접수표</p>
+  <h1 class="hero__h1" id="hero-title">AI가 뽑은 자격증 1위,<br>2027년 접수표로.</h1>
+  <p class="hero__sub">AI는 이름만 알려 줍니다. 응시료·접수일·응시자격은 큐넷 2027 공고에서 확인했습니다.</p>
+  <div class="hero__chips" role="group" aria-label="상황 선택">
+    {% for a in audiences %}
+    <button type="button" class="chip{% if a.key == default_audience %} is-active{% endif %}" data-chip="{{ a.key }}" aria-pressed="{{ 'true' if a.key == default_audience else 'false' }}">{{ a.label }}</button>
+    {% endfor %}
+  </div>
+  <div class="now" id="now-banner">
+    <span class="stamp stamp--lg now__stamp" aria-hidden="true">{{ now_banner.stamp }}</span>
+    <div class="now__body">
+      <p class="now__label">{{ now_banner.label }}</p>
+      <p class="now__main">{{ now_banner.title }}</p>
+      <p class="now__sub">{{ now_banner.sub }} · <time class="js-dday now__dday" datetime="{{ now_banner.date }}" data-date="{{ now_banner.date }}">{{ now_banner.dday_text }}</time>{% if now_banner.href %} · <a href="{{ now_banner.href }}">{{ now_banner.link_label }}</a>{% endif %}</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="jeopsu" aria-labelledby="jeopsu-title">
+  <div class="sheet__head">
+    <h2 class="sheet__title" id="jeopsu-title">2027 접수표 <span class="sheet__title-sub" id="table-audience-label">{{ audiences[0].label }}</span></h2>
+    <p class="sheet__meta">측정 {{ gr.week_code }} ({{ gr.week_start }}) · {{ src('https://www.genrank.com/ko-kr', sample) }} · 공식 자료 확인 2026-12-22</p>
+  </div>
+
+  <div class="filters" role="group" aria-label="조건 걸러 보기">
+    <div class="filters__row">
+      <span class="filters__label">예산</span>
+      <button type="button" class="fbtn is-active" data-budget="all" aria-pressed="true">전체</button>
+      <button type="button" class="fbtn" data-budget="40000" aria-pressed="false">4만 이하</button>
+      <button type="button" class="fbtn" data-budget="60000" aria-pressed="false">6만 이하</button>
+      <button type="button" class="fbtn" data-budget="100000" aria-pressed="false">10만 이하</button>
+    </div>
+    <div class="filters__row filters__row--checks">
+      <label class="check"><input type="checkbox" id="f-noprereq"> 학위·교육 선행 없는 것만</label>
+      <label class="check"><input type="checkbox" id="f-qnet"> Q-net 국가기술자격만</label>
+      <label class="check"><input type="checkbox" id="f-jan"> 1월에 접수 시작</label>
+    </div>
+    <div class="filters__row filters__row--sort">
+      <label class="sortsel" for="f-sort">정렬
+        <select id="f-sort">
+          <option value="rank">AI 순위순</option>
+          <option value="deadline">마감 임박순</option>
+          <option value="fee">응시료 낮은순</option>
+        </select>
+      </label>
+      <button type="button" class="fbtn fbtn--more" id="f-showall" aria-pressed="false">추천 밖 {{ unranked_count }}종목 더 보기</button>
+      <output class="filters__count" id="result-count" aria-live="polite">{{ ranked_count }}종목</output>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="jeopsu" id="jeopsu-table">
+      <caption class="visually-hidden">상황별 AI 추천 순위, 공식 응시료, 다음 원서접수 일정</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="col-no">순위</th>
+          <th scope="col" class="col-cert">자격증 · 주관</th>
+          <th scope="col" class="col-fee">응시료 합계</th>
+          <th scope="col" class="col-next">다음 접수</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cert_rows %}
+        <tr class="jrow" data-slug="{{ c.slug }}"
+            data-rank-midlife="{{ c.rank_midlife or '' }}" data-rank-worker="{{ c.rank_worker or '' }}"
+            data-mention-midlife="{{ c.mention_midlife or '' }}" data-mention-worker="{{ c.mention_worker or '' }}"
+            data-fee="{{ c.fee_sort }}" data-prereq="{{ 1 if c.prereq else 0 }}" data-qnet="{{ 1 if c.qnet else 0 }}"
+            data-jan="{{ 1 if c.jan_reg else 0 }}" data-next="{{ c.next_reg.start if c.next_reg else '' }}" data-name="{{ c.name }}"
+            data-q-midlife="{{ c.genrank_q_midlife or '' }}" data-q-worker="{{ c.genrank_q_worker or '' }}">
+          <td class="jno"><span class="jrank" data-rank-for="midlife">{{ c.rank_midlife or '—' }}</span></td>
+          <td class="jcert">
+            <a class="jname" href="/cert/{{ c.slug }}/">{{ c.name }}</a>
+            <span class="jtags"><span class="tag">{{ c.kind }}</span>{% if c.grade %}<span class="tag tag--line">{{ c.grade }}</span>{% endif %}</span>
+            <span class="jnote">{{ c.shortNote or c.organizer }}</span>
+            <span class="jai">
+              {% for a in c.ai_row %}
+              <span class="jai-text" data-ai-for="{{ a.key }}"{% if a.key != default_audience %} hidden{% endif %}>{% if a.rank %}{{ a.short }} {{ a.rank }}위 · {{ a.mention_n }}/{{ a.mention_of }}곳{% else %}{{ a.short }} 추천 밖{% endif %}</span>
+              {% endfor %}
+              {{ src(c.genrank_q_midlife, sample) }}
+            </span>
+            <span class="jnext-m">
+              {% if c.next_reg %}{{ c.next_reg.label }} <time class="js-dday" datetime="{{ c.next_reg.start }}" data-date="{{ c.next_reg.start }}">{{ c.next_reg.dday_text }}</time>{% else %}2027 일정 없음{% endif %}
+            </span>
+          </td>
+          <td class="jfee">
+            <span class="jfee-num">{{ c.fee_text }}</span>
+            <span class="jfee-sub">{{ c.fee_sub }}</span>
+          </td>
+          <td class="jnext">
+            {% if c.next_reg %}
+            <span class="jnext-date">{{ c.next_reg.label }}</span>
+            <time class="js-dday jnext-dday" datetime="{{ c.next_reg.start }}" data-date="{{ c.next_reg.start }}">{{ c.next_reg.dday_text }}</time>
+            {% else %}<span class="jnext-date">일정 없음</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        <tr id="no-result-row" hidden>
+          <td colspan="4" class="no-result">
+            <strong>조건에 맞는 자격증이 없습니다.</strong> 예산을 넓히거나 ‘학위·교육 선행 없는 것만’을 풀어 보세요.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sheet__foot">응시료는 필기·실기를 한 번에 합격했을 때 내는 합계입니다(각각 접수할 때 결제). 순위는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>의 해당 질문 순위이며 품질·판매 순위가 아닙니다. {{ src('https://www.genrank.com/ko-kr', sample) }}</p>
+</section>
+
+<section class="findings" aria-labelledby="findings-title">
+  <div class="sec-head">
+    <h2 class="sec-title" id="findings-title">AI가 말해 주지 않은 것</h2>
+    <p class="sec-src">질문 2개 답변 {{ findings.audience_responses }}건 전수 · {{ src(findings.question_href, sample) }}</p>
+  </div>
+  <div class="finding-row">
+    <div class="finding">
+      <p class="finding__num"><span class="num">{{ findings.fee.n }}</span><span class="finding__of">/{{ findings.fee.of }}</span></p>
+      <p class="finding__label">‘응시료’ 낱말이 나온 AI 답변</p>
+    </div>
+    <div class="finding">
+      <p class="finding__num"><span class="num">{{ findings.registration.n }}</span><span class="finding__of">/{{ findings.registration.of }}</span></p>
+      <p class="finding__label">‘원서접수’ 낱말이 나온 AI 답변</p>
+    </div>
+    <div class="finding">
+      <p class="finding__num"><span class="num">{{ findings.eligibility.n }}</span><span class="finding__of">/{{ findings.eligibility.of }}</span></p>
+      <p class="finding__label">‘응시자격’ 낱말이 나온 AI 답변</p>
+    </div>
+    <div class="finding">
+      <p class="finding__num"><span class="num">{{ findings.organizer.n }}</span><span class="finding__of">/{{ findings.organizer.of }}</span></p>
+      <p class="finding__label">주관기관 이름이 나온 AI 답변</p>
+    </div>
+  </div>
+  <p class="findings__note">응답 원문 전체에서 정해진 낱말을 찾는 규칙으로 셉니다. 낱말이 없다고 AI가 그 내용을 전혀 모른다는 뜻은 아닙니다. <a href="/method/#rules">세는 규칙 보기</a>{% if sample %} · <b class="sample-word">샘플 데이터 기준</b>{% endif %}</p>
+  <ul class="qlinks">
+    {% for q in audience_questions %}
+    <li><a href="/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label }} · GenRank.com 질문별 순위와 답변 원문</span></li>
+    {% endfor %}
+  </ul>
+
+  <div class="finding-row finding-row--facts">
+    <div class="fact">
+      <p class="fact__label">AI 추천 1~10위 {{ findings.midlife.total }}개 가운데</p>
+      <p class="fact__big"><span class="num">{{ findings.midlife.qnet }}</span>개 Q-net 접수 · <span class="num">{{ findings.midlife.nonqnet }}</span>개 다른 기관</p>
+      <p class="fact__sub">학위·교육이 먼저인 자격 {{ findings.midlife.prereq }}개{% if findings.midlife.program %} · 자격이 아닌 프로그램 {{ findings.midlife.program }}개{% endif %}. {{ src(findings.question_href, sample) }}</p>
+    </div>
+    <div class="fact">
+      <p class="fact__label">같은 기능사인데 응시료가</p>
+      <p class="fact__big">전기기능사 실기 <span class="num">{{ won(findings.fee_gap.practical) }}</span></p>
+      <p class="fact__sub">지게차운전기능사 실기({{ won(findings.fee_gap.compare_practical) }})의 <span class="marker">{{ findings.fee_gap.ratio }}배</span> · {{ findings.fee_gap.compare2_name }} 실기({{ won(findings.fee_gap.compare2_practical) }})의 {{ findings.fee_gap.ratio2 }}배. 출처: 큐넷 종목별 수수료(2026-12-22 확인)</p>
+    </div>
+    <div class="fact">
+      <p class="fact__label">2027-01-05(화) 한 번에 열리는 접수</p>
+      <p class="fact__big">접수 시작 <span class="num">{{ findings.jan5.count }}</span>종목</p>
+      <p class="fact__sub">기능사 {{ findings.jan5.qnet_craftsman }}종목(제1회 필기: 전기·에너지관리·공조냉동기계 / 상시 필기 1회: 지게차·한식조리)과 {{ findings.jan5.others }}가 같은 날 접수를 시작합니다. 출처: 큐넷 공고 제2026-195호·제2026-229호, 삼일회계법인 시험일정</p>
+    </div>
+  </div>
+</section>
+
+<section class="timeline" aria-labelledby="timeline-title">
+  <div class="sec-head">
+    <h2 class="sec-title" id="timeline-title">다음 원서접수</h2>
+    <p class="sec-src">2027년 1월 · 공식 공고 기준 · <a href="/schedule/">전체 2027 달력 보기</a></p>
+  </div>
+  <ol class="tl">
+    {% for ev in upcoming %}
+    <li class="tl__item">
+      <span class="tl__date">{{ md(ev.date) }}</span>
+      <span class="tl__what"><strong>{{ ev.cert_name }}</strong> {{ ev.round_name }} {{ ev.label }}{% if ev.note %}<span class="tl__note">{{ ev.note }}</span>{% endif %}</span>
+      <time class="tl__dday js-dday" datetime="{{ ev.date }}" data-date="{{ ev.date }}">{{ ev.dday_text }}</time>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="my" id="my" aria-labelledby="my-title">
+  <div class="sec-head">
+    <h2 class="sec-title" id="my-title">내 접수표</h2>
+    <p class="sec-src">이 기기(localStorage)에만 저장 · 서버 전송 없음</p>
+  </div>
+  <p class="my__empty" id="my-empty">아직 담은 자격증이 없습니다. 접수표의 자격증 상세에서 [내 접수표에 담기]를 누르면 여기에 다음 접수 D-day와 응시료 합계가 쌓입니다.</p>
+  <ol class="my__list" id="my-list"></ol>
+  <div class="my__sum" id="my-sum" hidden></div>
+  <div class="my__actions">
+    <button class="btn" type="button" id="my-ics">담은 일정 캘린더(.ics)</button>
+    <button class="btn" type="button" id="my-share">접수표 이미지 저장(PNG)</button>
+    <button class="btn btn--ghost" type="button" id="my-clear">비우기</button>
+  </div>
+  <canvas id="share-canvas" width="1080" height="1350" hidden aria-hidden="true"></canvas>
+</section>
+{% endblock %}
