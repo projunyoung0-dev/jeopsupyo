@@ -863,6 +863,276 @@
     if (countEl) countEl.textContent = n0 + "/" + inputs.length;
   }
 
+  // ------------------------------------------------------------ v8: 뒤집어 세는 접수표 (접수 역산 · 놓침 경보)
+  function initReverse() {
+    var box = document.getElementById("rev");
+    if (!box) return;
+    var sel = document.getElementById("rev-cert");
+    var body = document.getElementById("rev-body");
+    if (!sel || !body) return;
+    var params = new URLSearchParams(location.search);
+    if (params.get("cert") && JEOPSU.certs[params.get("cert")] && JEOPSU.certs[params.get("cert")].rev) {
+      sel.value = params.get("cert");
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function certCtx(slug) {
+      var c = JEOPSU.certs[slug];
+      if (!c || !c.rev) return null;
+      return { c: c, r: c.rev };
+    }
+    function warnHtml(r) {
+      if (r.noteHidden) {
+        return '<b class="rev__warnk">놓침 경보</b> 이 창(' + r.windowDays + '일)을 놓치면 다음 회차는 시행기관 공고 별첨 일정에 따릅니다.';
+      }
+      var parts = (r.warn || []).map(function (w) {
+        return esc(w.label) + ' <b>' + esc(w.md) + '</b> <span class="num">' + esc(w.gap) + '</span>';
+      });
+      return '<b class="rev__warnk">놓침 경보</b> 이 창(' + r.windowDays + '일)을 놓치면 ' + parts.join(' · ');
+    }
+    function render() {
+      var it = certCtx(sel.value);
+      if (!it) return;
+      var c = it.c, r = it.r;
+      var today = kstToday();
+      var nodes = (r.nodes || []).map(function (n) {
+        return '<li class="rev__node rev__node--' + esc(n.cls) + '">' +
+          '<span class="rev__nk">' + esc(n.label) + '</span>' +
+          '<span class="rev__nd">' + esc(mdText(n.date)) + '</span>' +
+          '<time class="rev__dd js-dday" datetime="' + esc(n.date) + '" data-date="' + esc(n.date) + '">' + esc(ddayText(n.date, today)) + '</time>' +
+          '</li>';
+      }).join('');
+      var qurl = (c.genrankQ && (c.genrankQ.midlife || c.genrankQ.worker)) || c.genrankE || "";
+      var aic = c.aiCheck || { n: 0, reg_n: 0 };
+      var html = '';
+      html += '<p class="rev__now" id="rev-now"><b>' + esc(r.name) + '</b> ' + esc(r.roundLabel) +
+        ' · 접수 <time class="js-dday" datetime="' + esc(r.regStart) + '" data-date="' + esc(r.regStart) + '">' + esc(ddayText(r.regStart, today)) + '</time>' +
+        (r.ongoing ? ' <span class="rev__on">접수 중</span>' : '') + '</p>';
+      html += '<ol class="rev__tl rev__tl--' + Math.min(4, (r.nodes || []).length) + '" id="rev-tl">' + nodes + '</ol>';
+      if (r.examDate) {
+        html += '<p class="rev__back" id="rev-back">시험일 <b>' + esc(mdText(r.examDate)) + '</b>에서 뒤로 — 접수 시작 <b>−' + r.backStart + '일</b> · 접수 마감 <b>−' + r.backEnd + '일</b></p>';
+      }
+      html += '<p class="rev__warn" id="rev-warn">' + warnHtml(r) + '</p>';
+      if (aic.n) {
+        html += '<p class="rev__ai" id="rev-ai">AI 6곳 중 ‘<b>' + esc(r.name) + '</b>’라는 이름을 든 답변 ' + aic.n + '개에서 접수일을 말한 답변 <b class="num">' + aic.reg_n + '/' + aic.n + '</b> · ' +
+          '<a href="' + esc(c.url) + '">접수표</a>' + (qurl ? ' · <a href="' + esc(qurl) + '" target="_blank" rel="noopener">GenRank.com 질문 원문</a>' : '') + '</p>';
+      }
+      html += '<div class="actions__row rev__actions">' +
+        '<button class="btn btn--solid" type="button" id="rev-ics" aria-label="선택한 시험 접수 일정 달력 파일(.ics) 내려받기">이 접수 달력에 꽂기 (.ics)</button>' +
+        '<button class="btn" type="button" id="rev-png" aria-label="선택한 시험 역산 수험표 이미지 저장(PNG)">역산 수험표 PNG</button>' +
+        '</div>';
+      body.innerHTML = html;
+      var wEl = document.getElementById("rev-window");
+      if (wEl) wEl.textContent = "접수 창 " + r.windowDays + "일";
+      bindActions();
+    }
+    function bindActions() {
+      var slug = sel.value;
+      var it = certCtx(slug);
+      if (!it) return;
+      var icsBtn = document.getElementById("rev-ics");
+      if (icsBtn) icsBtn.addEventListener("click", function () {
+        downloadBlob(new Blob([buildICS([slug])], { type: "text/calendar;charset=utf-8" }), "jeopsupyo-rev-" + slug + ".ics");
+        toast(it.c.name + " 접수 일정을 .ics로 저장했습니다.");
+      });
+      var pngBtn = document.getElementById("rev-png");
+      if (pngBtn) pngBtn.addEventListener("click", function () {
+        drawShareCard([slug], "jeopsupyo-rev-" + slug + ".png", {
+          heading: it.c.name + " 접수 역산",
+          sub: "접수 창 " + it.r.windowDays + "일 · 접수 " + mdText(it.r.regStart) + "~" + mdText(it.r.regEnd) + " · 시험 " + (it.r.examDate ? mdText(it.r.examDate) : "일정 없음")
+        });
+      });
+    }
+    sel.addEventListener("change", function () {
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set("cert", sel.value);
+        history.replaceState(null, "", u.toString());
+      } catch (e) { /* noop */ }
+      render();
+    });
+    render();
+  }
+
+  // ------------------------------------------------------------ v8: /lab/ AI 답변 누락 진단기
+  function initLab() {
+    var dataEl = document.getElementById("lab-data");
+    var box = document.getElementById("lab");
+    if (!dataEl || !box) return;
+    var LAB;
+    try { LAB = JSON.parse(dataEl.textContent); } catch (e) { return; }
+    var ta = document.getElementById("lab-text");
+    var selS = document.getElementById("lab-sample");
+    var runBtn = document.getElementById("lab-run");
+    var loadBtn = document.getElementById("lab-load");
+    var clearBtn = document.getElementById("lab-clear");
+    var hint = document.getElementById("lab-hint");
+    var resBox = document.getElementById("lab-result");
+    var sumEl = document.getElementById("lab-summary");
+    var sumMore = document.getElementById("lab-summary-more");
+    var metaEl = document.getElementById("lab-result-meta");
+    var listEl = document.getElementById("lab-list");
+    var emptyEl = document.getElementById("lab-empty");
+    var run36 = document.getElementById("lab-run36");
+    var out36 = document.getElementById("lab36-out");
+    if (!ta || !selS) return;
+
+    (LAB.responses || []).forEach(function (r, i) {
+      var o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = r.model + " · " + r.qshort;
+      selS.appendChild(o);
+    });
+
+    function anyWord(text, words) {
+      var low = (text || "").toLowerCase();
+      for (var i = 0; i < (words || []).length; i++) if (low.indexOf(String(words[i]).toLowerCase()) >= 0) return true;
+      return false;
+    }
+    function amountList(text) {
+      var out = [], re = /(\d{1,3}(?:,\d{3})+|\d{2,6})\s*원/g, m;
+      while ((m = re.exec(text || ""))) out.push(Number(m[1].replace(/,/g, "")));
+      return out;
+    }
+    function findCerts(text) {
+      var found = [];
+      (LAB.certs || []).forEach(function (c) {
+        var best = -1, alias = null;
+        (c.aliases || []).forEach(function (a) {
+          var i = text.indexOf(a);
+          if (i >= 0 && (best < 0 || i < best)) { best = i; alias = a; }
+        });
+        if (best >= 0) found.push({ cert: c, pos: best, alias: alias });
+      });
+      found.sort(function (a, b) { return a.pos - b.pos; });
+      return found;
+    }
+    function scan(text) {
+      var hits = findCerts(text);
+      var rows = hits.map(function (h) {
+        var c = h.cert;
+        var from = Math.max(0, h.pos - 260), to = Math.min(text.length, h.pos + 320);
+        var win = text.slice(from, to);
+        var reg = anyWord(win, LAB.reg_words);
+        var feeWord = anyWord(win, LAB.fee_words);
+        var elig = anyWord(win, LAB.elig_words);
+        var amounts = amountList(win);
+        var official = [c.fee.written, c.fee.practical, c.fee.total].filter(function (n) { return n != null; });
+        var feeStatus = "none";
+        if (amounts.length) feeStatus = amounts.some(function (a) { return official.indexOf(a) >= 0; }) ? "match" : "mismatch";
+        else if (feeWord) feeStatus = "word";
+        return { cert: c, reg: reg, elig: elig, feeStatus: feeStatus, amounts: amounts,
+                 snippet: text.slice(Math.max(0, h.pos - 30), Math.min(text.length, h.pos + 90)).replace(/\s+/g, " ").trim() };
+      });
+      return rows;
+    }
+    function cell(k, v, sub) {
+      return '<li class="receipt__cell"><span class="receipt__k">' + k + '</span><span class="receipt__v"><b>' + v + '</b>' + (sub ? '<span class="receipt__pct">' + sub + '</span>' : '') + '</span></li>';
+    }
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function won(n) { return n == null ? "—" : Number(n).toLocaleString("ko-KR") + "원"; }
+    function render(rows, text) {
+      resBox.hidden = false;
+      var today = kstToday();
+      listEl.textContent = "";
+      sumEl.innerHTML = "";
+      if (!rows.length) {
+        metaEl.textContent = "붙여넣은 답변 " + text.length + "자";
+        emptyEl.hidden = false;
+        emptyEl.textContent = "접수표 18종목 이름을 찾지 못했습니다. 2027 접수표에 있는 자격증 이름(예: 전기기능사, 요양보호사, 컴활 2급, SQLD…)이 들어 있는 답변인지 확인해 주세요.";
+        sumMore.textContent = "";
+        return;
+      }
+      emptyEl.hidden = true;
+      var n = rows.length;
+      var regN = rows.filter(function (x) { return x.reg; }).length;
+      var feeMatch = rows.filter(function (x) { return x.feeStatus === "match"; }).length;
+      var feeBad = rows.filter(function (x) { return x.feeStatus === "mismatch"; }).length;
+      var feeWordOnly = rows.filter(function (x) { return x.feeStatus === "word"; }).length;
+      var eligN = rows.filter(function (x) { return x.elig; }).length;
+      metaEl.textContent = "붙여넣은 답변 " + text.length + "자 · 공식 접수표 18종목 대조";
+      var feeSub = [];
+      if (feeBad) feeSub.push("다름 " + feeBad);
+      if (feeWordOnly) feeSub.push("낱말만 " + feeWordOnly);
+      sumEl.innerHTML =
+        cell("① <b>접수일</b> 말한 자격증", regN + "/" + n, n - regN + "개 빠짐") +
+        cell("② <b>응시료 금액</b> 공식과 일치", feeMatch + "/" + n, feeSub.length ? feeSub.join(" · ") : "") +
+        cell("③ <b>응시료 금액</b> 다름", feeBad + "/" + n, feeBad ? "공식과 다른 금액" : "") +
+        cell("④ <b>응시자격</b> 말한 자격증", eligN + "/" + n, n - eligN + "개 빠짐");
+      var unmatched = (LAB.names || []).filter(function (nm) {
+        if (text.indexOf(nm) < 0) return false;
+        return !(LAB.certs || []).some(function (c) { return (c.aliases || []).indexOf(nm) >= 0; });
+      });
+      var more = "공식 접수표에 없는 AI 추천 이름 " + unmatched.length + "개" + (unmatched.length ? "(" + unmatched.slice(0, 5).join("·") + (unmatched.length > 5 ? " 외" : "") + ")" : "") + " · 낱말·금액 규칙 검사";
+      sumMore.textContent = more;
+      rows.forEach(function (x) {
+        var c = x.cert;
+        var li = document.createElement("li");
+        li.className = "lab-item";
+        var missed = (!x.reg ? 1 : 0) + (x.feeStatus === "match" ? 0 : 1) + (!x.elig ? 1 : 0);
+        var status = missed === 3 ? "전부 누락" : missed === 0 ? "같이 적음" : "일부 누락";
+        var cls = missed === 3 ? "" : missed === 0 ? " lab-item__status--ok" : " lab-item__status--mid";
+        var html = '<div class="lab-item__head"><a class="lab-item__name" href="' + esc(c.url) + '">' + esc(c.name) + '</a><span class="lab-item__status' + cls + '">' + status + ' (' + missed + '/3 빠짐)</span></div>';
+        html += '<div class="lab-item__chips">';
+        html += x.reg ? '<span class="lab-chip lab-chip--ok">접수일 있음</span>' : '<span class="lab-chip lab-chip--miss">접수일 없음</span>';
+        if (x.feeStatus === "match") html += '<span class="lab-chip lab-chip--ok">응시료 금액 일치</span>';
+        else if (x.feeStatus === "mismatch") html += '<span class="lab-chip lab-chip--miss">응시료 다름 — AI ' + esc(x.amounts.map(won).join("·")) + ' / 공식 ' + esc(c.feeText) + '</span>';
+        else if (x.feeStatus === "word") html += '<span class="lab-chip lab-chip--miss">응시료 낱말만 · 금액 없음</span>';
+        else html += '<span class="lab-chip lab-chip--miss">응시료 없음</span>';
+        html += x.elig ? '<span class="lab-chip lab-chip--ok">응시자격 있음</span>' : '<span class="lab-chip lab-chip--miss">응시자격 없음</span>';
+        html += '</div>';
+        var regTxt = c.nextReg ? (c.nextReg.label + " " + ddayText(c.nextReg.start, today)) : "2027 일정 없음";
+        html += '<div class="lab-item__official">공식 — 접수 <b>' + esc(regTxt) + '</b> · <b>' + esc(c.feeText) + '</b> · 응시자격 ' + esc(c.elig) + ' · ' + (c.noticeUrl ? '<a href="' + esc(c.noticeUrl) + '" target="_blank" rel="noopener">' + esc(c.officialBadge) + ' ↗</a>' : esc(c.officialBadge)) +
+          (c.genrankQ ? ' · <a href="' + esc(c.genrankQ) + '" target="_blank" rel="noopener">GenRank.com 질문 원문 ↗</a>' : '') + '</div>';
+        if (x.snippet) html += '<div class="lab-item__quote">…' + esc(x.snippet) + '…</div>';
+        li.innerHTML = html;
+        listEl.appendChild(li);
+      });
+      if (hint) { hint.textContent = "진단 끝 — 자격증 " + n + "개 인식 · 접수일 " + regN + "/" + n + " · 응시료 금액 일치 " + feeMatch + "/" + n + " · 응시자격 " + eligN + "/" + n; hint.classList.add("lab__hint--on"); }
+    }
+
+    function run() {
+      var text = (ta.value || "").trim();
+      if (text.length < 10) {
+        resBox.hidden = true;
+        if (hint) { hint.textContent = "답변을 붙여넣거나 위에서 실제 GenRank.com 응답을 불러온 뒤 [진단하기]를 눌러 주세요."; hint.classList.remove("lab__hint--on"); }
+        return;
+      }
+      render(scan(text), text);
+    }
+    runBtn.addEventListener("click", run);
+    if (loadBtn) loadBtn.addEventListener("click", function () {
+      var i = selS.value;
+      if (i === "") { toast("불러올 답변을 먼저 고르세요."); return; }
+      var r = LAB.responses[Number(i)];
+      if (!r) return;
+      ta.value = r.text;
+      if (hint) { hint.textContent = r.model + " · “" + r.qtext + "” 응답 원문을 불러왔습니다. [진단하기]를 누르세요."; hint.classList.remove("lab__hint--on"); }
+    });
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+      ta.value = ""; selS.value = ""; resBox.hidden = true;
+      if (hint) { hint.textContent = "답변을 붙여넣고 [진단하기]를 누르면 아래에 진단서가 나옵니다."; hint.classList.remove("lab__hint--on"); }
+    });
+    if (run36) run36.addEventListener("click", function () {
+      var res = LAB.responses || [];
+      var regN = 0, feeN = 0, eligN = 0;
+      res.forEach(function (r) {
+        if (anyWord(r.text, LAB.reg_words)) regN += 1;
+        if (anyWord(r.text, LAB.fee_words) && amountList(r.text).length) feeN += 1;
+        if (anyWord(r.text, LAB.elig_words)) eligN += 1;
+      });
+      var sReg = run36.getAttribute("data-reg"), sFee = run36.getAttribute("data-fee"), sElig = run36.getAttribute("data-elig");
+      var same = (String(regN) === sReg && String(feeN) === sFee && String(eligN) === sElig);
+      if (out36) out36.textContent = "원서접수 " + regN + "/" + res.length + " · 응시료 금액 " + feeN + "/" + res.length + " · 응시자격 " + eligN + "/" + res.length + (same ? " ✓ 화면 숫자와 같음" : " (화면 숫자 " + sReg + "/" + sFee + "/" + sElig + "과 다름)");
+      if (hint) { hint.textContent = "36답변 전체 진단 결과를 위에 표시했습니다 (브라우저에서 방금 센 값)."; hint.classList.remove("lab__hint--on"); }
+    });
+    run();
+  }
+
   function init() {
     initDates();
     initToday();
@@ -874,6 +1144,8 @@
     initFactcheck();
     initCopy();
     initTheme();
+    initReverse();
+    initLab();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

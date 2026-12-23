@@ -182,6 +182,71 @@ def pick_next_reg(events: list[dict], today: date):
     return None, False
 
 
+# ---------------------------------------------------------------- v8: reverse countdown & miss alarm
+def rev_of(cert: dict, today: date) -> dict | None:
+    """시험일에서 거꾸로 세는 접수 역산 + 놓침 경보 (공식 일정 이벤트에서만 계산)."""
+    ev = cert.get("events") or []
+    ts = today.isoformat()
+    regs = [e for e in ev if e["type"] == "reg"]
+    nxt, ongoing = None, False
+    for e in regs:
+        if e["start"] <= ts <= e["end"]:
+            nxt, ongoing = e, True
+            break
+    if nxt is None:
+        for e in regs:
+            if e["start"] > ts:
+                nxt = e
+                break
+    if nxt is None:
+        return None
+    exams = [e for e in ev if e["type"] == "exam" and e["start"] >= nxt["end"]]
+    exam = exams[0] if exams else None
+    passes = [e for e in ev if e["type"] == "pass" and exam and e["start"] >= exam["start"]]
+    pass_ev = passes[0] if passes else None
+    is_prac = "실기" in nxt["label"]
+    after = [e for e in regs if e["start"] > nxt["end"]]
+    next_any = after[0] if after else None
+    next_same = next((e for e in after if ("실기" in e["label"]) == is_prac), None)
+
+    def gap(e):
+        return (parse_iso(e["start"]) - parse_iso(nxt["end"])).days
+
+    rn = nxt.get("round_name") or ""
+    nodes = [dict(key="reg_start", label="접수 시작", date=nxt["start"], cls="reg"),
+             dict(key="reg_end", label="접수 마감", date=nxt["end"], cls="reg")]
+    if exam:
+        nodes.append(dict(key="exam", label=exam["label"].replace(rn + " ", "").strip() if rn else exam["label"],
+                          date=exam["start"], cls="exam"))
+    if pass_ev:
+        nodes.append(dict(key="pass", label=pass_ev["label"].replace(rn + " ", "").strip() if rn else pass_ev["label"],
+                          date=pass_ev["start"], cls="pass"))
+    window = (parse_iso(nxt["end"]) - parse_iso(nxt["start"])).days + 1
+    back_start = (parse_iso(exam["start"]) - parse_iso(nxt["start"])).days if exam else None
+    back_end = (parse_iso(exam["start"]) - parse_iso(nxt["end"])).days if exam else None
+    segs = []
+    if next_same and next_any and next_any["start"] != next_same["start"]:
+        segs.append(dict(kind="any", label=("다음 실기 접수" if is_prac else "다음 접수"), date=next_any["start"], gap=gap(next_any)))
+        segs.append(dict(kind="same", label="다음 회차 접수", date=next_same["start"], gap=gap(next_same)))
+    elif next_same:
+        segs.append(dict(kind="same", label="다음 접수", date=next_same["start"], gap=gap(next_same)))
+    elif next_any:
+        segs.append(dict(kind="any", label=("다음 실기 접수" if is_prac else "다음 접수"), date=next_any["start"], gap=gap(next_any)))
+    return dict(
+        slug=cert["slug"], name=cert["name"], roundLabel=nxt["label"], round_name=rn,
+        windowDays=window, ongoing=ongoing,
+        regStart=nxt["start"], regEnd=nxt["end"],
+        examDate=(exam["start"] if exam else None), examLabel=(exam["label"] if exam else ""),
+        passDate=(pass_ev["start"] if pass_ev else None), passLabel=(pass_ev["label"] if pass_ev else ""),
+        backStart=back_start, backEnd=back_end,
+        nodes=nodes,
+        nextSame=(dict(date=next_same["start"], label=next_same["label"], gap=gap(next_same), md=md(next_same["start"])) if next_same else None),
+        nextAny=(dict(date=next_any["start"], label=next_any["label"], gap=gap(next_any), md=md(next_any["start"])) if next_any else None),
+        warn=[dict(kind=s["kind"], label=s["label"], md=md(s["date"]), gap=f"+{s['gap']}일", date=s["date"]) for s in segs],
+        noteHidden=(next_any is None and next_same is None),
+    )
+
+
 # ---------------------------------------------------------------- rules
 def rule_hits(text: str, rule_fields: list[dict]) -> dict:
     low = (text or "").lower()
@@ -431,6 +496,7 @@ def build(site_url: str, today: date | None = None):
     for c in certs:
         ev = c["_events"]
         c["events"] = ev
+        c["rev"] = rev_of(c, today)
         nr, ongoing = pick_next_reg(ev, today)
         if nr:
             d = dday_num(nr["start"], today)
@@ -559,6 +625,52 @@ def build(site_url: str, today: date | None = None):
         c["apply_label"] = ("큐넷 원서접수 페이지 열기" if c["qnet"] else "주관처 접수 페이지 열기")
         c["jan_reg"] = any(e["type"] == "reg" and e["start"].startswith("2027-01") for e in c["events"])
         c["applyUrl"] = c.get("applyUrl", "https://www.q-net.or.kr/")
+
+    # --- v8: 역산 기본값(전기기능사)과 놓침 경보 집계 (위 이벤트에서만 계산)
+    revs = {c["slug"]: c["rev"] for c in certs if c.get("rev")}
+    rev_order = [c["slug"] for c in certs if c.get("rev")]
+    rev_default = revs.get("electrician-craftsman") or (revs[rev_order[0]] if rev_order else None)
+    h1_gap = None
+    if rev_default:
+        if rev_default.get("nextSame"):
+            h1_gap = rev_default["nextSame"]["gap"]
+        elif rev_default.get("nextAny"):
+            h1_gap = rev_default["nextAny"]["gap"]
+    narrow = sorted([r for r in revs.values()
+                     if r["windowDays"] <= 2 and cert_by_slug[r["slug"]]["examType"] != "rolling-cbt"],
+                    key=lambda r: (r["regStart"], r["name"]))
+    jan_revs = [r for r in revs.values() if r["regStart"].startswith("2027-01")]
+    ext = [r for r in jan_revs if r.get("nextSame")]
+    longest = []
+    longest_date = ""
+    if ext:
+        mx = max(r["nextSame"]["gap"] for r in ext)
+        longest = [r for r in ext if r["nextSame"]["gap"] == mx]
+        longest_date = longest[0]["nextSame"]["date"]
+    soonest_rev = []
+    soonest_gap = None
+    for r in revs.values():
+        g = r["nextSame"]["gap"] if r.get("nextSame") else (r["nextAny"]["gap"] if r.get("nextAny") else None)
+        if g is not None and (soonest_gap is None or g < soonest_gap):
+            soonest_gap = g
+    if soonest_gap is not None:
+        soonest_rev = [r for r in revs.values()
+                       if (r["nextSame"]["gap"] if r.get("nextSame") else (r["nextAny"]["gap"] if r.get("nextAny") else None)) == soonest_gap]
+    miss = dict(
+        narrow=[dict(name=r["name"], slug=r["slug"], start=r["regStart"], end=r["regEnd"], md=md_range(r["regStart"], r["regEnd"]),
+                     days=r["windowDays"]) for r in narrow],
+        narrow_n=len(narrow),
+        longest_n=len(longest),
+        longest_names=[r["name"] for r in longest],
+        longest_gap=(longest[0]["nextSame"]["gap"] if longest else None),
+        longest_date=longest_date,
+        longest_md=(md(longest_date) if longest_date else ""),
+        soonest_n=len(soonest_rev),
+        soonest_names=[r["name"] for r in soonest_rev],
+        soonest_gap=soonest_gap,
+        jan_n=len(jan_revs),
+        rev_n=len(revs),
+    )
 
     # --- process GenRank dataset
     questions = gr.get("questions", [])
@@ -1163,10 +1275,47 @@ def build(site_url: str, today: date | None = None):
                 "correctionChip": c.get("correction_chip") or "", "aiCheck": c["ai_check"],
                 "nextReg": c["next_reg"], "url": f"{base_path}/cert/{c['slug']}/", "ics": f"{base_path}/ics/{c['slug']}.ics",
                 "events": [dict(start=e["start"], end=e["end"], type=e["type"], label=e["label"]) for e in c["events"]],
+                "rev": c.get("rev"),
             } for c in certs
         },
     }
     client_json = json.dumps(client, ensure_ascii=False).replace("</", "<\\/")
+
+    # --- v8: /lab/ AI 답변 누락 진단기 데이터 (GenRank 36답변 원문 + 공식 접수표 18종목)
+    qshort = {}
+    for a in audiences_cfg:
+        qshort[a["question_slug"]] = a.get("short", a.get("label", ""))
+    for q in questions:
+        qshort.setdefault(q["slug"], q.get("role_label") or q["text"][:18])
+    lab_certs = []
+    for c in certs:
+        lab_certs.append(dict(
+            slug=c["slug"], name=c["name"], aliases=[c["name"]] + list(c.get("aliases") or []),
+            fee=dict(written=c["fee"].get("written"), practical=c["fee"].get("practical"), total=c["fee"].get("total")),
+            feeText=c["fee_text"], feeSub=c["fee_sub"], elig=c["elig"]["summary"],
+            url=f"{base_path}/cert/{c['slug']}/", noticeUrl=c["notice_url"], officialBadge=c["official_badge"],
+            nextReg=(dict(start=c["next_reg"]["start"], end=c["next_reg"]["end"], label=c["next_reg"]["label"],
+                          name=c["next_reg"]["name"], ddayText=c["next_reg"]["dday_text"]) if c["next_reg"] else None),
+            rev=c.get("rev"),
+            genrankQ=(c["genrank_q_midlife"] or c["genrank_q_worker"] or ""),
+        ))
+    lab_names = sorted({e["name"] for q in questions if q.get("audience_key") for e in q.get("entities", [])})
+    lab_responses = []
+    for q in questions:
+        for r in q.get("responses", []):
+            lab_responses.append(dict(
+                id=f"{q['slug']}|{r.get('model_name') or r.get('model_id')}",
+                model=(r.get("model_name") or r.get("model_id")),
+                qslug=q["slug"], qshort=qshort.get(q["slug"], q["slug"]), qtext=q["text"],
+                qurl=gr_q_url(q["slug"]), text=(r.get("response_text") or ""),
+            ))
+    lab = dict(certs=lab_certs, names=lab_names, responses=lab_responses,
+               reg_words=[f["patterns"] for f in rule_fields if f["key"] == "registration"][0],
+               fee_words=[f["patterns"] for f in rule_fields if f["key"] == "fee"][0],
+               elig_words=[f["patterns"] for f in rule_fields if f["key"] == "eligibility"][0])
+    lab_json = json.dumps(lab, ensure_ascii=False).replace("</", "<\\/")
+    lab36 = dict(responses=len(lab_responses), reg_word=fc["reg_word_total"], fee_claim=fc["fee_claim_answers"],
+                 elig_word=fc["elig_word_total"])
 
     # --- Jinja env
     env = Environment(loader=FileSystemLoader(str(TEMPLATES)), autoescape=select_autoescape(["html", "xml"]))
@@ -1193,13 +1342,14 @@ def build(site_url: str, today: date | None = None):
         site={"name": SITE_NAME, "tagline": TAGLINE, "url": site_url}, bp=base_path,
         gr=gr, sample=sample, today=today, today_long=f"{today.year}. {today.month}. {today.day}.({WEEKDAYS[today.weekday()]})",
         client_json=client_json, sources_count=len(SRC), fc=fc, headline=headline,
+        rev_default=rev_default, h1_gap=h1_gap, miss=miss,
     )
 
     # --- OG images
     og_home = "/og/home.png"
-    make_og(DIST / "og" / "home.png", "AI 6곳이 추천한 자격증, 현실에서 따져 보니",
-            "‘원서접수’ 말한 답변 0/36 (0%) · 응시료 금액 1/36 (2.8%) · 공식 공고 23건 원서접수 90건",
-            "‘접수일’을 말한 답변 0/36", "GenRank.com 6모델 36답변 × 큐넷·국시원 2027 공고 23건 · 3번 누르면 수험표 PNG·.ics", "반전", sample=sample)
+    make_og(DIST / "og" / "home.png", "접수일을 놓치면, 다음 회차 접수는 +66일 뒤",
+            "시험일에서 거꾸로 세는 2027 자격증 접수표 · AI 6곳이 접수일 말한 답변 0/36 · AI 답변 누락 진단기",
+            "전기기능사 1.5~1.8 접수 창 4일 → 놓치면 다음 회차 3.15 +66일", "GenRank.com 6모델 36답변 × 공식 공고 23건 · 출처: GenRank.com", "역산", sample=sample)
     make_og(DIST / "og" / "default.png", "접수표", "AI가 놓친 시험 일정, 2027 수험표로.",
             "응시료 · 원서접수 · 응시자격", "GenRank.com AI 추천 × 2027 공식 시험 공고", "2027", sample=sample)
     make_og(DIST / "og" / "factcheck.png", "AI 6곳 성적표",
@@ -1242,6 +1392,9 @@ def build(site_url: str, today: date | None = None):
     make_og(DIST / "og" / "404.png", "404 — 페이지를 찾을 수 없습니다",
             "주소를 다시 확인하거나 접수표 홈으로 돌아가세요.", "접수표 홈으로",
             "2027 자격증 접수표", "404", sample=sample)
+    make_og(DIST / "og" / "lab.png", "AI 답변 누락 진단기",
+            "AI에게 받은 자격증 추천 답변을 붙여넣으면 접수일·응시료·응시자격 빠진 것만 찍어 냅니다",
+            "실제 36답변: 원서접수 0/36 · 응시료 금액 1/36", "GenRank.com API v2 응답 원문 36답변 × 공식 공고 23건 · 내 브라우저에서만 검사", "진단", sample=sample)
 
     # --- ICS
     ics_all = make_ics(all_events, "접수표 2027 — 전체 일정", site_url)
@@ -1332,13 +1485,16 @@ def build(site_url: str, today: date | None = None):
 
     # --- render: home
     audience_questions = [q for q in questions_sorted if q.get("audience_key")]
+    rev_default_cert = next((c for c in certs if rev_default and c["slug"] == rev_default["slug"]), None)
+    rev_options = [dict(slug=s, name=revs[s]["name"]) for s in rev_order]
     home_ctx = dict(base_ctx,
         canonical=f"{site_url}/", og_image=og_home,
         audiences=audiences, default_audience=default_audience,
         builder_default=builder_default,
         audience_questions=audience_questions,
         cert_rows=cert_rows, ranked_count=ranked_count, unranked_count=unranked_count,
-        now_banner=now_banner, upcoming=upcoming, findings=findings)
+        now_banner=now_banner, upcoming=upcoming, findings=findings,
+        rev_options=rev_options, rev_default_cert=rev_default_cert)
     render("home.html", "index.html", home_ctx)
 
     # --- render: cert pages
@@ -1483,11 +1639,14 @@ def build(site_url: str, today: date | None = None):
 
     # --- render: 404
     render("404.html", "404.html", dict(base_ctx, canonical=f"{site_url}/404.html", og_image="/og/404.png"))
+    # --- render: lab (v8 AI 답변 누락 진단기)
+    render("lab.html", "lab/index.html", dict(base_ctx, canonical=f"{site_url}/lab/", og_image="/og/lab.png",
+        lab_json=lab_json, lab36=lab36, lab_names=lab_names, lab_response_n=len(lab_responses)))
 
     # --- robots.txt & sitemap.xml
     (DIST / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n\nSitemap: " + site_url + "/sitemap.xml\n", encoding="utf-8")
-    urls = [("/", 1.0), ("/factcheck/", 0.9), ("/findings/", 0.9), ("/data/", 0.5), ("/schedule/", 0.8), ("/method/", 0.8)]
+    urls = [("/", 1.0), ("/factcheck/", 0.9), ("/findings/", 0.9), ("/lab/", 0.9), ("/data/", 0.5), ("/schedule/", 0.8), ("/method/", 0.8)]
     urls += [(f"/q/{q['slug']}/", 0.8) for q in questions_sorted]
     urls += [(f"/c/{c['key']}/", 0.6) for c in categories]
     urls += [(f"/cert/{c['slug']}/", 0.7) for c in certs]
@@ -1504,7 +1663,7 @@ def build(site_url: str, today: date | None = None):
                    questions=[f"/q/{q['slug']}/" for q in questions_sorted],
                    categories=[f"/c/{c['key']}/" for c in categories],
                    schedule="/schedule/", method="/method/", factcheck="/factcheck/",
-                   findings="/findings/", data="/data/", notfound="/404.html"),
+                   findings="/findings/", data="/data/", lab="/lab/", notfound="/404.html"),
         counts=dict(certs=len(certs), questions=len(questions), responses=len(all_responses),
                     events=len(all_events), og=len(certs) + 4),
     )

@@ -48,6 +48,13 @@ SHOTS = [
     # name, path, width, height, full_page, actions
     ("m390-home", "/", 390, 844, False, []),
     ("m390-home-full", "/", 390, 844, True, []),
+    ("m390-home-careworker", "/?cert=care-worker", 390, 844, False, []),
+    ("m390-home-rev", "/?cert=electrician-craftsman", 390, 844, True, [("select", "#rev-cert=care-worker")]),
+    ("m390-lab", "/lab/", 390, 844, False, []),
+    ("m390-lab-full", "/lab/", 390, 844, True, []),
+    ("m390-lab-result", "/lab/", 390, 844, True, [("select", "#lab-sample=0"), ("click", "#lab-load"), ("click", "#lab-run")]),
+    ("d1280x720-lab", "/lab/", 1280, 720, False, []),
+    ("d1280-lab-full", "/lab/", 1280, 900, True, []),
     ("m390-home-builder", "/?aud=worker&budget=60000&nopreq=1", 390, 844, False, []),
     ("m390-home-archive", "/#archive", 390, 844, False, []),
     ("m390-home-worker", "/", 390, 844, False, [("click", ".chip[data-chip='worker']")]),
@@ -119,6 +126,9 @@ def main():
                     page.click(sel)
                 elif act == "check":
                     page.check(sel)
+                elif act == "select":
+                    s, v = sel.split("=", 1)
+                    page.select_option(s, v)
                 page.wait_for_timeout(250)
             page.screenshot(path=str(out / f"{name}.png"), full_page=full)
             metrics = page.evaluate("""() => ({

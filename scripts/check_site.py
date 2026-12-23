@@ -116,8 +116,8 @@ def check_static(report: dict) -> list[str]:
     must = ["index.html", "404.html", "robots.txt", "sitemap.xml", "static/css/main.css", "static/js/app.js",
             "static/fonts/NotoSansKR-Regular.subset.woff2", "static/fonts/NotoSerifKR-Regular.subset.woff2",
             "static/fonts/NotoSansMonoKR-Regular.subset.woff2", "static/img/paper-grain.png", "static/img/favicon.svg",
-            "ics/all-2027.ics", "og/home.png", "og/default.png", "og/factcheck.png", "og/findings.png",
-            "factcheck/index.html", "findings/index.html", "data/index.html",
+            "ics/all-2027.ics", "og/home.png", "og/default.png", "og/factcheck.png", "og/findings.png", "og/lab.png",
+            "factcheck/index.html", "findings/index.html", "data/index.html", "lab/index.html",
             "data/factcheck.json", "data/claims.csv", "data/model-scorecard.csv", "data/findings.json", "data/findings.csv"]
     for m in must:
         if not (DIST / m).is_file():
@@ -125,7 +125,7 @@ def check_static(report: dict) -> list[str]:
 
     pages = ["/"] + report["pages"]["certs"] + report["pages"]["questions"] + report["pages"]["categories"] + \
             [report["pages"]["schedule"], report["pages"]["method"], report["pages"]["factcheck"],
-             report["pages"]["findings"], report["pages"]["data"]]
+             report["pages"]["findings"], report["pages"]["data"], report["pages"]["lab"]]
     html_files = [DIST / "index.html"] + [DIST / resolve_internal(p) for p in pages[1:]] + [DIST / "404.html"]
 
     # 2) HTML 메타·본문
@@ -205,34 +205,50 @@ def check_static(report: dict) -> list[str]:
             if "genrank.com" not in html:
                 err(f"{rel}: no genrank.com link in first HTML")
 
-    # 3) 홈 페이지 핵심 요소 (v7: 반전 헤드라인 → 팩트체크 영수증 → 3단 행동 흐름 → 반전 팩트 → 아래쪽 상세 접수표)
+    # 3) 홈 페이지 핵심 요소 (v8: 접수 역산 헤드라인 → 뒤집어 세는 접수표 → 팩트체크 영수증 → 3단 행동 흐름 → 반전 팩트 → 아래쪽 상세 접수표)
     home = (DIST / "index.html").read_text(encoding="utf-8")
-    for needle in ["AI가 놓친", "AI 6곳이 추천한 자격증 이름", "‘접수일’을 말한 답변은", "3번 누르면, 내 2027 수험표 PNG·달력(.ics)", "D-day", "출처: GenRank.com", "2026-W52",
+    for needle in ["AI가 놓친", "시험일에서 거꾸로 세는 2027 자격증 접수표", "‘접수일’을 말한 답변은", "3번 누르면, 내 2027 수험표 PNG·달력(.ics)", "D-day", "출처: GenRank.com", "2026-W52",
                    "0/36", "(0%)", "1/36", "(2.8%)", "/46", "(8.7%)", "재취업 3/25", "직장인 1/30", "3/25", "1/30",
                    "4.7배", "106,200", "22,600", "5.1배", "11종목", "6종목", "90건", "43일", "17종목", "(37%)",
                    "240→320시간", "2024년 시행 개정", "정정 기록",
                    'data-chip="midlife"', 'data-chip="worker"', 'id="jeopsu-table"', "?state=empty", "?state=error",
                    "팩트체크 영수증", 'id="suheom"', 'id="b-noprereq"', 'id="suheom-png"', 'id="suheom-ics"',
                    'id="return-reason"', "다시 찾아올 이유", "매주 월요일 08:00 KST", "VALARM",
-                   "여는 순간", "퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일·응시료가 안 나와 큐넷을 열기 직전에 엽니다.",
-                   "새 측정 주 자동 갱신", "2027-01-05(", "회차별 원서접수 개시일마다 내 수험표·달력(.ics)을 다시 받으러 돌아옵니다",
+                   "여는 순간", "퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일이 안 나와 학원에 등록하기 전에 엽니다.",
+                   "새 측정 주 자동 갱신", "2027-01-05(", "회차별 원서접수 개시일마다 내 접수 역산·수험표·달력(.ics)을 다시 받으러 돌아옵니다",
                    "AI 6곳 모두 접수일 미표기", "2024 개정 320시간 정정", "공식 원문 대조 · 국시원 제2026-127호",
                    "공식 원문 대조 · 큐넷 제2026-195호", "공식 원문 대조 · 큐넷 제2026-229호",
-                   "AI 접수일 0/6", "AI 접수일 0/5", "GenRank /ko-kr/q/", "id=\"suheom-today\"", "오늘", "접수 가능", "다음 접수", "1.1(금)", "전산회계 1·2급", "D-9",
+                   "AI 접수일 0/6", "AI 접수일 0/5", "GenRank /ko-kr/q/", "id=\"suheom-today\"", "오늘", "접수 가능", "다음 접수", "1.1(금)", "전산회계 1·2급",
                    "id=\"checklist\"", "접수 체크리스트", "data-check=\"elig\"", "receipt__links", "genrank.com/ko-kr/c/activities-learning",
                    "아래쪽 상세 접수표", "2027 공식 접수표 · AI 대조 아카이브", 'id="archive"',
                    'aria-label="수험표 이미지 저장(PNG)"', 'aria-label="캘린더 파일(.ics) 내려받기"',
-                   "genrank.com/ko-kr/q/", "genrank.com/ko-kr/e/", "genrank.com/ko-kr/c/", "class=\"urlpath\""]:
+                   "genrank.com/ko-kr/q/", "genrank.com/ko-kr/e/", "genrank.com/ko-kr/c/", "class=\"urlpath\"",
+                   # v8: 뒤집어 세는 접수표(접수 역산·놓침 경보) · AI 답변 누락 진단기 진입
+                   'id="rev"', 'id="rev-cert"', 'id="rev-tl"', 'id="rev-back"', 'id="rev-warn"', "놓침 경보",
+                   'id="rev-ics"', 'id="rev-png"', 'aria-label="선택한 시험 접수 일정 달력 파일(.ics) 내려받기"',
+                   "뒤집어 세는 접수표", "다음 회차 접수", "이 창(", "접수 창 ", "시험일 ", "에서 뒤로",
+                   "단 2일", "1월에 접수하는", "놓치면 가장 오래 기다리는 회차", "AI 답변 누락 진단기",
+                   'href="' + base_path + '/lab/"']:
         if needle not in home:
             err(f"index.html: missing '{needle}'")
-    # v4: 영수증(첫 화면 주인공) → 수험표 발급기 → (발견) → 아래쪽 상세 접수표 순서
-    pos_receipt, pos_maker = home.find('id="receipt"'), home.find('id="maker"')
+    for pat in [r'hero__mark">\+\d+일', r'D-\d+', r'−\d+일', r'접수 창 \d+일']:
+        if not re.search(pat, home):
+            err(f"index.html: missing pattern '{pat}'")
+    # v8: 접수 역산 카드(#rev) → 영수증 → 다시 찾아올 이유 → 수험표 발급기 → (발견) → 아래쪽 상세 접수표
+    pos_rev, pos_receipt = home.find('id="rev"'), home.find('id="receipt"')
+    pos_ret, pos_maker = home.find('id="return-reason"'), home.find('id="maker"')
     pos_findings, pos_archive = home.find('id="findings-title"'), home.find('id="archive"')
-    if not (0 <= pos_receipt < pos_maker < pos_findings < pos_archive):
-        err(f"index.html: section order receipt({pos_receipt}) < maker({pos_maker}) < findings({pos_findings}) < archive({pos_archive})")
+    if not (0 <= pos_rev < pos_receipt < pos_ret < pos_maker < pos_findings < pos_archive):
+        err(f"index.html: section order rev({pos_rev}) < receipt({pos_receipt}) < return({pos_ret}) < maker({pos_maker}) < findings({pos_findings}) < archive({pos_archive})")
+    # v8: 서버 렌더 기본 역산 타임라인(전기기능사): 노드 4개 + 놓침 경보 + AI 접수일 0/6
+    rev_html = home[pos_rev:pos_receipt] if 0 <= pos_rev < pos_receipt else ""
+    if rev_html.count('class="rev__node ') < 4:
+        err(f"index.html: server-rendered reverse timeline nodes < 4 ({rev_html.count('class=\"rev__node ')}) ")
+    if "다음 회차 접수" not in rev_html or "AI 6곳 중" not in rev_html:
+        err("index.html: reverse card missing next-round warning / AI 0/6 line")
     # v4: 첫 HTML(자바스크립트 실행 전)에 기본 조건 수험표 결과가 이미 3종목 렌더되어 있어야 한다
     br = home.find('id="suheom"')
-    br_end = home.find("id=\"return-reason\"", br) if br >= 0 else -1
+    br_end = home.find('id="now-banner"', br) if br >= 0 else -1
     builder_html = home[br:br_end] if br >= 0 and br_end > br else ""
     if builder_html.count('class="suheom__item"') < 3:
         err(f"index.html: server-rendered builder items < 3 ({builder_html.count('class=\"suheom__item\"')})")
@@ -252,12 +268,16 @@ def check_static(report: dict) -> list[str]:
     # 3-3) 빈말 표현 0건 (v4) — templates·static·build.py·README·dist HTML
     banned = [r"한눈에", r"인사이트(?!온)", r"스마트한", r"AI\s*기반", r"간편하게", r"손쉽게", r"스마트하게"]
     banned_hits = []
+    data_script = re.compile(r'<script[^>]+type=["\']application/json["\'][^>]*>.*?</script>', re.S)
     scan = [ROOT / "README.md", ROOT / "build.py"] + sorted((ROOT / "templates").rglob("*.html")) + \
            sorted((ROOT / "static").rglob("*.css")) + sorted((ROOT / "static").rglob("*.js")) + sorted(DIST.rglob("*.html"))
     for f in scan:
         if not f.is_file():
             continue
         t = f.read_text(encoding="utf-8", errors="ignore")
+        if f.suffix == ".html" and str(f).startswith(str(DIST)):
+            # 내려받은 API 응답 원문(JSON script)은 화면 문구가 아니므로 검사에서 제외한다
+            t = data_script.sub("", t)
         for pat in banned:
             for m in re.finditer(pat, t):
                 banned_hits.append(f"{f.relative_to(ROOT)}:{m.group(0)}")
@@ -282,7 +302,8 @@ def check_static(report: dict) -> list[str]:
                    "?state=empty", "?state=slow", "?state=error",
                    "docs/shots/m390-state-empty.png", "docs/shots/m390-state-slow.png", "docs/shots/m390-state-error.png",
                    "github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/m390-home.png",
-                   "github.com/projunyoung0-dev/jeopsupyo/blob/main/.github/workflows/sync-genrank.yml", "2026-12-20"]:
+                   "github.com/projunyoung0-dev/jeopsupyo/blob/main/.github/workflows/sync-genrank.yml", "2026-12-20",
+                   "뒤집어 세는 접수표", "놓침 경보", "AI 답변 누락 진단기", "/lab/", "+66일", "접수 창이 단 **2일**"]:
         if needle not in top40:
             readme_missing.append(needle)
             err(f"README.md top40: missing '{needle}'")
@@ -328,6 +349,27 @@ def check_static(report: dict) -> list[str]:
     for needle in ["발견 1", "발견 5", "data-copy-target=", "genrank.com/ko-kr/q/", "/data/findings.json"]:
         if needle not in fd_html:
             err(f"findings: missing '{needle}'")
+    # v8: /lab/ AI 답변 누락 진단기
+    lab_html = (DIST / "lab" / "index.html").read_text(encoding="utf-8")
+    for needle in ["AI 답변 누락 진단기", 'id="lab-text"', 'id="lab-run"', 'id="lab-load"', 'id="lab-run36"',
+                   'id="lab-data"', 'id="lab-result"', 'id="lab-summary"', 'id="lab-list"',
+                   "36답변", "genrank.com/ko-kr/q/", "공식 접수표", "브라우저", "출처: GenRank.com",
+                   "원서접수", "응시료", "응시자격"]:
+        if needle not in lab_html:
+            err(f"lab: missing '{needle}'")
+    if 'id="lab-data"' in lab_html:
+        m_lab = re.search(r'<script id="lab-data" type="application/json">(.*?)</script>', lab_html, re.S)
+        if not m_lab:
+            err("lab: lab-data JSON script not found")
+        else:
+            try:
+                lj = json.loads(m_lab.group(1).replace("<\\/", "</"))
+                if len(lj.get("certs", [])) < 18 or len(lj.get("responses", [])) != 36:
+                    err(f"lab: lab-data certs {len(lj.get('certs', []))} / responses {len(lj.get('responses', []))}")
+            except Exception as e:
+                err(f"lab: lab-data JSON parse failed {e}")
+    if lab_html.count("genrank.com") < 5:
+        err(f"lab: genrank.com links too few ({lab_html.count('genrank.com')})")
     for f in ("factcheck.json", "claims.csv", "model-scorecard.csv", "findings.json", "findings.csv"):
         if not (DIST / "data" / f).is_file() or (DIST / "data" / f).stat().st_size < 200:
             err(f"data/{f}: missing or tiny")
@@ -507,7 +549,7 @@ def check_browser(report: dict) -> list[str]:
 
     pages = ["/"] + report["pages"]["certs"] + report["pages"]["questions"] + report["pages"]["categories"] + \
             [report["pages"]["schedule"], report["pages"]["method"], report["pages"]["factcheck"],
-             report["pages"]["findings"], report["pages"]["data"], "/404.html"]
+             report["pages"]["findings"], report["pages"]["data"], report["pages"]["lab"], "/404.html"]
 
     CONTRAST_JS = r"""
     () => {
@@ -592,7 +634,7 @@ def check_browser(report: dict) -> list[str]:
         # 2) 다른 폭에서 넘침 확인 (360, 375, 1280)
         for w, h in [(360, 800), (375, 812), (1280, 900)]:
             for path in ["/", "/cert/electrician-craftsman/", "/q/learning-best-general-2/", "/schedule/", "/method/",
-                         "/factcheck/", "/findings/", "/data/"]:
+                         "/factcheck/", "/findings/", "/data/", "/lab/"]:
                 ctx, page, errs, resp = open_page(path, w, h)
                 m = page.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth})")
                 if m["sw"] > m["iw"]:
@@ -660,6 +702,12 @@ def check_browser(report: dict) -> list[str]:
           const rect = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {top: Math.round(r.top + window.scrollY), bottom: Math.round(r.bottom + window.scrollY), x: Math.round(r.x), w: Math.round(r.width), h: Math.round(r.height)}; };
           return {
             vh,
+            h1: rect('.hero__h1'),
+            rev: rect('#rev'),
+            revSel: rect('#rev-cert'),
+            revTl: rect('#rev-tl'),
+            revWarn: rect('#rev-warn'),
+            revPng: rect('#rev-png'), revIcs: rect('#rev-ics'),
             receipt: rect('#receipt'),
             today: rect('#suheom-today'),
             first: rect('#suheom-list .suheom__name'),
@@ -673,37 +721,46 @@ def check_browser(report: dict) -> list[str]:
             when: document.querySelector('.hero__when') ? document.querySelector('.hero__when').textContent : null
           };
         }""")
-        for key in ("receipt", "today", "first", "badge", "dday", "total", "png", "ics"):
+        for key in ("rev", "revSel", "revTl", "revWarn", "revPng", "revIcs", "receipt"):
             box = fold.get(key)
             if not box or box["top"] < 0 or box["bottom"] > fold["vh"]:
-                errors.append(f"builder: {key} not visible in first 390x844 screen ({box})")
-        print("[browser] 390x844 fold:", {k: fold[k] for k in ("receipt", "today", "first", "badge", "total", "png", "ics", "ret", "retNow")})
+                errors.append(f"fold: {key} not visible in first 390x844 screen ({box})")
+        print("[browser] 390x844 fold:", {k: fold[k] for k in ("h1", "rev", "revSel", "revTl", "revWarn", "revPng", "receipt", "ret", "retNow")})
         rn = fold.get("retNow")
         if not rn or rn["top"] < 0 or rn["bottom"] > fold["vh"]:
-            errors.append(f"builder: '다시 찾아올 이유' line not visible in first 390x844 screen ({rn})")
+            errors.append(f"fold: '다시 찾아올 이유' line not visible in first 390x844 screen ({rn})")
         if fold.get("when") != "여는 순간":
             errors.append(f"hero: missing '여는 순간' label under h1 ({fold.get('when')})")
+        rt, rc = fold.get("ret"), fold.get("receipt")
+        if not rt or not rc or rt["top"] - rc["bottom"] > 24:
+            errors.append(f"fold: '다시 찾아올 이유' not right below the receipt ({rt}, {rc})")
+        if fold["ret"]["top"] > fold["vh"] + 40:
+            errors.append(f"fold: '다시 찾아올 이유' not near the first screen ({fold.get('ret')})")
         if not fold.get("emptyHidden"):
             errors.append("builder: empty message visible on default state")
-        if not fold.get("ret") or fold["ret"]["top"] > fold["vh"] + 40:
-            errors.append(f"builder: '다시 찾아올 이유' not right below result card ({fold.get('ret')})")
         first_name = page.evaluate("() => { const a = document.querySelector('#suheom-list .suheom__name'); return a ? a.textContent : null; }")
         if not first_name:
             errors.append("builder: no first name")
+        ctx.close()
+
+        # 6-1) v8: 수험표 발급기(첫 화면 바로 아래 섹션) — 예산·선행·상황 칩 → top 3 갱신, 배지·칩·GenRank 링크 유지
+        ctx, page, errs, resp = open_page("/")
+        n_top = page.evaluate("() => document.querySelectorAll('#suheom-list li').length")
+        if n_top != 3:
+            errors.append(f"builder: default top items {n_top} != 3")
+        if page.is_hidden("#suheom-png") or page.is_hidden("#suheom-ics") or page.is_hidden("#suheom-print"):
+            errors.append("builder: action buttons hidden")
         page.click(".bchip[data-budget='60000']")
         page.check("#b-noprereq")
         page.wait_for_timeout(200)
         names = page.evaluate("() => Array.from(document.querySelectorAll('#suheom-list .suheom__name')).map(a => a.textContent)")
         if not names:
             errors.append("builder: empty after budget+noprereq")
-        if page.is_hidden("#suheom-png") or page.is_hidden("#suheom-ics") or page.is_hidden("#suheom-print"):
-            errors.append("builder: action buttons hidden")
         page.click(".chip[data-chip='worker']")
         page.wait_for_timeout(200)
         w_first = page.evaluate("() => { const a = document.querySelector('#suheom-list .suheom__name'); return a ? a.textContent : null; }")
         if not w_first:
             errors.append("builder: worker chip cleared list")
-        # v4: JS 재렌더 후에도 공식 원문 대조 배지 · AI가 빠뜨린 항목 칩 · GenRank 링크 유지
         w_badges = page.evaluate("() => document.querySelectorAll('#suheom-list .suheom__badge').length")
         w_chips = page.evaluate("() => document.querySelectorAll('#suheom-list .omit-chip').length")
         w_gr = page.evaluate("() => document.querySelectorAll('#suheom-list .suheom__gr').length")
@@ -744,6 +801,81 @@ def check_browser(report: dict) -> list[str]:
             errors.append(f"factcheck: Naver AI Tab filter shows {vis2} claims (expect 3)")
         if errs:
             errors.append(f"factcheck: console errors {errs[:2]}")
+        ctx.close()
+
+        # 7-2) v8 접수 역산 카드: 시험 변경 → 타임라인·놓침 경보·AI 0/N 갱신, .ics 다운로드
+        ctx, page, errs, resp = open_page("/")
+        opt_n = page.evaluate("() => document.querySelectorAll('#rev-cert option').length")
+        if opt_n < 15:
+            errors.append(f"reverse: cert options {opt_n} < 15")
+        t0 = page.inner_text("#rev")
+        if "놓침 경보" not in t0 or "시험일" not in t0:
+            errors.append("reverse: default card missing warning/back-count line")
+        page.select_option("#rev-cert", "care-worker")
+        page.wait_for_timeout(200)
+        t1 = page.inner_text("#rev")
+        if "요양보호사" not in t1 or t1 == t0:
+            errors.append("reverse: select care-worker did not update card")
+        if page.evaluate("() => document.querySelectorAll('#rev-tl .rev__node').length") < 3:
+            errors.append("reverse: timeline nodes < 3 after change")
+        if "놓침 경보" not in t1:
+            errors.append("reverse: warning missing after change")
+        page.select_option("#rev-cert", "social-worker-2") if page.evaluate("() => !!document.querySelector('#rev-cert option[value=\"social-worker-2\"]')") else None
+        page.wait_for_timeout(150)
+        page.select_option("#rev-cert", "electrician-craftsman")
+        page.wait_for_timeout(150)
+        if "+66일" not in page.inner_text("#rev"):
+            errors.append("reverse: electrician back to default missing +66일")
+        try:
+            with page.expect_download(timeout=4000) as dl:
+                page.click("#rev-ics")
+            if not dl.value.suggested_filename.endswith(".ics"):
+                errors.append(f"reverse: ics filename {dl.value.suggested_filename}")
+        except Exception as e:
+            errors.append(f"reverse: ics download failed {e}")
+        if errs:
+            errors.append(f"reverse: console errors {errs[:2]}")
+        ctx.close()
+
+        # 7-3) v8 /lab/ AI 답변 누락 진단기: 36답변 불러오기 → 진단서 → 36답변 전체 재집계
+        ctx, page, errs, resp = open_page("/lab/")
+        o_n = page.evaluate("() => document.querySelectorAll('#lab-sample option').length")
+        if o_n != 37:
+            errors.append(f"lab: sample options {o_n} != 37 (36 responses + placeholder)")
+        page.select_option("#lab-sample", "0")
+        page.click("#lab-load")
+        page.wait_for_timeout(120)
+        if len(page.input_value("#lab-text")) < 100:
+            errors.append("lab: sample answer not loaded into textarea")
+        page.click("#lab-run")
+        page.wait_for_timeout(200)
+        if page.evaluate("() => document.getElementById('lab-result').hidden"):
+            errors.append("lab: result hidden after run")
+        n_items = page.evaluate("() => document.querySelectorAll('#lab-list .lab-item').length")
+        if n_items < 1:
+            errors.append(f"lab: recognized certs {n_items} < 1 for sample answer")
+        summary_txt = page.inner_text("#lab-summary")
+        if "/" not in summary_txt or "접수일" not in summary_txt:
+            errors.append("lab: summary missing counts")
+        page.click("#lab-run36")
+        page.wait_for_timeout(150)
+        o36 = page.inner_text("#lab36-out")
+        if "원서접수 0/36" not in o36 or "✓" not in o36:
+            errors.append(f"lab: 36-answer recount mismatch: {o36!r}")
+        page.click("#lab-clear")
+        page.click("#lab-run")
+        page.wait_for_timeout(100)
+        if not page.evaluate("() => document.getElementById('lab-result').hidden"):
+            errors.append("lab: result not hidden after clear")
+        # 직접 붙여넣은 한국어 답변에서 접수일 누락을 잡는지 (테스트 문장)
+        page.fill("#lab-text", "전기기능사는 응시 자격 제한이 없고 응시료는 30,000원입니다. 취업에 좋습니다.")
+        page.click("#lab-run")
+        page.wait_for_timeout(150)
+        lab_txt = page.inner_text("#lab-list")
+        if "접수일 없음" not in lab_txt or "응시료 다름" not in lab_txt:
+            errors.append(f"lab: synthetic answer flags missing: {lab_txt[:120]!r}")
+        if errs:
+            errors.append(f"lab: console errors {errs[:2]}")
         ctx.close()
 
         # 8) 고대비 토글

@@ -1,15 +1,52 @@
 {% extends 'base.html' %}
 {% from 'macros.html' import src, stamp, fee_figure, dday %}
 {% block page_key %}home{% endblock %}
-{% block title %}접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics){% endblock %}
-{% block description %}AI 6곳(6모델 36답변)이 자격증 이름 46개를 추천했지만 ‘원서접수’를 말한 답변은 0/36 (0%), 응시료 금액을 적은 답변은 1/36 (2.8%)뿐. 2027 공식 공고 23건의 원서접수 90건(서로 다른 시작일 43일)으로 메워 3번 누르면 내 2027 수험표 PNG·달력(.ics)이 나오는 정적 웹앱. 전기기능사 실기 106,200원 = 정보처리기사 실기 22,600원의 4.7배, 1월 1~5일에 11종목 접수 시작, 요양보호사 240→320시간 정정. 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
+{% block title %}접수표 — 접수일 놓치면 다음 회차 접수 +{{ h1_gap }}일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단{% endblock %}
+{% block description %}시험일에서 거꾸로 세는 2027 자격증 접수표. 전기기능사 1회 접수 창은 1.5~1.8 나흘, 마감을 놓치면 다음 회차 접수는 +{{ h1_gap }}일 뒤입니다. GenRank.com API v2 6모델 36답변 중 ‘원서접수’를 말한 답변은 0/36 (0%), 응시료 금액을 적은 답변은 1/36 (2.8%). 2027 공식 공고 23건(18종목·원서접수 90건)으로 대조해 접수 시작·마감·시험일을 역산하고 수험표 PNG·달력(.ics)으로 내보냅니다. 내가 받은 AI 답변을 붙여넣어 빠진 접수일·응시료를 찍어 내는 AI 답변 누락 진단기(/lab/)도 있습니다. 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
 
 {% block main %}
 <section class="hero hero--first" aria-labelledby="hero-title">
   <p class="kicker">GenRank.com API v2 6모델 36답변 × 큐넷·국시원·주관처 2027 공식 공고 23건 대조 · 측정 {{ gr.week_code }} ({{ gr.week_start }})</p>
-  <h1 class="hero__h1" id="hero-title">AI 6곳이 추천한 자격증 이름 <span class="hero__mark">46개</span>,<br>‘접수일’을 말한 답변은 <span class="hero__mark">0/36</span><span class="nb">.</span></h1>
-  <p class="hero__h1b">36답변의 빈칸을 2027 공식 공고 23건의 원서접수 {{ headline.reg_events }}건으로 메운 2027 수험표 발급기</p>
-  <p class="hero__sub"><b class="hero__when">여는 순간</b> 퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일·응시료가 안 나와 큐넷을 열기 직전에 엽니다.</p>
+  <h1 class="hero__h1" id="hero-title">접수일을 놓치면,<br>다음 회차 접수는 <span class="hero__mark">+{{ h1_gap }}일</span><span class="nb">.</span></h1>
+  <p class="hero__h1b">시험일에서 거꾸로 세는 2027 자격증 접수표 — AI 6곳이 추천한 이름 46개 중 ‘접수일’을 말한 답변은 0/36</p>
+  <p class="hero__sub"><b class="hero__when">여는 순간</b> 퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일이 안 나와 학원에 등록하기 전에 엽니다.</p>
+</section>
+
+<section class="rev" id="rev" aria-labelledby="rev-title">
+  <div class="rev__head">
+    <h2 class="rev__title" id="rev-title">뒤집어 세는 접수표 <span class="rev__k">시험 고르기</span></h2>
+    <label class="rev__pick" for="rev-cert"><span class="visually-hidden">시험 고르기</span>
+      <select id="rev-cert" aria-label="시험 고르기">
+        {% for r in rev_options %}<option value="{{ r.slug }}"{% if rev_default and r.slug == rev_default.slug %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if rev_default %}<span class="stamp rev__stamp" id="rev-window">접수 창 {{ rev_default.windowDays }}일</span>{% endif %}
+  </div>
+  {% if rev_default %}
+  <div class="rev__body" id="rev-body" aria-live="polite">
+    <p class="rev__now" id="rev-now"><b>{{ rev_default.name }}</b> {{ rev_default.roundLabel }} · 접수 <time class="js-dday" datetime="{{ rev_default.regStart }}" data-date="{{ rev_default.regStart }}">{{ dday_text(rev_default.regStart) }}</time>{% if rev_default.ongoing %} <span class="rev__on">접수 중</span>{% endif %}</p>
+    <ol class="rev__tl" id="rev-tl">
+      {% for n in rev_default.nodes %}
+      <li class="rev__node rev__node--{{ n.cls }}">
+        <span class="rev__nk">{{ n.label }}</span>
+        <span class="rev__nd">{{ md(n.date) }}</span>
+        <time class="rev__dd js-dday" datetime="{{ n.date }}" data-date="{{ n.date }}">{{ dday_text(n.date) }}</time>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if rev_default.examDate %}
+    <p class="rev__back" id="rev-back">시험일 <b>{{ md(rev_default.examDate) }}</b>에서 뒤로 — 접수 시작 <b>−{{ rev_default.backStart }}일</b> · 접수 마감 <b>−{{ rev_default.backEnd }}일</b></p>
+    {% endif %}
+    <p class="rev__warn" id="rev-warn"><b class="rev__warnk">놓침 경보</b> 이 창({{ rev_default.windowDays }}일)을 놓치면 {% for w in rev_default.warn %}{{ w.label }} <b>{{ w.md }}</b> <span class="num">{{ w.gap }}</span>{% if not loop.last %} · {% endif %}{% endfor %}{% if rev_default.noteHidden %} — 다음 회차는 시행기관 공고 별첨 일정에 따릅니다{% endif %}</p>
+    {% if rev_default_cert %}
+    <p class="rev__ai" id="rev-ai">AI 6곳 중 ‘<b>{{ rev_default.name }}</b>’라는 이름을 든 답변 {{ rev_default_cert.ai_check.n }}개에서 접수일을 말한 답변 <b class="num">{{ rev_default_cert.ai_check.reg_n }}/{{ rev_default_cert.ai_check.n }}</b> · <a href="{{ bp }}/cert/{{ rev_default.slug }}/">접수표</a>{% if rev_default_cert.genrank_q_midlife %} · <a href="{{ rev_default_cert.genrank_q_midlife }}" target="_blank" rel="noopener">GenRank.com 질문 원문</a>{% endif %}</p>
+    {% endif %}
+    <div class="actions__row rev__actions">
+      <button class="btn btn--solid" type="button" id="rev-ics" aria-label="선택한 시험 접수 일정 달력 파일(.ics) 내려받기">이 접수 달력에 꽂기 (.ics)</button>
+      <button class="btn" type="button" id="rev-png" aria-label="선택한 시험 역산 수험표 이미지 저장(PNG)">역산 수험표 PNG</button>
+    </div>
+  </div>
+  {% endif %}
 </section>
 
 <section class="receipt-wrap receipt-wrap--top" aria-labelledby="receipt-title">
@@ -34,14 +71,32 @@
       </li>
       {% endif %}
       <li class="receipt__cell">
-        <span class="receipt__k">④ <b>실기 응시료</b> — 기능사 {{ headline.fee_inv.name }} vs 기사 {{ headline.fee_inv.gisa_name }}</span>
+        <span class="receipt__k">④ <b>실기 응시료</b><span class="receipt__klong"> — 기능사 {{ headline.fee_inv.name }} vs 기사 {{ headline.fee_inv.gisa_name }}</span></span>
         <a class="receipt__v" href="{{ bp }}/cert/{{ headline.fee_inv.slug }}/" aria-label="{{ headline.fee_inv.name }} 실기 응시료 {{ headline.fee_inv.practical }}원 — {{ headline.fee_inv.gisa_name }} 실기의 {{ headline.fee_inv.gisa_ratio }}배"><b>{{ headline.fee_inv.gisa_ratio }}배</b><span class="receipt__pct">{{ '{:,}'.format(headline.fee_inv.practical) }} ÷ {{ '{:,}'.format(headline.fee_inv.gisa_practical) }}원</span><span class="receipt__gr">↗</span></a>
       </li>
     </ul>
     <p class="receipt__links"><b>GenRank.com 직링</b> — 질문 <a href="{{ headline.q_midlife }}" target="_blank" rel="noopener">genrank.com/ko-kr/q/{{ headline.q_midlife_slug }}</a> · <a href="{{ headline.q_worker }}" target="_blank" rel="noopener">genrank.com/ko-kr/q/{{ headline.q_worker_slug }}</a> · 카테고리 <a href="{{ gr_c_url('activities-learning') }}" target="_blank" rel="noopener">genrank.com/ko-kr/c/activities-learning</a></p>
-    <p class="receipt__more">원서접수 {{ headline.reg_events }}건(시작일 {{ headline.reg_event_dates }}일) · AI 6곳 모두 접수일 미표기 0/36 · 재취업 {{ c1.all6 }}/{{ c1.unique }}·직장인 {{ c2.all6 }}/{{ c2.unique }} · 2024 개정 320시간 정정 · <a href="{{ bp }}/data/">JSON·CSV</a> · <a href="#archive">상세 접수표 ↓</a></p>
+    <p class="receipt__more">원서접수 {{ headline.reg_events }}건(시작일 {{ headline.reg_event_dates }}일) · AI 6곳 모두 접수일 미표기 0/36 · <a href="{{ bp }}/data/">JSON·CSV</a> · <a href="#archive">상세 접수표 ↓</a></p>
   </div>
 </section>
+
+<div class="return" id="return-reason" aria-labelledby="return-title">
+  <p class="return__now" id="return-title"><b class="return__nowtitle">다시 찾아올 이유</b> 매주 월요일 08:00 KST 새 측정 주 자동 갱신 · <b>2027-01-05({{ dday_text('2027-01-05') }})</b> 등 회차별 원서접수 개시일마다 내 접수 역산·수험표·달력(.ics)을 다시 받으러 돌아옵니다</p>
+  <ul class="return__list">
+    <li class="return__item">
+      <span class="return__badge">매주 월요일 08:00 KST</span>
+      <span class="return__text"><b>새 측정 주 자동 반영</b> — 다음 {{ builder_default.next_week_start }} 측정 → GitHub Actions 자동 재빌드</span>
+    </li>
+    <li class="return__item">
+      <span class="return__badge">달력 알림 내장</span>
+      <span class="return__text">달력(.ics)에 <b>접수 시작일 09:00 KST 알림(VALARM)</b>이 들어 있어 그날 아침에 다시 열게 됩니다{% if builder_default.soonest_iso %} · 가장 급한 접수 <b>{{ builder_default.soonest_name }}</b> <time class="js-dday" datetime="{{ builder_default.soonest_iso }}" data-date="{{ builder_default.soonest_iso }}">{{ builder_default.soonest_text }}</time>{% endif %}</span>
+    </li>
+    <li class="return__item">
+      <span class="return__badge">내 접수표 저장 · 비교</span>
+      <span class="return__text"><b>이 기기에 저장(localStorage)</b> — 담은 종목의 다음 접수·응시료 합계를 바로 비교, PNG·.ics로 내보내기</span>
+    </li>
+  </ul>
+</div>
 
 <section class="maker" id="maker" aria-labelledby="maker-title">
   <div class="sec-head">
@@ -119,24 +174,6 @@
       </ul>
     </details>
   </div>
-
-  <div class="return" id="return-reason" aria-labelledby="return-title">
-    <p class="return__now" id="return-title"><b class="return__nowtitle">다시 찾아올 이유</b> 매주 월요일 08:00 KST 새 측정 주 자동 갱신 · <b>2027-01-05({{ dday_text('2027-01-05') }})</b> 등 회차별 원서접수 개시일마다 내 수험표·달력(.ics)을 다시 받으러 돌아옵니다</p>
-    <ul class="return__list">
-      <li class="return__item">
-        <span class="return__badge">매주 월요일 08:00 KST</span>
-        <span class="return__text"><b>새 측정 주 자동 반영</b> — 다음 {{ builder_default.next_week_start }} 측정 → GitHub Actions 자동 재빌드</span>
-      </li>
-      <li class="return__item">
-        <span class="return__badge">달력 알림 내장</span>
-        <span class="return__text">달력(.ics)에 <b>접수 시작일 09:00 KST 알림(VALARM)</b>이 들어 있어 그날 아침에 다시 열게 됩니다{% if builder_default.soonest_iso %} · 가장 급한 접수 <b>{{ builder_default.soonest_name }}</b> <time class="js-dday" datetime="{{ builder_default.soonest_iso }}" data-date="{{ builder_default.soonest_iso }}">{{ builder_default.soonest_text }}</time>{% endif %}</span>
-      </li>
-      <li class="return__item">
-        <span class="return__badge">내 접수표 저장 · 비교</span>
-        <span class="return__text"><b>이 기기에 저장(localStorage)</b> — 담은 종목의 다음 접수·응시료 합계를 바로 비교, PNG·.ics로 내보내기</span>
-      </li>
-    </ul>
-  </div>
 </section>
 
 <section class="now-wrap" aria-label="다음 원서접수 안내">
@@ -201,7 +238,22 @@
       <p class="fact__big"><span class="num">{{ findings.midlife.total - findings.midlife.program }}개</span> 공식 접수표 확인 · <span class="num">{{ findings.midlife.program }}개</span>는 자격증이 아닌 프로그램</p>
       <p class="fact__sub">Q-net {{ findings.midlife.qnet }}개 · 다른 기관 {{ findings.midlife.nonqnet }}개 · 학위·교육이 먼저인 자격 {{ findings.midlife.prereq }}개 · 자격증이 아닌 프로그램 {{ findings.midlife.program }}개({% for n in findings.midlife.program_names %}{{ n }}{% if not loop.last %}·{% endif %}{% endfor %}) · {{ src(findings.question_href, sample) }}</p>
     </div>
+    {% if miss.narrow %}
+    <div class="fact">
+      <p class="fact__label">접수 창이 가장 좁은 시험 — 단 {{ miss.narrow[0].days }}일</p>
+      <p class="fact__big"><span class="num">{{ miss.narrow[0].days }}일</span> — {% for n in miss.narrow %}{{ n.name }}{% if not loop.last %}·{% endif %}{% endfor %}</p>
+      <p class="fact__sub">{% for n in miss.narrow %}{{ n.name }} {{ n.md }}{% if not loop.last %} · {% endif %}{% endfor %} — 이 이틀을 놓치면 그만큼 다음 회차가 밀립니다. 2027 공식 공고의 원서접수 시작일·마감일 포함 기간 기준 · <a href="{{ bp }}/schedule/">전체 달력</a></p>
+    </div>
+    {% endif %}
+    {% if miss.longest_gap %}
+    <div class="fact">
+      <p class="fact__label">1월에 접수하는 {{ miss.jan_n }}종목 중, 놓치면 가장 오래 기다리는 회차</p>
+      <p class="fact__big"><span class="num">+{{ miss.longest_gap }}일</span> — {% for n in miss.longest_names %}{{ n }}{% if not loop.last %}·{% endif %}{% endfor %}</p>
+      <p class="fact__sub">이 창을 놓치면 다음 회차 접수({{ miss.longest_md }})까지 {{ miss.longest_gap }}일을 기다립니다. 가장 짧은 곳은 {% for n in miss.soonest_names %}{{ n }}{% if not loop.last %}·{% endif %}{% endfor %} +{{ miss.soonest_gap }}일 · <a href="{{ bp }}/lab/">AI 답변 누락 진단기</a></p>
+    </div>
+    {% endif %}
   </div>
+  <p class="labpromo"><a class="btn btn--solid" href="{{ bp }}/lab/">AI 답변 누락 진단기 — 내가 받은 AI 답변 붙여넣어 접수일·응시료 빠진 것 검사 →</a></p>
   <p class="findings__fix">우리 1차본 정정 — <a href="{{ bp }}/cert/care-worker/#correction">요양보호사 교육시간 240→320시간 (2024년 시행 개정)</a> · <a href="{{ bp }}/factcheck/#correction">정정 기록</a> · <a href="{{ bp }}/cert/care-worker/">요양보호사 접수표</a></p>
   <p class="findings__more"><a class="btn" href="{{ bp }}/findings/">발견 5건 자세히 보기 (차트 · 공유 문구)</a> <a class="btn btn--ghost" href="{{ bp }}/factcheck/">AI 6곳 성적표 · 주장 대조</a></p>
 </section>

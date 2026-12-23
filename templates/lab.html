@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block page_key %}lab{% endblock %}
+{% block title %}AI 답변 누락 진단기 — 붙여넣은 자격증 추천에서 접수일·응시료 빠진 것만 찍어 냅니다 | 접수표{% endblock %}
+{% block description %}AI에게 받은 자격증 추천 답변을 통째로 붙여넣으면 2027 공식 접수표 18종목(공고 23건)과 대조해 빠진 접수일·응시료·응시자격과 틀린 금액만 바로 찍어 냅니다. 검사는 브라우저 안에서만 하고 아무것도 보내지 않습니다. GenRank.com API v2 36답변에 같은 규칙을 돌리면 원서접수 0/36 · 응시료 금액 1/36이 그대로 나옵니다. 측정 {{ gr.week_code }} ({{ gr.week_start }}), 출처: GenRank.com{% endblock %}
+
+{% block main %}
+<section class="lab-hero">
+  <p class="kicker kicker--show">AI 답변 누락 진단기 · 2027 공식 접수표 18종목 · 공고 23건 대조 · 측정 {{ gr.week_code }} ({{ gr.week_start }})</p>
+  <h1 class="hero__h1">AI가 써 준 자격증 추천,<br>‘접수일’은 들어 있나요<span class="nb">?</span></h1>
+  <p class="lab-hero__sub">AI에게 받은 답변을 통째로 붙여넣고 <b>진단하기</b>를 누르면, 2027 공식 접수표(공고 23건)와 대조해 <b>빠진 항목</b>과 <b>틀린 금액</b>만 찍어 냅니다. 검사는 이 브라우저 안에서만 하고 아무것도 보내지 않습니다.</p>
+</section>
+
+<section class="lab" id="lab" aria-labelledby="lab-title">
+  <h2 class="visually-hidden" id="lab-title">AI 답변 붙여넣기와 진단 결과</h2>
+  <label class="lab__label" for="lab-text">① AI 답변 붙여넣기 — ChatGPT·Gemini·네이버 AI 등에서 받은 답변을 그대로</label>
+  <textarea id="lab-text" class="lab__text" rows="8" spellcheck="false" placeholder="예: 전기기능사는 응시 자격 제한이 없고, 응시료는… — AI가 준 답변을 통째로 붙여넣으세요."></textarea>
+  <div class="lab__row">
+    <label class="lab__sample" for="lab-sample"><span>② 실제 GenRank.com 36답변으로 해 보기</span>
+      <select id="lab-sample">
+        <option value="">답변 고르기…</option>
+      </select>
+    </label>
+    <div class="lab__btns">
+      <button class="btn btn--solid" id="lab-run" type="button">진단하기</button>
+      <button class="btn" id="lab-load" type="button">답변 불러오기</button>
+      <button class="btn btn--ghost" id="lab-clear" type="button">지우기</button>
+    </div>
+  </div>
+  <p class="lab__hint" id="lab-hint" role="status" aria-live="polite">답변을 붙여넣고 [진단하기]를 누르면 아래에 진단서가 나옵니다.</p>
+  <div class="lab-result" id="lab-result" hidden aria-live="polite">
+    <div class="receipt lab-result__receipt">
+      <div class="receipt__head">
+        <h2 class="receipt__title">진단서 — 이 답변에서 빠진 것</h2>
+        <span class="receipt__meta" id="lab-result-meta"></span>
+      </div>
+      <ul class="receipt__grid receipt__grid--lab" id="lab-summary"></ul>
+      <p class="receipt__more" id="lab-summary-more"></p>
+    </div>
+    <ol class="lab-list" id="lab-list"></ol>
+    <p class="lab__empty" id="lab-empty" hidden></p>
+  </div>
+</section>
+
+<section class="lab__rules" aria-labelledby="lab-rules-title">
+  <h2 class="sec-title" id="lab-rules-title">어떻게 세나 — 규칙과 한계</h2>
+  <ul class="lab__rulelist">
+    <li><b>자격증 찾기</b> — <code>data/official/certs.json</code>의 18종목 이름·별칭(예: 컴활 2급 → 컴퓨터활용능력 2급)이 답변에 나오면 그 종목을 진단 대상으로 잡습니다. AI가 추천한 이름 46개 중 접수표에 없는 이름은 아래에 따로 셉니다.</li>
+    <li><b>접수일</b> — 이름이 나온 자리 앞뒤 260·320자 안에 <code>원서접수·원서 접수·접수 기간·접수기간·접수일·접수 시작·접수 마감</code>이 있어야 “있음”. 없으면 “없음”입니다(낱말 규칙).</li>
+    <li><b>응시료</b> — 같은 범위에 응시료·수수료·수험료·시험료·결제·납부 낱말이 있고 <b>금액(원)</b>이 적혀 있을 때만 “금액 있음”. 금액이 공식 합계·필기·실기 중 하나와 같으면 “일치”, 다르면 “다름”입니다.</li>
+    <li><b>응시자격</b> — 같은 범위에 <code>응시자격·응시 자격·응시 조건·학력·실무경력·경력·교육 이수·교육시간·학점은행</code>이 있으면 “있음”.</li>
+    <li><b>한계</b> — 낱말 검색이라 다른 종목을 두고 한 말이 섞일 수 있고, 낱말이 없다고 AI가 모른다는 뜻은 아닙니다. 원서접수 0/36 같은 숫자는 이 규칙으로 센 값입니다.</li>
+  </ul>
+</section>
+
+<section class="lab__bench" aria-labelledby="lab-bench-title">
+  <div class="sec-head">
+    <h2 class="sec-title" id="lab-bench-title">같은 규칙을 GenRank.com 36답변 전체에 돌리면</h2>
+    <p class="sec-src">2026-W52 ({{ gr.week_start }}) · 6모델 36답변 · 출처: GenRank.com</p>
+  </div>
+  <div class="finding-row finding-row--tight">
+    <div class="finding finding--sm">
+      <p class="finding__num"><span class="num">{{ lab36.reg_word }}</span><span class="finding__of">/{{ lab36.responses }}</span></p>
+      <p class="finding__label">‘원서접수’ 낱말이 나온 AI 답변</p>
+    </div>
+    <div class="finding finding--sm">
+      <p class="finding__num"><span class="num">{{ lab36.fee_claim }}</span><span class="finding__of">/{{ lab36.responses }}</span></p>
+      <p class="finding__label">응시료 금액을 ‘원’으로 적은 AI 답변</p>
+    </div>
+    <div class="finding finding--sm">
+      <p class="finding__num"><span class="num">{{ lab36.elig_word }}</span><span class="finding__of">/{{ lab36.responses }}</span></p>
+      <p class="finding__label">‘응시자격·경력·학력’이 나온 AI 답변</p>
+    </div>
+    <div class="finding finding--sm">
+      <p class="finding__num"><span class="num">{{ lab_response_n }}</span><span class="finding__of">개</span></p>
+      <p class="finding__label">이 페이지에 실은 API 응답 원문</p>
+    </div>
+  </div>
+  <div class="lab__benchrow">
+    <button class="btn" id="lab-run36" type="button" data-reg="{{ lab36.reg_word }}" data-fee="{{ lab36.fee_claim }}" data-elig="{{ lab36.elig_word }}" data-n="{{ lab36.responses }}">36답변 전체 지금 진단하기 (브라우저에서)</button>
+    <span class="lab__benchhint">버튼을 누르면 저장한 API 응답 원문 36개에 위 규칙을 돌려 <b id="lab36-out" aria-live="polite">같은 숫자가 나오는지</b> 이 화면에서 바로 셉니다.</span>
+  </div>
+  <p class="lab__src">응답 원문: GenRank.com API v2 <code>GET /questions/{slug}/results?week={{ gr.week_start }}&amp;language=ko</code> · 질문 원문 <a href="{{ headline.q_midlife }}" target="_blank" rel="noopener">genrank.com/ko-kr/q/{{ headline.q_midlife_slug }}</a> · <a href="{{ headline.q_worker }}" target="_blank" rel="noopener">genrank.com/ko-kr/q/{{ headline.q_worker_slug }}</a> · <a href="{{ bp }}/factcheck/">AI 6곳 성적표·주장 대조</a> · <a href="{{ bp }}/method/#rules">세는 규칙</a></p>
+</section>
+{% endblock %}
+
+{% block body_extra %}
+<script id="lab-data" type="application/json">{{ lab_json | safe }}</script>
+{% endblock %}

@@ -51,6 +51,7 @@
     <a href="{{ bp }}/findings/"{% if page_key == 'findings' %} aria-current="page"{% endif %}>발견</a>
     <a href="{{ bp }}/schedule/"{% if page_key == 'schedule' %} aria-current="page"{% endif %}>일정표</a>
     <a href="{{ bp }}/method/"{% if page_key == 'method' %} aria-current="page"{% endif %}>방법론</a>
+    <a href="{{ bp }}/lab/"{% if page_key == 'lab' %} aria-current="page"{% endif %}>진단기</a>
     <a href="{{ bp }}/#my" data-my-link>내 접수표 <span class="nav-count" id="nav-my-count" aria-label="담은 자격증 수">0</span></a>
   </nav>
 </header>
@@ -68,6 +69,7 @@
     <div class="colophon__links">
       <p class="colophon__label">원문과 근거</p>
       <ul>
+        <li><a href="{{ bp }}/lab/">AI 답변 누락 진단기 (붙여넣어 검사)</a></li>
         <li><a href="{{ bp }}/factcheck/">AI 6곳 성적표 · 주장 대조</a></li>
         <li><a href="{{ bp }}/findings/">6모델 36응답에서 찾은 발견 5건</a></li>
         <li><a href="{{ bp }}/data/">내려받기 (JSON · CSV)</a></li>
@@ -92,5 +94,6 @@
 </footer>
 {% include 'partials/state_panel.html' %}
 <script id="jeopsu-data" type="application/json">{{ client_json | safe }}</script>
+{% block body_extra %}{% endblock %}
 </body>
 </html>
