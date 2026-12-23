@@ -103,7 +103,7 @@
       </div>
     </div>
     {% for m in fc.prereq_missed_list %}
-    <p class="finding-card__note"><strong>누락된 1번:</strong> {{ m.model }} · “{{ m.qtext }}”에서 <a href="{{ bp }}/cert/{{ m.cert_slug }}/">{{ m.cert_name }}</a>을(를) 들면서 선행조건을 말하지 않음 · <a href="{{ m.qurl }}" target="_blank" rel="noopener">GenRank.com 질문</a></p>
+    <p class="finding-card__note"><strong>누락된 1번:</strong> {{ m.model }} · “{{ m.qtext }}”에서 <a href="{{ bp }}/cert/{{ m.cert_slug }}/">{{ m.cert_name }}</a>를 들면서 선행조건을 말하지 않음 · <a href="{{ m.qurl }}" target="_blank" rel="noopener">GenRank.com 질문</a></p>
     {% endfor %}
     <p class="finding-card__note">‘조건을 함께 적음’은 뜻을 판정한 것이 아니라 낱말 규칙 결과입니다. 구체적인 시간·과목까지 맞는지는 <a href="{{ bp }}/factcheck/#claims">주장 대조 12건</a>에서 확인했습니다.</p>
     <div class="insight">

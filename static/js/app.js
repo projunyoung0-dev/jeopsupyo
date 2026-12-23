@@ -256,7 +256,7 @@
       rm.setAttribute("aria-label", c.name + " 내 접수표에서 빼기");
       rm.addEventListener("click", function () {
         var l = loadMy().filter(function (s) { return s !== slug; });
-        saveMy(l); renderMy(); toast(c.name + "을(를) 뺐습니다.");
+        saveMy(l); renderMy(); toast("내 접수표에서 뺐습니다: " + c.name);
       });
       li.appendChild(a); li.appendChild(dd); li.appendChild(rm);
       ol.appendChild(li);
@@ -284,12 +284,12 @@
     var c = JEOPSU.certs[slug];
     if (i >= 0) {
       list.splice(i, 1); saveMy(list); renderMy();
-      toast((c ? c.name : slug) + "을(를) 내 접수표에서 뺐습니다.");
+      toast("내 접수표에서 뺐습니다: " + (c ? c.name : slug));
     } else {
       list.push(slug); saveMy(list); renderMy();
       var extra = "";
       if (c && c.nextReg) extra = " · 다음 접수 " + c.nextReg.label + " " + ddayText(c.nextReg.start, kstToday());
-      toast((c ? c.name : slug) + "을(를) 담았습니다" + extra);
+      toast("내 접수표에 담았습니다: " + (c ? c.name : slug) + extra);
     }
   }
 

@@ -226,12 +226,12 @@ def rev_of(cert: dict, today: date) -> dict | None:
     back_end = (parse_iso(exam["start"]) - parse_iso(nxt["end"])).days if exam else None
     segs = []
     if next_same and next_any and next_any["start"] != next_same["start"]:
-        segs.append(dict(kind="any", label=("다음 실기 접수" if is_prac else "다음 접수"), date=next_any["start"], gap=gap(next_any)))
+        segs.append(dict(kind="any", label=("다음 실기 접수" if "실기" in next_any["label"] else "다음 접수"), date=next_any["start"], gap=gap(next_any)))
         segs.append(dict(kind="same", label="다음 회차 접수", date=next_same["start"], gap=gap(next_same)))
     elif next_same:
         segs.append(dict(kind="same", label="다음 접수", date=next_same["start"], gap=gap(next_same)))
     elif next_any:
-        segs.append(dict(kind="any", label=("다음 실기 접수" if is_prac else "다음 접수"), date=next_any["start"], gap=gap(next_any)))
+        segs.append(dict(kind="any", label=("다음 실기 접수" if "실기" in next_any["label"] else "다음 접수"), date=next_any["start"], gap=gap(next_any)))
     return dict(
         slug=cert["slug"], name=cert["name"], roundLabel=nxt["label"], round_name=rn,
         windowDays=window, ongoing=ongoing,

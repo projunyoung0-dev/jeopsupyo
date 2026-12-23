@@ -157,7 +157,7 @@
       <p class="missed-list__label">선행조건을 말하지 않은 유일한 답변</p>
       <ul>
         {% for m in fc.prereq_missed_list %}
-        <li><strong>{{ m.model }}</strong> · “{{ m.qtext }}”에서 <a href="{{ bp }}/cert/{{ m.cert_slug }}/">{{ m.cert_name }}</a>을(를) 이름으로 들면서 선행조건 언급 없음 · <a href="{{ m.qurl }}" target="_blank" rel="noopener">GenRank.com 질문</a></li>
+        <li><strong>{{ m.model }}</strong> · “{{ m.qtext }}”에서 <a href="{{ bp }}/cert/{{ m.cert_slug }}/">{{ m.cert_name }}</a>를 이름으로 들면서 선행조건 언급 없음 · <a href="{{ m.qurl }}" target="_blank" rel="noopener">GenRank.com 질문</a></li>
         {% endfor %}
       </ul>
     </div>
