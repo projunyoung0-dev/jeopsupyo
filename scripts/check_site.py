@@ -205,22 +205,24 @@ def check_static(report: dict) -> list[str]:
             if "genrank.com" not in html:
                 err(f"{rel}: no genrank.com link in first HTML")
 
-    # 3) 홈 페이지 핵심 요소 (v4: AI가 놓친 시험 일정 영수증 → 3클릭 수험표 발급기 → 아래쪽 상세 접수표)
+    # 3) 홈 페이지 핵심 요소 (v7: 반전 헤드라인 → 팩트체크 영수증 → 3단 행동 흐름 → 반전 팩트 → 아래쪽 상세 접수표)
     home = (DIST / "index.html").read_text(encoding="utf-8")
-    for needle in ["AI가 놓친", "시험 일정 영수증", "3번 누르면 내 2027 수험표 PNG·달력(.ics)", "D-day", "출처: GenRank.com", "2026-W52",
-                   "0/36", "(0%)", "1/36", "(2.8%)", "재취업 25개 중 3개", "직장인 30개 중 1개", "3/25", "1/30",
-                   "240→320시간", "2024년 시행 개정",
+    for needle in ["AI가 놓친", "AI 6곳이 추천한 자격증 이름", "‘접수일’을 말한 답변은", "3번 누르면, 내 2027 수험표 PNG·달력(.ics)", "D-day", "출처: GenRank.com", "2026-W52",
+                   "0/36", "(0%)", "1/36", "(2.8%)", "/46", "(8.7%)", "재취업 3/25", "직장인 1/30", "3/25", "1/30",
+                   "4.7배", "106,200", "22,600", "5.1배", "11종목", "6종목", "90건", "43일", "17종목", "(37%)",
+                   "240→320시간", "2024년 시행 개정", "정정 기록",
                    'data-chip="midlife"', 'data-chip="worker"', 'id="jeopsu-table"', "?state=empty", "?state=error",
                    "팩트체크 영수증", 'id="suheom"', 'id="b-noprereq"', 'id="suheom-png"', 'id="suheom-ics"',
-                   'id="return-reason"', "다시 찾아올 이유", "매주 월요일 08:00 KST",
-                   "여는 순간", "퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일·응시료가 안 나와 큐넷을 열기 직전에 여는 서비스입니다.",
+                   'id="return-reason"', "다시 찾아올 이유", "매주 월요일 08:00 KST", "VALARM",
+                   "여는 순간", "퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일·응시료가 안 나와 큐넷을 열기 직전에 엽니다.",
                    "새 측정 주 자동 갱신", "2027-01-05(", "회차별 원서접수 개시일마다 내 수험표·달력(.ics)을 다시 받으러 돌아옵니다",
                    "AI 6곳 모두 접수일 미표기", "2024 개정 320시간 정정", "공식 원문 대조 · 국시원 제2026-127호",
                    "공식 원문 대조 · 큐넷 제2026-195호", "공식 원문 대조 · 큐넷 제2026-229호",
-                   "AI 접수일 0/6", "AI 접수일 0/5", "GenRank.com ↗", "정정 기록",
+                   "AI 접수일 0/6", "AI 접수일 0/5", "GenRank /ko-kr/q/", "id=\"suheom-today\"", "오늘", "접수 가능", "다음 접수", "1.1(금)", "전산회계 1·2급", "D-9",
+                   "id=\"checklist\"", "접수 체크리스트", "data-check=\"elig\"", "receipt__links", "genrank.com/ko-kr/c/activities-learning",
                    "아래쪽 상세 접수표", "2027 공식 접수표 · AI 대조 아카이브", 'id="archive"',
                    'aria-label="수험표 이미지 저장(PNG)"', 'aria-label="캘린더 파일(.ics) 내려받기"',
-                   "genrank.com/ko-kr/q/", "genrank.com/ko-kr/e/", "genrank.com/ko-kr/c/"]:
+                   "genrank.com/ko-kr/q/", "genrank.com/ko-kr/e/", "genrank.com/ko-kr/c/", "class=\"urlpath\""]:
         if needle not in home:
             err(f"index.html: missing '{needle}'")
     # v4: 영수증(첫 화면 주인공) → 수험표 발급기 → (발견) → 아래쪽 상세 접수표 순서
@@ -526,7 +528,7 @@ def check_browser(report: dict) -> list[str]:
       }
       const res = [];
       const sels = ['p', '.src', '.jnote', '.stamp', '.btn', '.nav a', '.finding__label', '.tag', '.filters__label', '.jai', '.tl__note', '.cell-note', 'a',
-                    '.receipt__v', '.receipt__k', '.omit-chip', '.suheom__badge', '.suheom__meta', '.suheom__total'];
+                    '.receipt__v', '.receipt__k', '.receipt__links', '.suheom__today', '.checklist__sum', '.urlpath', '.omit-chip', '.suheom__badge', '.suheom__meta', '.suheom__total'];
       for (const sel of sels) {
         const el = document.querySelector(sel);
         if (!el) continue;
@@ -659,7 +661,7 @@ def check_browser(report: dict) -> list[str]:
           return {
             vh,
             receipt: rect('#receipt'),
-            chips: rect('#suheom-chips'),
+            today: rect('#suheom-today'),
             first: rect('#suheom-list .suheom__name'),
             badge: rect('#suheom-list .suheom__badge'),
             dday: rect('#suheom-list .suheom__meta'),
@@ -671,11 +673,11 @@ def check_browser(report: dict) -> list[str]:
             when: document.querySelector('.hero__when') ? document.querySelector('.hero__when').textContent : null
           };
         }""")
-        for key in ("receipt", "chips", "first", "badge", "dday", "total", "png", "ics"):
+        for key in ("receipt", "today", "first", "badge", "dday", "total", "png", "ics"):
             box = fold.get(key)
             if not box or box["top"] < 0 or box["bottom"] > fold["vh"]:
                 errors.append(f"builder: {key} not visible in first 390x844 screen ({box})")
-        print("[browser] 390x844 fold:", {k: fold[k] for k in ("receipt", "chips", "first", "badge", "total", "png", "ics", "ret", "retNow")})
+        print("[browser] 390x844 fold:", {k: fold[k] for k in ("receipt", "today", "first", "badge", "total", "png", "ics", "ret", "retNow")})
         rn = fold.get("retNow")
         if not rn or rn["top"] < 0 or rn["bottom"] > fold["vh"]:
             errors.append(f"builder: '다시 찾아올 이유' line not visible in first 390x844 screen ({rn})")
@@ -707,6 +709,21 @@ def check_browser(report: dict) -> list[str]:
         w_gr = page.evaluate("() => document.querySelectorAll('#suheom-list .suheom__gr').length")
         if w_badges != 3 or w_chips < 3 or w_gr != 3:
             errors.append(f"builder: worker re-render badges={w_badges} chips={w_chips} genrank={w_gr}")
+        ctx.close()
+
+        # 6-2) v7 접수 체크리스트: 펼치고 체크 → 새로고침 후 유지
+        ctx, page, errs, resp = open_page("/")
+        page.click("#checklist summary")
+        page.wait_for_timeout(120)
+        page.check("#checklist input[data-check='elig']")
+        page.wait_for_timeout(120)
+        c1 = page.inner_text("#checklist-count").strip()
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(250)
+        c2 = page.inner_text("#checklist-count").strip()
+        checked = page.evaluate("() => document.querySelector(\"#checklist input[data-check='elig']\").checked")
+        if c1 != "1/4" or c2 != "1/4" or not checked:
+            errors.append(f"checklist: after check={c1!r}, after reload={c2!r}, checked={checked}")
         ctx.close()
 
         # 7) 팩트체크 필터·모델 필터

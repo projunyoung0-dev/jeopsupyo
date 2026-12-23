@@ -92,6 +92,19 @@ def won(n) -> str:
     return f"{int(n):,}원"
 
 
+def short_names(names: list[str]) -> str:
+    """'전산회계 1급', '전산회계 2급' → '전산회계 1·2급'. 같은 앞단어·'~급'일 때만 줄인다."""
+    names = [n for n in names if n]
+    if len(names) == 2:
+        a, b = names[0].split(), names[1].split()
+        if len(a) == 2 and len(b) == 2 and a[0] == b[0] and a[1].endswith("급") and b[1].endswith("급") and a[1][:-1] != b[1][:-1]:
+            return f"{a[0]} {a[1][:-1]}·{b[1][:-1]}급"
+    out = " · ".join(names[:2])
+    if len(names) > 2:
+        out += f" 외 {len(names) - 2}종목"
+    return out
+
+
 def dday_num(iso: str, today: date) -> int:
     return (parse_iso(iso) - today).days
 
@@ -346,7 +359,13 @@ def make_ics(events: list[dict], calname: str, site_url: str) -> str:
                 f"DTSTART;VALUE=DATE:{dtstart}", f"DTEND;VALUE=DATE:{dtend}",
                 f"SUMMARY:{ics_escape(ev['cert_name'] + ' ' + ev['label'])}",
                 f"DESCRIPTION:{ics_escape(desc)}",
-                f"URL:{site_url}/cert/{ev['cert_slug']}/", "END:VEVENT"]
+                f"URL:{site_url}/cert/{ev['cert_slug']}/"]
+        if ev.get("type") == "reg":
+            # v7: 접수 시작일 09:00 KST(=00:00 UTC) 알람 — 달력에 담으면 그날 아침에 울린다
+            out += ["BEGIN:VALARM", "ACTION:DISPLAY",
+                    f"DESCRIPTION:{ics_escape(ev['cert_name'] + ' ' + ev['label'] + ' 오늘 시작 — 원서접수')}",
+                    f"TRIGGER;VALUE=DATE-TIME:{dtstart}T000000Z", "END:VALARM"]
+        out += ["END:VEVENT"]
     out.append("END:VCALENDAR")
     return "\r\n".join(out) + "\r\n"
 
@@ -746,7 +765,7 @@ def build(site_url: str, today: date | None = None):
         if apps:
             best = min(apps, key=lambda a: (a["rank"] if a["rank"] is not None else 10 ** 6))
             c["gr_entity"] = dict(slug=best["entity_slug"], name=best["entity_name"], url=gr_e_url(best["entity_slug"]),
-                                   rank=best["rank"], qslug=best["qslug"], qurl=gr_q_url(best["qslug"]))
+                                   path=f"/ko-kr/e/{best['entity_slug']}", rank=best["rank"], qslug=best["qslug"], qurl=gr_q_url(best["qslug"]))
         else:
             c["gr_entity"] = None
         c["gr_questions"] = [dict(qslug=a["qslug"], text=a["qtext"], url=gr_q_url(a["qslug"]), rank=a["rank"],
@@ -755,7 +774,7 @@ def build(site_url: str, today: date | None = None):
         seen_cat: dict[str, dict] = {}
         for a in apps:
             for k in q_by_slug[a["qslug"]].get("categoryKeys", []):
-                seen_cat.setdefault(k, dict(key=k, name=cat_name_by_key.get(k, k), url=gr_c_url(k)))
+                seen_cat.setdefault(k, dict(key=k, name=cat_name_by_key.get(k, k), url=gr_c_url(k), path=f"/ko-kr/c/{k}"))
         c["gr_cats"] = list(seen_cat.values())
         # v4: AI가 빠뜨린 항목 칩 — 이 자격증을 이름으로 든 AI 답변 중 접수일·응시료를 말한 답변 수
         _mention_resps = [rv for a in apps for rv in a["responses"]]
@@ -771,6 +790,8 @@ def build(site_url: str, today: date | None = None):
         c["mention_worker"] = (f"{a_by_key['worker']['mention_of']}곳 중 {a_by_key['worker']['mention_n']}곳 추천" if "worker" in a_by_key else "")
         c["genrank_q_midlife"] = (f"https://www.genrank.com/ko-kr/q/{a_by_key['midlife']['qslug']}" if "midlife" in a_by_key else None)
         c["genrank_q_worker"] = (f"https://www.genrank.com/ko-kr/q/{a_by_key['worker']['qslug']}" if "worker" in a_by_key else None)
+        c["genrank_q_midlife_slug"] = (a_by_key["midlife"]["qslug"] if "midlife" in a_by_key else "")
+        c["genrank_q_worker_slug"] = (a_by_key["worker"]["qslug"] if "worker" in a_by_key else "")
         ai_row = []
         for a_cfg in audiences_cfg:
             k = a_cfg["key"]
@@ -828,7 +849,8 @@ def build(site_url: str, today: date | None = None):
         audience_responses=sum(q["_n"] for q in aud_qs),
         fee=sum_stat("fee"), registration=sum_stat("registration"), eligibility=sum_stat("eligibility"),
         organizer=sum_stat("organizer"),
-        midlife=dict(total=len(mid_top), qnet=mid_qnet, nonqnet=mid_nonqnet, program=mid_prog, prereq=mid_prereq, program_below=prog_below),
+        midlife=dict(total=len(mid_top), qnet=mid_qnet, nonqnet=mid_nonqnet, program=mid_prog, prereq=mid_prereq, program_below=prog_below,
+                     program_names=[e["name"] for e in mid_top if e.get("cert_slug") not in cert_by_slug]),
         fee_gap=fee_gap,
         jan5=dict(count=len(jan5_certs), qnet_craftsman=len(jan5_craftsman), others=" · ".join(jan5_others), date="2027-01-05"),
         question_href="https://www.genrank.com/ko-kr/q/" + (midlife_q["slug"] if midlife_q else ""),
@@ -924,6 +946,81 @@ def build(site_url: str, today: date | None = None):
         reg_event_dates=len({e["start"] for c in certs for e in c["events"] if e["type"] == "reg"}),
         q_midlife=(gr_q_url(mid_q_obj["slug"]) if mid_q_obj else "https://www.genrank.com/ko-kr"),
         q_worker=(gr_q_url(work_q_obj["slug"]) if work_q_obj else "https://www.genrank.com/ko-kr"),
+        q_midlife_slug=(mid_q_obj["slug"] if mid_q_obj else ""),
+        q_worker_slug=(work_q_obj["slug"] if work_q_obj else ""),
+    )
+
+    # --- v7: 반전 팩트 (모두 저장된 실측 데이터에서 계산 — 수치 하드코딩 없음)
+    ts = today.isoformat()
+    all6_names_all = sorted({n for cs in consensus for n in cs["all6"]})
+    names_total = len(name_qs)
+    all6_total = len(all6_names_all)
+    matched_n = len(matched_names)
+    practical_certs = [c for c in certs if c["kind"] == "국가기술자격" and (c["fee"].get("practical") or 0) > 0]
+    prac_max = max(practical_certs, key=lambda c: c["fee"]["practical"])
+    prac_min = min(practical_certs, key=lambda c: c["fee"]["practical"])
+    ip_cert = cert_by_slug.get("information-processing-engineer")
+    fee_inv = dict(
+        name=prac_max["name"], slug=prac_max["slug"], practical=prac_max["fee"]["practical"],
+        min_name=prac_min["name"], min_slug=prac_min["slug"], min_practical=prac_min["fee"]["practical"],
+        min_ratio=f"{prac_max['fee']['practical'] / prac_min['fee']['practical']:.1f}",
+        gisa_name=(ip_cert["name"] if ip_cert else ""),
+        gisa_practical=(ip_cert["fee"]["practical"] if ip_cert else 0),
+        gisa_ratio=(f"{prac_max['fee']['practical'] / ip_cert['fee']['practical']:.1f}" if ip_cert else ""),
+        forklift_ratio=(f"{prac_max['fee']['practical'] / forklift['fee']['practical']:.1f}" if forklift else ""),
+        forklift_name=(forklift["name"] if forklift else ""),
+        forklift_practical=(forklift["fee"]["practical"] if forklift else 0),
+    )
+    first_reg: dict[str, str] = {}
+    for c in certs:
+        rs = [e["start"] for e in c["events"] if e["type"] == "reg"]
+        if rs:
+            first_reg[c["slug"]] = min(rs)
+    fw_slugs = sorted([s for s, d in first_reg.items() if "2027-01-01" <= d <= "2027-01-05"], key=lambda s: (first_reg[s], cert_by_slug[s]["name"]))
+    jan5_slugs = sorted([s for s in fw_slugs if first_reg[s] == "2027-01-05"], key=lambda s: cert_by_slug[s]["name"])
+    jan4_slugs = sorted([s for s in fw_slugs if first_reg[s] == "2027-01-04"], key=lambda s: cert_by_slug[s]["name"])
+    jan1_slugs = sorted([s for s in fw_slugs if first_reg[s] == "2027-01-01"], key=lambda s: cert_by_slug[s]["name"])
+    first_week = dict(
+        start="2027-01-01", end="2027-01-05", count=len(fw_slugs),
+        jan1=len(jan1_slugs), jan4=len(jan4_slugs), jan5=len(jan5_slugs),
+        jan1_names=[cert_by_slug[s]["name"] for s in jan1_slugs],
+        jan4_names=[cert_by_slug[s]["name"] for s in jan4_slugs],
+        jan5_names=[cert_by_slug[s]["name"] for s in jan5_slugs],
+        names=[cert_by_slug[s]["name"] for s in fw_slugs],
+    )
+    all6_soon = []
+    for n in all6_names_all:
+        slug = match_cert(n)
+        c = cert_by_slug.get(slug) if slug else None
+        if c and c.get("next_reg"):
+            all6_soon.append(dict(name=c["name"], slug=c["slug"], start=c["next_reg"]["start"],
+                                  md=md(c["next_reg"]["start"]), dday_text=dday_text(c["next_reg"]["start"], today)))
+    all6_soon.sort(key=lambda x: x["start"])
+    reg_events_all = [e for c in certs for e in c["events"] if e["type"] == "reg"]
+    open_slugs = sorted({e["cert_slug"] for e in reg_events_all if e["start"] <= ts <= e["end"]})
+    up_regs = sorted([e for e in reg_events_all if e["start"] > ts], key=lambda e: (e["start"], e["cert_name"]))
+    next_open = None
+    if up_regs:
+        d0 = up_regs[0]["start"]
+        names0: list[str] = []
+        for e in up_regs:
+            if e["start"] == d0 and e["cert_name"] not in names0:
+                names0.append(e["cert_name"])
+        next_open = dict(date=d0, md=md(d0), dday_text=dday_text(d0, today),
+                         names=names0, names_text=short_names(names0))
+    headline.update(
+        names_total=names_total, all6_total=all6_total, all6_pct=_pct(all6_total, names_total),
+        matched_n=matched_n, matched_pct=_pct(matched_n, names_total),
+        matched_slugs=matched_names, unmatched_n=len(name_qs) - matched_n,
+        all6_names=all6_names_all, all6_soon=all6_soon,
+        all6_soon_n=sum(1 for x in all6_soon if x["start"] <= "2027-01-05"),
+        all6_soon_range=(
+            f"{all6_soon[0]['md']}~{all6_soon[sum(1 for x in all6_soon if x['start'] <= '2027-01-05') - 1]['md']}"
+            if any(x["start"] <= "2027-01-05" for x in all6_soon) else ""),
+        fee_inv=fee_inv, first_week=first_week,
+        today_open=len(open_slugs), today_open_of=len(certs), next_open=next_open,
+        today_md=f"{today.month}.{today.day}({WEEKDAYS[today.weekday()]})",
+        today_weekday=WEEKDAYS[today.weekday()],
     )
 
     # --- all events, upcoming groups, months
@@ -1010,12 +1107,17 @@ def build(site_url: str, today: date | None = None):
         else:
             reg_text = "2027 일정 없음"
         gq = c["genrank_q_midlife"] if default_chip == "midlife" else c["genrank_q_worker"]
+        gq_slug = c["genrank_q_midlife_slug"] if default_chip == "midlife" else c["genrank_q_worker_slug"]
         default_items.append(dict(
             rank_no=i, name=c["name"], url=f"{base_path}/cert/{c['slug']}/",
             fee_text=c["fee_text"] + ("" if c["fee"].get("total") else " · 발급 별도"),
             reg_text=reg_text, genrank_rank=_rank_of(c, default_chip),
             genrank_url=gq or (c["gr_entity"]["url"] if c["gr_entity"] else "https://www.genrank.com/ko-kr"),
+            genrank_path=(f"GenRank.com/ko-kr/q/{gq_slug}" if gq_slug else "GenRank.com"),
+            genrank_qslug=gq_slug,
             entity_url=(c["gr_entity"]["url"] if c["gr_entity"] else ""),
+            entity_path=(f"GenRank.com{c['gr_entity']['path']}" if c["gr_entity"] else ""),
+            entity_path_nodomain=(c["gr_entity"]["path"] if c["gr_entity"] else ""),
             official_badge=c["official_badge"], notice_url=c["notice_url"], notice_label=c["notice_label"],
             correction_chip=c.get("correction_chip") or "",
             ai_n=c["ai_check"]["n"], ai_reg_n=c["ai_check"]["reg_n"],
@@ -1054,7 +1156,9 @@ def build(site_url: str, today: date | None = None):
                 "mention": {"midlife": c["mention_midlife"], "worker": c["mention_worker"]},
                 "next": (c["next_reg"]["start"] if c["next_reg"] else None),
                 "genrankE": (c["gr_entity"]["url"] if c["gr_entity"] else None),
+                "genrankEPath": (c["gr_entity"]["path"] if c["gr_entity"] else None),
                 "genrankQ": {"midlife": c["genrank_q_midlife"], "worker": c["genrank_q_worker"]},
+                "genrankQSlug": {"midlife": c["genrank_q_midlife_slug"], "worker": c["genrank_q_worker_slug"]},
                 "officialBadge": c["official_badge"], "noticeUrl": c["notice_url"], "noticeLabel": c["notice_label"],
                 "correctionChip": c.get("correction_chip") or "", "aiCheck": c["ai_check"],
                 "nextReg": c["next_reg"], "url": f"{base_path}/cert/{c['slug']}/", "ics": f"{base_path}/ics/{c['slug']}.ics",
@@ -1093,9 +1197,9 @@ def build(site_url: str, today: date | None = None):
 
     # --- OG images
     og_home = "/og/home.png"
-    make_og(DIST / "og" / "home.png", "AI가 놓친 시험 일정 영수증",
-            "원서접수 날짜 0/36 (0%) · 응시료 금액 1/36 (2.8%) · 요양보호사 240→320시간 정정",
-            "3번 누르면 2027 수험표 PNG·.ics", "GenRank.com 6모델 36답변 × 큐넷·국시원 2027 공고 23건", "영수증", sample=sample)
+    make_og(DIST / "og" / "home.png", "AI 6곳이 추천한 자격증, 현실에서 따져 보니",
+            "‘원서접수’ 말한 답변 0/36 (0%) · 응시료 금액 1/36 (2.8%) · 공식 공고 23건 원서접수 90건",
+            "‘접수일’을 말한 답변 0/36", "GenRank.com 6모델 36답변 × 큐넷·국시원 2027 공고 23건 · 3번 누르면 수험표 PNG·.ics", "반전", sample=sample)
     make_og(DIST / "og" / "default.png", "접수표", "AI가 놓친 시험 일정, 2027 수험표로.",
             "응시료 · 원서접수 · 응시자격", "GenRank.com AI 추천 × 2027 공식 시험 공고", "2027", sample=sample)
     make_og(DIST / "og" / "factcheck.png", "AI 6곳 성적표",

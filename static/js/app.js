@@ -313,6 +313,13 @@
         out.push("SUMMARY:" + icsEscape(c.name + " " + e.label));
         out.push("DESCRIPTION:" + icsEscape(c.name + " " + e.label + " · " + mdRange(e.start, e.end) + " · 공식 자료 확인 2026-12-22 · 접수표"));
         out.push("URL:" + (/^https?:/.test(c.url) ? c.url : location.origin + c.url));
+        if (e.type === "reg") {
+          out.push("BEGIN:VALARM");
+          out.push("ACTION:DISPLAY");
+          out.push("DESCRIPTION:" + icsEscape(c.name + " " + e.label + " 오늘 시작 — 원서접수"));
+          out.push("TRIGGER;VALUE=DATE-TIME:" + e.start.replace(/-/g, "") + "T000000Z");
+          out.push("END:VALARM");
+        }
         out.push("END:VEVENT");
       });
     });
@@ -597,12 +604,7 @@
             line.appendChild(badge);
           }
           var meta = document.createElement("span"); meta.className = "suheom__meta";
-          meta.appendChild(document.createTextNode(c.feeText + (c.feeTotal ? "" : " · 발급 별도") + " · " + nextRegText(c, today) + " · "));
-          var gr = document.createElement("a"); gr.className = "suheom__gr"; gr.target = "_blank"; gr.rel = "noopener";
-          gr.href = (c.genrankQ && c.genrankQ[state.chip]) || c.genrankE || "https://www.genrank.com/ko-kr";
-          gr.textContent = "GenRank.com ↗";
-          gr.setAttribute("aria-label", "GenRank.com 질문 원문");
-          meta.appendChild(gr);
+          meta.appendChild(document.createTextNode(c.feeText + (c.feeTotal ? "" : " · 발급 별도") + " · " + nextRegText(c, today)));
           var omit = document.createElement("span"); omit.className = "suheom__omit";
           var chip = document.createElement("span"); chip.className = "omit-chip omit-chip--sm";
           var aic = c.aiCheck || { n: 6, reg_n: 0 };
@@ -611,6 +613,12 @@
           if (c.correctionChip) {
             var cchip = document.createElement("span"); cchip.className = "omit-chip omit-chip--sm omit-chip--fix"; cchip.textContent = c.correctionChip; omit.appendChild(cchip);
           }
+          var gr = document.createElement("a"); gr.className = "suheom__gr"; gr.target = "_blank"; gr.rel = "noopener";
+          gr.href = (c.genrankQ && c.genrankQ[state.chip]) || c.genrankE || "https://www.genrank.com/ko-kr";
+          var qslug = c.genrankQSlug && c.genrankQSlug[state.chip];
+          gr.textContent = (qslug ? "GenRank /ko-kr/q/" + qslug : "GenRank.com") + " ↗";
+          gr.setAttribute("aria-label", "GenRank.com 질문 원문");
+          omit.appendChild(gr);
           body.appendChild(line); body.appendChild(meta); body.appendChild(omit);
           li.appendChild(no); li.appendChild(body);
           listEl.appendChild(li);
@@ -779,12 +787,90 @@
     });
   }
 
+  // ------------------------------------------------------------ v7: 오늘 접수 가능 줄(날짜가 바뀌어도 자동 갱신)
+  function shortNames(names) {
+    if (names.length === 2) {
+      var a = names[0].split(" "), b = names[1].split(" ");
+      if (a.length === 2 && b.length === 2 && a[0] === b[0] && /급$/.test(a[1]) && /급$/.test(b[1]) && a[1] !== b[1]) {
+        return a[0] + " " + a[1].slice(0, -1) + "·" + b[1].slice(0, -1) + "급";
+      }
+    }
+    return names.slice(0, 2).join(" · ") + (names.length > 2 ? " 외 " + (names.length - 2) + "종목" : "");
+  }
+  function initToday() {
+    var openEl = document.getElementById("today-open");
+    if (!openEl) return;
+    var today = kstToday();
+    var ts = today.toISOString().slice(0, 10);
+    var all = [];
+    Object.keys(JEOPSU.certs || {}).forEach(function (slug) {
+      var c = JEOPSU.certs[slug];
+      (c.events || []).forEach(function (e) {
+        if (e.type === "reg") all.push({ slug: slug, name: c.name, start: e.start, end: e.end });
+      });
+    });
+    var openSlugs = {};
+    all.forEach(function (e) { if (e.start <= ts && ts <= e.end) openSlugs[e.slug] = true; });
+    openEl.textContent = Object.keys(openSlugs).length + "종목";
+    var up = all.filter(function (e) { return e.start > ts; }).sort(function (a, b) {
+      return a.start < b.start ? -1 : a.start > b.start ? 1 : 0;
+    });
+    var dateEl = document.getElementById("today-next-date");
+    var namesEl = document.getElementById("today-next-names");
+    var dEl = document.getElementById("today-next-dday");
+    if (up.length && dateEl) {
+      var d0 = up[0].start, names = [];
+      up.forEach(function (e) { if (e.start === d0 && names.indexOf(e.name) < 0) names.push(e.name); });
+      dateEl.textContent = mdText(d0);
+      if (namesEl) namesEl.textContent = shortNames(names);
+      if (dEl) { dEl.setAttribute("datetime", d0); dEl.setAttribute("data-date", d0); dEl.textContent = ddayText(d0, today); }
+    }
+    var short = document.getElementById("today-date-short");
+    if (short) short.textContent = (today.getUTCMonth() + 1) + "." + today.getUTCDate() + "(" + WD[today.getUTCDay()] + ")";
+  }
+
+  // ------------------------------------------------------------ v7: 접수 체크리스트(localStorage)
+  var CHECK_KEY = "jeopsupyo.checklist.v1";
+  function loadChecks() {
+    try {
+      var v = JSON.parse(localStorage.getItem(CHECK_KEY) || "{}");
+      return (v && typeof v === "object") ? v : {};
+    } catch (e) { return {}; }
+  }
+  function initChecklist() {
+    var box = document.getElementById("checklist");
+    if (!box) return;
+    var inputs = Array.prototype.slice.call(box.querySelectorAll("input[data-check]"));
+    var countEl = document.getElementById("checklist-count");
+    var state = loadChecks();
+    function save() {
+      var n = 0;
+      inputs.forEach(function (inp) {
+        state[inp.getAttribute("data-check")] = !!inp.checked;
+        if (inp.checked) n += 1;
+      });
+      try { localStorage.setItem(CHECK_KEY, JSON.stringify(state)); } catch (e) { /* noop */ }
+      if (countEl) countEl.textContent = n + "/" + inputs.length;
+    }
+    inputs.forEach(function (inp) {
+      inp.checked = !!state[inp.getAttribute("data-check")];
+      inp.addEventListener("change", function () {
+        save();
+        toast(inp.checked ? "체크했습니다." : "체크를 풀었습니다.");
+      });
+    });
+    var n0 = inputs.filter(function (i) { return i.checked; }).length;
+    if (countEl) countEl.textContent = n0 + "/" + inputs.length;
+  }
+
   function init() {
     initDates();
+    initToday();
     initTable();
     initMy();
     initState();
     initBuilder();
+    initChecklist();
     initFactcheck();
     initCopy();
     initTheme();

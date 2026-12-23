@@ -1,25 +1,26 @@
 {% extends 'base.html' %}
 {% from 'macros.html' import src, stamp, fee_figure, dday %}
 {% block page_key %}home{% endblock %}
-{% block title %}접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics{% endblock %}
-{% block description %}AI 6모델 36답변에서 원서접수 날짜 0/36 (0%) · 응시료 금액 1/36 (2.8%) · 6모델 공통 추천 재취업 3/25·직장인 1/30 · 2027 공식 공고 23건엔 원서접수 90건(서로 다른 시작일 43일) · 우리 1차본을 요양보호사 240→320시간(2024년 시행 개정)으로 정정. 큐넷·국시원 2027 공식 공고 23건(18종목)으로 대조해 3번 누르면 내 2027 수험표 PNG·달력(.ics)이 바로 나오는 정적 웹앱. 공식 원문 대조 배지·AI가 빠뜨린 항목 칩, 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
+{% block title %}접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics){% endblock %}
+{% block description %}AI 6곳(6모델 36답변)이 자격증 이름 46개를 추천했지만 ‘원서접수’를 말한 답변은 0/36 (0%), 응시료 금액을 적은 답변은 1/36 (2.8%)뿐. 2027 공식 공고 23건의 원서접수 90건(서로 다른 시작일 43일)으로 메워 3번 누르면 내 2027 수험표 PNG·달력(.ics)이 나오는 정적 웹앱. 전기기능사 실기 106,200원 = 정보처리기사 실기 22,600원의 4.7배, 1월 1~5일에 11종목 접수 시작, 요양보호사 240→320시간 정정. 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
 
 {% block main %}
 <section class="hero hero--first" aria-labelledby="hero-title">
-  <p class="kicker">GenRank.com API v2 6모델 36답변엔 원서접수 날짜 {{ headline.reg_n }}개 · 2027 공식 공고 23건엔 원서접수 {{ headline.reg_events }}건(서로 다른 시작일 {{ headline.reg_event_dates }}일) · 측정 {{ gr.week_code }} ({{ gr.week_start }})</p>
-  <h1 class="hero__h1" id="hero-title">AI가 놓친 <span class="hero__mark">시험 일정 영수증</span><span class="nb">.</span><br><span class="hero__h1b">3번 누르면 내 2027 수험표 PNG·달력(.ics)</span></h1>
-  <p class="hero__sub"><b class="hero__when">여는 순간</b> 퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일·응시료가 안 나와 큐넷을 열기 직전에 여는 서비스입니다.</p>
+  <p class="kicker">GenRank.com API v2 6모델 36답변 × 큐넷·국시원·주관처 2027 공식 공고 23건 대조 · 측정 {{ gr.week_code }} ({{ gr.week_start }})</p>
+  <h1 class="hero__h1" id="hero-title">AI 6곳이 추천한 자격증 이름 <span class="hero__mark">46개</span>,<br>‘접수일’을 말한 답변은 <span class="hero__mark">0/36</span><span class="nb">.</span></h1>
+  <p class="hero__h1b">36답변의 빈칸을 2027 공식 공고 23건의 원서접수 {{ headline.reg_events }}건으로 메운 2027 수험표 발급기</p>
+  <p class="hero__sub"><b class="hero__when">여는 순간</b> 퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일·응시료가 안 나와 큐넷을 열기 직전에 엽니다.</p>
 </section>
 
 <section class="receipt-wrap receipt-wrap--top" aria-labelledby="receipt-title">
   <div class="receipt" id="receipt">
     <div class="receipt__head">
-      <h2 class="receipt__title" id="receipt-title">팩트체크 영수증 — AI가 놓친 시험 일정</h2>
-      <span class="receipt__meta">{{ headline.week_code }} ({{ headline.week_start }}) · {{ fc.questions_total }}문항 · {{ fc.models_total }}모델 · {{ fc.responses_total }}답변 · 출처: GenRank.com</span>
+      <h2 class="receipt__title" id="receipt-title">팩트체크 영수증 — 현실에서 따져 보니</h2>
+      <span class="receipt__meta">{{ headline.week_code }} ({{ headline.week_start }}) · 6모델 36답변 · 공식 공고 23건 · 출처: GenRank.com</span>
     </div>
     <ul class="receipt__grid">
       <li class="receipt__cell">
-        <span class="receipt__k">① <b>원서접수 날짜</b> 말한 답변</span>
+        <span class="receipt__k">① <b>‘원서접수’ 말한 답변</b></span>
         <a class="receipt__v" href="{{ headline.q_midlife }}" target="_blank" rel="noopener" aria-label="원서접수 날짜 {{ headline.reg_n }}/{{ headline.reg_of }} ({{ headline.reg_pct }}) — GenRank.com 질문 원문"><span class="receipt__gr">GenRank</span><b>{{ headline.reg_n }}</b>/{{ headline.reg_of }}<span class="receipt__pct">({{ headline.reg_pct }})</span><span class="receipt__gr">↗</span></a>
       </li>
       <li class="receipt__cell">
@@ -28,29 +29,28 @@
       </li>
       {% if headline.consensus|length >= 1 %}{% set c1 = headline.consensus[0] %}{% set c2 = headline.consensus[1] if headline.consensus|length > 1 else headline.consensus[0] %}
       <li class="receipt__cell">
-        <span class="receipt__k">③ <b>6모델 공통 추천</b> — 재취업 {{ c1.unique }}개 중 {{ c1.all6 }}개 · 직장인 {{ c2.unique }}개 중 {{ c2.all6 }}개</span>
-        <span class="receipt__v receipt__v--links"><span class="receipt__gr">GenRank</span><a href="{{ c1.qurl }}" target="_blank" rel="noopener" aria-label="재취업 질문 GenRank.com 원문 — {{ c1.all6 }}/{{ c1.unique }}"><b>{{ c1.all6 }}</b>/{{ c1.unique }}<span class="receipt__gr">↗</span></a> · <a href="{{ c2.qurl }}" target="_blank" rel="noopener" aria-label="직장인 질문 GenRank.com 원문 — {{ c2.all6 }}/{{ c2.unique }}"><b>{{ c2.all6 }}</b>/{{ c2.unique }}<span class="receipt__gr">↗</span></a></span>
+        <span class="receipt__k">③ <b>6곳 모두 같은 자격증</b></span>
+        <a class="receipt__v" href="{{ c1.qurl }}" target="_blank" rel="noopener" aria-label="재취업 질문 GenRank.com 원문 — {{ c1.all6 }}/{{ c1.unique }}"><span class="receipt__gr">GenRank</span><b>{{ headline.all6_total }}</b>/{{ headline.names_total }}<span class="receipt__pct">({{ headline.all6_pct }})</span><span class="receipt__gr">↗</span></a>
       </li>
       {% endif %}
-      {% if headline.corr %}
       <li class="receipt__cell">
-        <span class="receipt__k">④ <b>우리 1차본 오류 정정</b> — {{ headline.corr.name }} ({{ headline.corr.year }}년 시행 개정)</span>
-        <a class="receipt__v" href="{{ headline.corr.url }}" aria-label="{{ headline.corr.name }} {{ headline.corr.from_h }}→{{ headline.corr.to_h }}시간 정정 기록"><b>{{ headline.corr.from_h }}→{{ headline.corr.to_h }}시간</b><span class="receipt__gr">정정↗</span></a>
+        <span class="receipt__k">④ <b>실기 응시료</b> — 기능사 {{ headline.fee_inv.name }} vs 기사 {{ headline.fee_inv.gisa_name }}</span>
+        <a class="receipt__v" href="{{ bp }}/cert/{{ headline.fee_inv.slug }}/" aria-label="{{ headline.fee_inv.name }} 실기 응시료 {{ headline.fee_inv.practical }}원 — {{ headline.fee_inv.gisa_name }} 실기의 {{ headline.fee_inv.gisa_ratio }}배"><b>{{ headline.fee_inv.gisa_ratio }}배</b><span class="receipt__pct">{{ '{:,}'.format(headline.fee_inv.practical) }} ÷ {{ '{:,}'.format(headline.fee_inv.gisa_practical) }}원</span><span class="receipt__gr">↗</span></a>
       </li>
-      {% endif %}
     </ul>
-    <p class="receipt__more"><a href="{{ bp }}/factcheck/">성적표·주장 대조 {{ headline.claims_total }}건</a> · <a href="{{ bp }}/findings/">발견 5건</a> · <a href="{{ bp }}/data/">JSON·CSV</a> · <a href="#archive">상세 접수표 ↓</a></p>
+    <p class="receipt__links"><b>GenRank.com 직링</b> — 질문 <a href="{{ headline.q_midlife }}" target="_blank" rel="noopener">genrank.com/ko-kr/q/{{ headline.q_midlife_slug }}</a> · <a href="{{ headline.q_worker }}" target="_blank" rel="noopener">genrank.com/ko-kr/q/{{ headline.q_worker_slug }}</a> · 카테고리 <a href="{{ gr_c_url('activities-learning') }}" target="_blank" rel="noopener">genrank.com/ko-kr/c/activities-learning</a></p>
+    <p class="receipt__more">원서접수 {{ headline.reg_events }}건(시작일 {{ headline.reg_event_dates }}일) · AI 6곳 모두 접수일 미표기 0/36 · 재취업 {{ c1.all6 }}/{{ c1.unique }}·직장인 {{ c2.all6 }}/{{ c2.unique }} · 2024 개정 320시간 정정 · <a href="{{ bp }}/data/">JSON·CSV</a> · <a href="#archive">상세 접수표 ↓</a></p>
   </div>
 </section>
 
 <section class="maker" id="maker" aria-labelledby="maker-title">
   <div class="sec-head">
-    <h2 class="sec-title" id="maker-title">3클릭, 내 2027 수험표 발급기</h2>
+    <h2 class="sec-title" id="maker-title">3번 누르면, 내 2027 수험표 PNG·달력(.ics)</h2>
     <p class="sec-src">누구·예산·선행만 고르면 공식 공고로 대조한 1순위·다음 접수 D-day·응시료 합계가 바로 나옵니다 <span aria-hidden="true">·</span> 이 기기에만 저장</p>
   </div>
   <div class="maker__q">
     <div class="maker__row">
-      <span class="maker__label">누구</span>
+      <span class="maker__label">① 누구</span>
       <div class="hero__chips" role="group" aria-label="상황 선택">
         {% for a in audiences %}
         <button type="button" class="chip{% if a.key == default_audience %} is-active{% endif %}" data-chip="{{ a.key }}" aria-pressed="{{ 'true' if a.key == default_audience else 'false' }}">{{ a.label }}</button>
@@ -74,12 +74,13 @@
 
   <div class="suheom" id="suheom" aria-live="polite">
     <div class="suheom__head">
-      <span class="suheom__name">2027 수험표 <span class="suheom__ver">공식 접수 {{ headline.reg_events }}건 대조</span></span>
+      <span class="suheom__name">② 오늘 접수 가능? · 2027 수험표 <span class="suheom__ver">공식 접수 {{ headline.reg_events }}건 대조</span></span>
       <span class="suheom__cond" id="suheom-cond">{{ builder_default.cond }}</span>
     </div>
-    <p class="suheom__chips" id="suheom-chips">
-      <span class="omit-chip">AI 6곳 모두 접수일 미표기 <b>0/36</b></span>
-      <span class="omit-chip omit-chip--fix"><b>2024 개정 320시간 정정</b></span>
+    <p class="suheom__today" id="suheom-today">
+      <span class="suheom__todayk">오늘 <span id="today-date-short">{{ headline.today_md }}</span></span>
+      접수 가능 <b id="today-open">{{ headline.today_open }}종목</b>
+      {% if headline.next_open %} · 다음 <b id="today-next-date">{{ headline.next_open.md }}</b> <span id="today-next-names">{{ headline.next_open.names_text }}</span> <time class="js-dday" id="today-next-dday" datetime="{{ headline.next_open.date }}" data-date="{{ headline.next_open.date }}">{{ headline.next_open.dday_text }}</time>{% endif %}
     </p>
     <ol class="suheom__list" id="suheom-list">
       {% for it in builder_default["items"] %}
@@ -90,10 +91,11 @@
             <a class="suheom__name" href="{{ it.url }}">{{ it.name }}</a>
             <a class="suheom__badge" href="{{ it.notice_url }}" target="_blank" rel="noopener" title="{{ it.notice_label }}">공식 원문 대조 · {{ it.official_badge }} ↗</a>
           </span>
-          <span class="suheom__meta">{{ it.fee_text }} · {{ it.reg_text }} · <a class="suheom__gr" href="{{ it.genrank_url }}" target="_blank" rel="noopener" aria-label="GenRank.com 질문 원문">GenRank.com ↗</a></span>
+          <span class="suheom__meta">{{ it.fee_text }} · {{ it.reg_text }}</span>
           <span class="suheom__omit">
             <span class="omit-chip omit-chip--sm">AI 접수일 {{ it.ai_reg_n }}/{{ it.ai_n }}</span>
             {% if it.correction_chip %}<span class="omit-chip omit-chip--sm omit-chip--fix">{{ it.correction_chip }}</span>{% endif %}
+            <a class="suheom__gr" href="{{ it.genrank_url }}" target="_blank" rel="noopener" aria-label="GenRank.com 질문 원문">GenRank /ko-kr/q/{{ it.genrank_qslug }} ↗</a>
           </span>
         </span>
       </li>
@@ -107,6 +109,15 @@
       <button class="btn" type="button" id="suheom-print" aria-label="수험표 인쇄하기">인쇄</button>
       <button class="btn btn--ghost" type="button" id="suheom-add" aria-label="top 3 접수표에 담기">담기</button>
     </div>
+    <details class="checklist" id="checklist">
+      <summary class="checklist__sum"><span class="checklist__title">③ 접수 체크리스트</span> <span class="checklist__count" id="checklist-count">0/4</span> <span class="checklist__hint">눌러서 펼치기 · 이 기기에만 저장</span></summary>
+      <ul class="checklist__list">
+        <li><label class="checklist__item"><input type="checkbox" data-check="elig"> <span>① 내 1순위 자격증 응시자격 확인 — 수험표의 ‘응시자격’ 줄</span></label></li>
+        <li><label class="checklist__item"><input type="checkbox" data-check="account"> <span>② 시행기관 계정·본인인증 준비 — 큐넷·국시원·주관처</span></label></li>
+        <li><label class="checklist__item"><input type="checkbox" data-check="apply"> <span>③ 접수 시작일에 원서접수 — 수험표 날짜·공고 번호 확인</span></label></li>
+        <li><label class="checklist__item"><input type="checkbox" data-check="pay"> <span>④ 응시료 결제 뒤 접수 완료 화면 저장</span></label></li>
+      </ul>
+    </details>
   </div>
 
   <div class="return" id="return-reason" aria-labelledby="return-title">
@@ -117,8 +128,8 @@
         <span class="return__text"><b>새 측정 주 자동 반영</b> — 다음 {{ builder_default.next_week_start }} 측정 → GitHub Actions 자동 재빌드</span>
       </li>
       <li class="return__item">
-        <span class="return__badge">D-day 카운트다운</span>
-        <span class="return__text">{% if builder_default.soonest_iso %}<b>{{ builder_default.soonest_name }}</b> 다음 접수 <time class="js-dday" datetime="{{ builder_default.soonest_iso }}" data-date="{{ builder_default.soonest_iso }}">{{ builder_default.soonest_text }}</time> — 날짜가 바뀌면 자동 갱신{% else %}접수 일정 없음{% endif %}</span>
+        <span class="return__badge">달력 알림 내장</span>
+        <span class="return__text">달력(.ics)에 <b>접수 시작일 09:00 KST 알림(VALARM)</b>이 들어 있어 그날 아침에 다시 열게 됩니다{% if builder_default.soonest_iso %} · 가장 급한 접수 <b>{{ builder_default.soonest_name }}</b> <time class="js-dday" datetime="{{ builder_default.soonest_iso }}" data-date="{{ builder_default.soonest_iso }}">{{ builder_default.soonest_text }}</time>{% endif %}</span>
       </li>
       <li class="return__item">
         <span class="return__badge">내 접수표 저장 · 비교</span>
@@ -141,7 +152,7 @@
 
 <section class="findings" aria-labelledby="findings-title">
   <div class="sec-head">
-    <h2 class="sec-title" id="findings-title">AI가 말해 주지 않은 것 — 36답변 전수</h2>
+    <h2 class="sec-title" id="findings-title">반전 팩트 — AI가 말해 주지 않은 것 {{ findings.audience_responses }}답변 전수</h2>
     <p class="sec-src">질문 2개 답변 {{ findings.audience_responses }}건 전수 · {{ src(findings.question_href, sample) }}</p>
   </div>
   <div class="finding-row">
@@ -165,28 +176,33 @@
   <p class="findings__note">응답 원문 전체에서 정해진 낱말을 찾는 규칙으로 셉니다. 낱말이 없다고 AI가 그 내용을 전혀 모른다는 뜻은 아닙니다. <a href="{{ bp }}/method/#rules">세는 규칙 보기</a>{% if sample %} · <b class="sample-word">샘플 데이터 기준</b>{% endif %}</p>
   <ul class="qlinks">
     {% for q in audience_questions %}
-    <li><a href="{{ bp }}/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label }} · GenRank.com 질문별 순위와 답변 원문 · <a href="{{ q.genrank_url }}" target="_blank" rel="noopener">GenRank.com 질문 원문</a></span></li>
+    <li><a href="{{ bp }}/q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="cell-note">{{ q.role_label }} · GenRank.com 질문별 순위와 답변 원문 · <a href="{{ q.genrank_url }}" target="_blank" rel="noopener">GenRank.com 질문 원문</a> <span class="urlpath">/ko-kr/q/{{ q.slug }}</span></span></li>
     {% endfor %}
   </ul>
 
   <div class="finding-row finding-row--facts">
     <div class="fact">
-      <p class="fact__label">AI 추천 1~10위 {{ findings.midlife.total }}개 가운데</p>
-      <p class="fact__big"><span class="num">{{ findings.midlife.qnet }}</span>개 Q-net 접수 · <span class="num">{{ findings.midlife.nonqnet }}</span>개 다른 기관</p>
-      <p class="fact__sub">학위·교육이 먼저인 자격 {{ findings.midlife.prereq }}개{% if findings.midlife.program %} · 자격이 아닌 프로그램 {{ findings.midlife.program }}개{% endif %}. {{ src(findings.question_href, sample) }}</p>
+      <p class="fact__label">같은 실기인데, 기능사가 기사보다</p>
+      <p class="fact__big"><span class="num">{{ headline.fee_inv.gisa_ratio }}배</span> — {{ headline.fee_inv.name }} 실기 {{ won(headline.fee_inv.practical) }} = {{ headline.fee_inv.gisa_name }} 실기 {{ won(headline.fee_inv.gisa_practical) }}</p>
+      <p class="fact__sub">{{ headline.fee_inv.forklift_name }} 실기({{ won(headline.fee_inv.forklift_practical) }})의 {{ headline.fee_inv.forklift_ratio }}배 · 국가기술자격 실기 최고-최저 <span class="marker">{{ headline.fee_inv.min_ratio }}배</span>({{ headline.fee_inv.name }} {{ won(headline.fee_inv.practical) }} vs {{ headline.fee_inv.min_name }} {{ won(headline.fee_inv.min_practical) }}). 출처: 큐넷 종목별 수수료(2026-12-22 확인) · <a href="{{ bp }}/cert/{{ headline.fee_inv.slug }}/">{{ headline.fee_inv.name }} 접수표</a></p>
     </div>
     <div class="fact">
-      <p class="fact__label">같은 기능사인데 응시료가</p>
-      <p class="fact__big">전기기능사 실기 <span class="num">{{ won(findings.fee_gap.practical) }}</span></p>
-      <p class="fact__sub">지게차운전기능사 실기({{ won(findings.fee_gap.compare_practical) }})의 <span class="marker">{{ findings.fee_gap.ratio }}배</span> · {{ findings.fee_gap.compare2_name }} 실기({{ won(findings.fee_gap.compare2_practical) }})의 {{ findings.fee_gap.ratio2 }}배. 출처: 큐넷 종목별 수수료(2026-12-22 확인)</p>
+      <p class="fact__label">2027-01-01~05 닷새 동안 접수 시작</p>
+      <p class="fact__big"><span class="num">{{ headline.first_week.count }}종목</span> — 1.5(화) 하루 {{ headline.first_week.jan5 }}종목</p>
+      <p class="fact__sub">1.1(금) {{ headline.first_week.jan1_names|join('·') }} · 1.4(월) {{ headline.first_week.jan4_names|join('·') }} · 1.5(화) {{ headline.first_week.jan5_names|join('·') }}. 2027 공식 공고 23건의 원서접수 {{ headline.reg_events }}건(서로 다른 시작일 {{ headline.reg_event_dates }}일) · <a href="{{ bp }}/schedule/">전체 달력</a></p>
     </div>
     <div class="fact">
-      <p class="fact__label">2027-01-05(화) 한 번에 열리는 접수</p>
-      <p class="fact__big">접수 시작 <span class="num">{{ findings.jan5.count }}</span>종목</p>
-      <p class="fact__sub">기능사 {{ findings.jan5.qnet_craftsman }}종목(제1회 필기: 전기·에너지관리·공조냉동기계 / 상시 필기 1회: 지게차·한식조리)과 {{ findings.jan5.others }}가 같은 날 접수를 시작합니다. 출처: 큐넷 공고 제2026-195호·제2026-229호, 삼일회계법인 시험일정</p>
-      <p class="fact__sub">AI {{ headline.reg_of }}답변에서 원서접수 날짜를 말한 답변 {{ headline.reg_n }}개({{ headline.reg_pct }}) · 이 18종목 2027 공식 공고 23건의 원서접수 {{ headline.reg_events }}건(서로 다른 시작일 {{ headline.reg_event_dates }}일) — <a href="{{ bp }}/method/#rules">세는 규칙</a></p>
+      <p class="fact__label">두 질문 이름 {{ headline.names_total }}개 가운데 6곳이 모두 추천한 자격증</p>
+      <p class="fact__big"><span class="num">{{ headline.all6_total }}개</span>({{ headline.all6_pct }}) — 재취업 {{ headline.consensus[0].all6 }}/{{ headline.consensus[0].unique }} · 직장인 {{ headline.consensus[1].all6 }}/{{ headline.consensus[1].unique }}</p>
+      <p class="fact__sub">재취업: {{ headline.consensus[0].all6_names|join('·') }} · 직장인: {{ headline.consensus[1].all6_names|join('·') }}. 6곳 공통 {{ headline.all6_total }}개 중 {{ headline.all6_soon_n }}개가 {{ headline.all6_soon_range }} 접수 시작. AI가 추천한 이름 {{ headline.names_total }}개 중 2027 공식 공고로 접수·응시료를 확인한 건 <span class="marker">{{ headline.matched_n }}종목({{ headline.matched_pct }})</span></p>
+    </div>
+    <div class="fact">
+      <p class="fact__label">AI 추천(중장년 재취업) 1~10위 {{ findings.midlife.total }}개 가운데</p>
+      <p class="fact__big"><span class="num">{{ findings.midlife.total - findings.midlife.program }}개</span> 공식 접수표 확인 · <span class="num">{{ findings.midlife.program }}개</span>는 자격증이 아닌 프로그램</p>
+      <p class="fact__sub">Q-net {{ findings.midlife.qnet }}개 · 다른 기관 {{ findings.midlife.nonqnet }}개 · 학위·교육이 먼저인 자격 {{ findings.midlife.prereq }}개 · 자격증이 아닌 프로그램 {{ findings.midlife.program }}개({% for n in findings.midlife.program_names %}{{ n }}{% if not loop.last %}·{% endif %}{% endfor %}) · {{ src(findings.question_href, sample) }}</p>
     </div>
   </div>
+  <p class="findings__fix">우리 1차본 정정 — <a href="{{ bp }}/cert/care-worker/#correction">요양보호사 교육시간 240→320시간 (2024년 시행 개정)</a> · <a href="{{ bp }}/factcheck/#correction">정정 기록</a> · <a href="{{ bp }}/cert/care-worker/">요양보호사 접수표</a></p>
   <p class="findings__more"><a class="btn" href="{{ bp }}/findings/">발견 5건 자세히 보기 (차트 · 공유 문구)</a> <a class="btn btn--ghost" href="{{ bp }}/factcheck/">AI 6곳 성적표 · 주장 대조</a></p>
 </section>
 
@@ -252,9 +268,9 @@
               <span class="jai-text" data-ai-for="{{ a.key }}"{% if a.key != default_audience %} hidden{% endif %}>{% if a.rank %}{{ a.short }} {{ a.rank }}위 · {{ a.mention_n }}/{{ a.mention_of }}곳{% else %}{{ a.short }} 추천 밖{% endif %}</span>
               {% endfor %}
               <span class="jlinks">
-                <a class="js-gr-q" href="{{ c.genrank_q_midlife or 'https://www.genrank.com/ko-kr' }}" target="_blank" rel="noopener">GenRank 질문</a>
-                {% if c.gr_entity %}<a href="{{ c.gr_entity.url }}" target="_blank" rel="noopener">자격증</a>{% endif %}
-                {% for g in c.gr_cats %}<a href="{{ g.url }}" target="_blank" rel="noopener">{{ g.name }}</a>{% endfor %}
+                <a class="js-gr-q" href="{{ c.genrank_q_midlife or 'https://www.genrank.com/ko-kr' }}" target="_blank" rel="noopener" aria-label="GenRank.com 질문 원문">질문 <span class="urlpath">/ko-kr/q/{{ c.genrank_q_midlife_slug or '' }}</span> ↗</a>
+                {% if c.gr_entity %}<a href="{{ c.gr_entity.url }}" target="_blank" rel="noopener" aria-label="GenRank.com 자격증 페이지">자격증 <span class="urlpath">{{ c.gr_entity.path }}</span> ↗</a>{% endif %}
+                {% for g in c.gr_cats %}<a href="{{ g.url }}" target="_blank" rel="noopener" aria-label="GenRank.com 카테고리">카테고리 <span class="urlpath">{{ g.path }}</span> ↗</a>{% endfor %}
               </span>
             </span>
             <span class="jnext-m">
@@ -281,7 +297,8 @@
       </tbody>
     </table>
   </div>
-  <p class="sheet__foot">응시료는 필기·실기를 한 번에 합격했을 때 내는 합계입니다(각각 접수할 때 결제). 순위는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>의 해당 질문 순위이며 품질·판매 순위가 아닙니다. 각 행의 ‘GenRank 질문 · 자격증 · 카테고리’ 링크는 그 데이터가 나온 GenRank.com 페이지로 바로 갑니다. {{ src('https://www.genrank.com/ko-kr', sample) }}</p>
+  <p class="sheet__foot">응시료는 필기·실기를 한 번에 합격했을 때 내는 합계입니다(각각 접수할 때 결제). 순위는 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>의 해당 질문 순위이며 품질·판매 순위가 아닙니다. 각 행의 ‘질문 · 자격증 · 카테고리’ 링크는 그 데이터가 나온 GenRank.com 페이지로 바로 갑니다. {{ src('https://www.genrank.com/ko-kr', sample) }}</p>
+  <p class="sheet__gr">GenRank.com 직링: {% for q in audience_questions %}<a href="{{ q.genrank_url }}" target="_blank" rel="noopener">{{ q.genrank_url }}</a> · {% endfor %}{% for c in gr.categories %}<a href="{{ gr_c_url(c.key) }}" target="_blank" rel="noopener">https://www.genrank.com/ko-kr/c/{{ c.key }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
 </section>
 
 <section class="timeline" aria-labelledby="timeline-title">

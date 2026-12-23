@@ -1,5 +1,5 @@
 {
-  "base": "http://127.0.0.1:43531",
+  "base": "http://127.0.0.1:43915",
   "shots": [
     {
       "name": "m390-home",
@@ -9,9 +9,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5711,
+      "scrollHeight": 6678,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-home-full",
@@ -21,9 +21,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5711,
+      "scrollHeight": 6678,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-home-builder",
@@ -33,9 +33,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5619,
+      "scrollHeight": 6525,
       "visibleRows": 14,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-home-archive",
@@ -45,9 +45,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5711,
+      "scrollHeight": 6678,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-home-worker",
@@ -57,9 +57,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5619,
+      "scrollHeight": 6525,
       "visibleRows": 14,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-home-worker-full",
@@ -69,9 +69,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5619,
+      "scrollHeight": 6525,
       "visibleRows": 14,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-home-filter",
@@ -81,9 +81,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4990,
+      "scrollHeight": 5734,
       "visibleRows": 8,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-factcheck",
@@ -93,7 +93,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8146,
+      "scrollHeight": 8145,
       "visibleRows": 0,
       "title": "AI 6곳 성적표 — 2027 접수표를 얼마나 맞혔나 | 접수표"
     },
@@ -105,7 +105,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8146,
+      "scrollHeight": 8145,
       "visibleRows": 0,
       "title": "AI 6곳 성적표 — 2027 접수표를 얼마나 맞혔나 | 접수표"
     },
@@ -117,7 +117,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4735,
+      "scrollHeight": 4734,
       "visibleRows": 0,
       "title": "AI가 놓친 2027 접수표 — 6모델 36응답에서 찾은 발견 5건 | 접수표"
     },
@@ -129,7 +129,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4735,
+      "scrollHeight": 4734,
       "visibleRows": 0,
       "title": "AI가 놓친 2027 접수표 — 6모델 36응답에서 찾은 발견 5건 | 접수표"
     },
@@ -141,7 +141,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 1810,
+      "scrollHeight": 1809,
       "visibleRows": 0,
       "title": "내려받기 — 팩트체크·성적표·발견 데이터 (JSON·CSV) | 접수표"
     },
@@ -153,7 +153,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4186,
+      "scrollHeight": 4185,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -165,7 +165,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4186,
+      "scrollHeight": 4185,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -177,7 +177,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5573,
+      "scrollHeight": 5572,
       "visibleRows": 0,
       "title": "요양보호사 2027 접수표 — 응시료 35,000원·원서접수·응시자격 | 접수표"
     },
@@ -189,7 +189,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5573,
+      "scrollHeight": 5572,
       "visibleRows": 0,
       "title": "요양보호사 2027 접수표 — 응시료 35,000원·원서접수·응시자격 | 접수표"
     },
@@ -201,7 +201,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8452,
+      "scrollHeight": 8451,
       "visibleRows": 0,
       "title": "“중장년 재취업에 도움 되는 자격증 뭐 있어?” AI 추천 순위와 2027 접수표 | 접수표"
     },
@@ -213,7 +213,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 18369,
+      "scrollHeight": 18368,
       "visibleRows": 0,
       "title": "2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표"
     },
@@ -225,7 +225,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 18369,
+      "scrollHeight": 18368,
       "visibleRows": 0,
       "title": "2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표"
     },
@@ -237,7 +237,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8019,
+      "scrollHeight": 8018,
       "visibleRows": 0,
       "title": "방법론 · 데이터 투명성 — 접수표는 어떻게 만들었나 | 접수표"
     },
@@ -249,7 +249,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8019,
+      "scrollHeight": 8018,
       "visibleRows": 0,
       "title": "방법론 · 데이터 투명성 — 접수표는 어떻게 만들었나 | 접수표"
     },
@@ -261,9 +261,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5711,
+      "scrollHeight": 6678,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-state-slow",
@@ -273,9 +273,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5711,
+      "scrollHeight": 6678,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-state-error",
@@ -285,9 +285,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5711,
+      "scrollHeight": 6678,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m390-404",
@@ -297,7 +297,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 1145,
+      "scrollHeight": 1144,
       "visibleRows": 0,
       "title": "없는 접수표입니다 (404) | 접수표"
     },
@@ -309,9 +309,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5814,
+      "scrollHeight": 6840,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m360-home",
@@ -321,9 +321,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 6258,
+      "scrollHeight": 7041,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "m360-cert-electrician",
@@ -333,7 +333,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4385,
+      "scrollHeight": 4380,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -345,9 +345,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4430,
+      "scrollHeight": 4883,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "d1280x720-factcheck",
@@ -381,9 +381,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4430,
+      "scrollHeight": 4883,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "d1280-home-full",
@@ -393,9 +393,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4430,
+      "scrollHeight": 4883,
       "visibleRows": 15,
-      "title": "접수표 — AI가 놓친 시험 일정 영수증: 원서접수 0/36 (0%) · 응시료 1/36 (2.8%) → 3클릭 2027 수험표 PNG·.ics"
+      "title": "접수표 — AI 6곳이 추천한 자격증 46개, ‘접수일’을 말한 답변은 0/36 · 2027 자격증 접수표·수험표 PNG·달력(.ics)"
     },
     {
       "name": "d1280-factcheck-full",
