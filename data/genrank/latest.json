@@ -2,7 +2,7 @@
   "schema": "jeopsupyo.genrank.dataset.v1",
   "mode": "api",
   "language": "ko",
-  "generated_at": "2026-12-24T06:09:30+09:00",
+  "generated_at": "2026-12-25T00:44:17+09:00",
   "week_start": "2026-12-20",
   "week_label": "2026-52주",
   "next_week_start": "2026-12-27",
