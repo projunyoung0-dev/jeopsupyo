@@ -207,7 +207,7 @@ def check_static(report: dict) -> list[str]:
 
     # 3) 홈 페이지 핵심 요소 (v8: 접수 역산 헤드라인 → 뒤집어 세는 접수표 → 팩트체크 영수증 → 3단 행동 흐름 → 반전 팩트 → 아래쪽 상세 접수표)
     home = (DIST / "index.html").read_text(encoding="utf-8")
-    for needle in ["AI가 놓친", "시험일에서 거꾸로 세는 2027 자격증 접수표", "‘접수일’을 말한 답변은", "3번 누르면, 내 2027 수험표 PNG·달력(.ics)", "D-day", "출처: GenRank.com", "2026-W52",
+    for needle in ["AI가 놓친", "2027 자격증 실격 예방 접수 진단서", "AI 6곳 36답변의 누락을", "3번 누르면, 내 2027 수험표 PNG·달력(.ics)", "D-day", "출처: GenRank.com", "2026-W52",
                    "0/36", "(0%)", "1/36", "(2.8%)", "/46", "(8.7%)", "재취업 3/25", "직장인 1/30", "3/25", "1/30",
                    "4.7배", "106,200", "22,600", "5.1배", "11종목", "6종목", "90건", "43일", "17종목", "(37%)",
                    "240→320시간", "2024년 시행 개정", "정정 기록",
@@ -215,7 +215,7 @@ def check_static(report: dict) -> list[str]:
                    "팩트체크 영수증", 'id="suheom"', 'id="b-noprereq"', 'id="suheom-png"', 'id="suheom-ics"',
                    'id="return-reason"', "다시 찾아올 이유", "매주 월요일 08:00 KST", "VALARM",
                    "여는 순간", "퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일이 안 나와 학원에 등록하기 전에 엽니다.",
-                   "새 측정 주 자동 갱신", "2027-01-05(", "회차별 원서접수 개시일마다 내 접수 역산·수험표·달력(.ics)을 다시 받으러 돌아옵니다",
+                   "새 측정 주 자동 갱신", "2027-01-05(", "회차별 원서접수 개시일마다 내 접수 진단서·수험표·달력(.ics)을 다시 받으러 돌아옵니다",
                    "AI 6곳 모두 접수일 미표기", "2024 개정 320시간 정정", "공식 원문 대조 · 국시원 제2026-127호",
                    "공식 원문 대조 · 큐넷 제2026-195호", "공식 원문 대조 · 큐넷 제2026-229호",
                    "AI 접수일 0/6", "AI 접수일 0/5", "GenRank /ko-kr/q/", "id=\"suheom-today\"", "오늘", "접수 가능", "다음 접수", "1.1(금)", "전산회계 1·2급",
@@ -223,29 +223,41 @@ def check_static(report: dict) -> list[str]:
                    "아래쪽 상세 접수표", "2027 공식 접수표 · AI 대조 아카이브", 'id="archive"',
                    'aria-label="수험표 이미지 저장(PNG)"', 'aria-label="캘린더 파일(.ics) 내려받기"',
                    "genrank.com/ko-kr/q/", "genrank.com/ko-kr/e/", "genrank.com/ko-kr/c/", "class=\"urlpath\"",
-                   # v8: 뒤집어 세는 접수표(접수 역산·놓침 경보) · AI 답변 누락 진단기 진입
-                   'id="rev"', 'id="rev-cert"', 'id="rev-tl"', 'id="rev-back"', 'id="rev-warn"', "놓침 경보",
-                   'id="rev-ics"', 'id="rev-png"', 'aria-label="선택한 시험 접수 일정 달력 파일(.ics) 내려받기"',
-                   "뒤집어 세는 접수표", "다음 회차 접수", "이 창(", "접수 창 ", "시험일 ", "에서 뒤로",
                    "단 2일", "1월에 접수하는", "놓치면 가장 오래 기다리는 회차", "AI 답변 누락 진단기",
-                   'href="' + base_path + '/lab/"']:
+                   'href="' + base_path + '/lab/"',
+                   # v9: 실격 예방 접수 진단서 — 8칸 준비도 · AI 6곳 응답 재계산 · 실격 위험 5 · 구조화 데이터
+                   'id="diag"', 'id="diag-cert"', 'id="diag-verdict"', 'id="diag-check"', 'id="diag-ai"',
+                   'id="diag-recount"', 'id="diag-recount-out"', 'id="diag-png"', 'id="diag-print"', 'id="diag-ics"',
+                   'id="diag-add"', 'id="gr-raw"', "실격 예방 접수 진단서",
+                   "지금 접수 가능", "응시자격 제한 없음 · 제출 서류 없음", "AI 6곳은 이 자격증을 어떻게 말했나",
+                   "GenRank.com API v2 응답 원문", "실격 위험이 큰 자격증 5", 'data-diag-check="elig"',
+                   'data-diag-check="docs"', 'data-diag-check="notice"', 'aria-label="실격 예방 접수 진단서 이미지 저장(PNG)"',
+                   'aria-label="선택한 시험 접수 일정 달력 파일(.ics) 내려받기"', "확인 필요 ", "실격 위험",
+                   'type="application/ld+json"', "준비도 ", "제출 서류 없음"]:
         if needle not in home:
             err(f"index.html: missing '{needle}'")
-    for pat in [r'hero__mark">\+\d+일', r'D-\d+', r'−\d+일', r'접수 창 \d+일']:
+    for pat in [r'id="diag-progress-n">\d/8', r'class="diag-item"', r'class="diag-ai__m"']:
         if not re.search(pat, home):
             err(f"index.html: missing pattern '{pat}'")
-    # v8: 접수 역산 카드(#rev) → 영수증 → 다시 찾아올 이유 → 수험표 발급기 → (발견) → 아래쪽 상세 접수표
-    pos_rev, pos_receipt = home.find('id="rev"'), home.find('id="receipt"')
+    # v9: 실격 예방 접수 진단서(#diag) → 실격 위험 5 → 영수증 → 다시 찾아올 이유 → 수험표 발급기 → (발견) → 아래쪽 상세 접수표
+    pos_diag, pos_rank = home.find('id="diag"'), home.find('id="diag-rank-title"')
+    pos_receipt = home.find('id="receipt"')
     pos_ret, pos_maker = home.find('id="return-reason"'), home.find('id="maker"')
     pos_findings, pos_archive = home.find('id="findings-title"'), home.find('id="archive"')
-    if not (0 <= pos_rev < pos_receipt < pos_ret < pos_maker < pos_findings < pos_archive):
-        err(f"index.html: section order rev({pos_rev}) < receipt({pos_receipt}) < return({pos_ret}) < maker({pos_maker}) < findings({pos_findings}) < archive({pos_archive})")
-    # v8: 서버 렌더 기본 역산 타임라인(전기기능사): 노드 4개 + 놓침 경보 + AI 접수일 0/6
-    rev_html = home[pos_rev:pos_receipt] if 0 <= pos_rev < pos_receipt else ""
-    if rev_html.count('class="rev__node ') < 4:
-        err(f"index.html: server-rendered reverse timeline nodes < 4 ({rev_html.count('class=\"rev__node ')}) ")
-    if "다음 회차 접수" not in rev_html or "AI 6곳 중" not in rev_html:
-        err("index.html: reverse card missing next-round warning / AI 0/6 line")
+    if not (0 <= pos_diag < pos_rank < pos_receipt < pos_ret < pos_maker < pos_findings < pos_archive):
+        err(f"index.html: section order diag({pos_diag}) < rank({pos_rank}) < receipt({pos_receipt}) < return({pos_ret}) < maker({pos_maker}) < findings({pos_findings}) < archive({pos_archive})")
+    # v9: 서버 렌더 기본 진단서(전기기능사): 체크리스트 8칸 + 판정 + AI 6곳 응답 재계산 데이터
+    diag_html = home[pos_diag:pos_rank] if 0 <= pos_diag < pos_rank else ""
+    if diag_html.count('class="diag-item"') < 8:
+        err(f"index.html: server-rendered diag checklist items < 8 ({diag_html.count('class=\\"diag-item\\"')})")
+    if "지금 접수 가능" not in diag_html or "AI 6곳은 이 자격증을 어떻게 말했나" not in diag_html:
+        err("index.html: diag card missing verdict / AI line")
+    if diag_html.count('class="diag-ai__m"') < 6:
+        err(f"index.html: diag AI model rows < 6 ({diag_html.count('class=\\"diag-ai__m\\"')})")
+    if 'id="gr-raw"' not in home or '"responses"' not in home:
+        err("index.html: missing embedded GenRank raw responses (#gr-raw)")
+    if home.count('type="application/ld+json"') < 1:
+        err("index.html: JSON-LD structured data missing")
     # v4: 첫 HTML(자바스크립트 실행 전)에 기본 조건 수험표 결과가 이미 3종목 렌더되어 있어야 한다
     br = home.find('id="suheom"')
     br_end = home.find('id="now-banner"', br) if br >= 0 else -1
@@ -703,16 +715,14 @@ def check_browser(report: dict) -> list[str]:
           return {
             vh,
             h1: rect('.hero__h1'),
-            rev: rect('#rev'),
-            revSel: rect('#rev-cert'),
-            revTl: rect('#rev-tl'),
-            revWarn: rect('#rev-warn'),
-            revPng: rect('#rev-png'), revIcs: rect('#rev-ics'),
+            diag: rect('#diag'),
+            diagSel: rect('#diag-cert'),
+            diagVerdict: rect('#diag-verdict'),
+            diagFirst: rect('#diag-check .diag-item'),
+            diagAi: rect('#diag-ai'),
             receipt: rect('#receipt'),
             today: rect('#suheom-today'),
             first: rect('#suheom-list .suheom__name'),
-            badge: rect('#suheom-list .suheom__badge'),
-            dday: rect('#suheom-list .suheom__meta'),
             total: rect('#suheom-total'),
             png: rect('#suheom-png'), ics: rect('#suheom-ics'),
             emptyHidden: document.getElementById('suheom-empty').hidden,
@@ -721,21 +731,16 @@ def check_browser(report: dict) -> list[str]:
             when: document.querySelector('.hero__when') ? document.querySelector('.hero__when').textContent : null
           };
         }""")
-        for key in ("rev", "revSel", "revTl", "revWarn", "revPng", "revIcs", "receipt"):
+        for key in ("diag", "diagSel", "diagVerdict", "diagFirst"):
             box = fold.get(key)
-            if not box or box["top"] < 0 or box["bottom"] > fold["vh"]:
+            if not box or box["top"] < 0 or (box["top"] > fold["vh"] if key == "diag" else box["bottom"] > fold["vh"]):
                 errors.append(f"fold: {key} not visible in first 390x844 screen ({box})")
-        print("[browser] 390x844 fold:", {k: fold[k] for k in ("h1", "rev", "revSel", "revTl", "revWarn", "revPng", "receipt", "ret", "retNow")})
-        rn = fold.get("retNow")
-        if not rn or rn["top"] < 0 or rn["bottom"] > fold["vh"]:
-            errors.append(f"fold: '다시 찾아올 이유' line not visible in first 390x844 screen ({rn})")
+        print("[browser] 390x844 fold:", {k: fold[k] for k in ("h1", "diag", "diagSel", "diagVerdict", "diagFirst", "diagAi", "receipt", "ret", "retNow")})
         if fold.get("when") != "여는 순간":
             errors.append(f"hero: missing '여는 순간' label under h1 ({fold.get('when')})")
         rt, rc = fold.get("ret"), fold.get("receipt")
         if not rt or not rc or rt["top"] - rc["bottom"] > 24:
             errors.append(f"fold: '다시 찾아올 이유' not right below the receipt ({rt}, {rc})")
-        if fold["ret"]["top"] > fold["vh"] + 40:
-            errors.append(f"fold: '다시 찾아올 이유' not near the first screen ({fold.get('ret')})")
         if not fold.get("emptyHidden"):
             errors.append("builder: empty message visible on default state")
         first_name = page.evaluate("() => { const a = document.querySelector('#suheom-list .suheom__name'); return a ? a.textContent : null; }")
@@ -803,38 +808,64 @@ def check_browser(report: dict) -> list[str]:
             errors.append(f"factcheck: console errors {errs[:2]}")
         ctx.close()
 
-        # 7-2) v8 접수 역산 카드: 시험 변경 → 타임라인·놓침 경보·AI 0/N 갱신, .ics 다운로드
+        # 7-2) v9 실격 예방 접수 진단서: 시험 변경 → 판정·체크리스트 8칸·AI 6곳 갱신, 36답변 재계산 일치, 체크 저장, .ics 다운로드
         ctx, page, errs, resp = open_page("/")
-        opt_n = page.evaluate("() => document.querySelectorAll('#rev-cert option').length")
+        opt_n = page.evaluate("() => document.querySelectorAll('#diag-cert option').length")
         if opt_n < 15:
-            errors.append(f"reverse: cert options {opt_n} < 15")
-        t0 = page.inner_text("#rev")
-        if "놓침 경보" not in t0 or "시험일" not in t0:
-            errors.append("reverse: default card missing warning/back-count line")
-        page.select_option("#rev-cert", "care-worker")
+            errors.append(f"diag: cert options {opt_n} < 15")
+        t0 = page.inner_text("#diag")
+        if "실격 예방 접수 진단서" not in t0 or "지금 접수 가능" not in t0:
+            errors.append("diag: default card missing title / verdict")
+        if page.evaluate("() => document.querySelectorAll('#diag-check .diag-item').length") != 8:
+            errors.append("diag: default checklist items != 8")
+        if page.evaluate("() => document.querySelectorAll('#diag-ai-models .diag-ai__m').length") < 6:
+            errors.append("diag: AI model rows < 6")
+        r0 = page.inner_text("#diag-recount-out")
+        if "✓ 화면 숫자와 같음" not in r0:
+            errors.append(f"diag: browser recount not matching server numbers: {r0[:80]!r}")
+        page.select_option("#diag-cert", "care-worker")
         page.wait_for_timeout(200)
-        t1 = page.inner_text("#rev")
+        t1 = page.inner_text("#diag")
         if "요양보호사" not in t1 or t1 == t0:
-            errors.append("reverse: select care-worker did not update card")
-        if page.evaluate("() => document.querySelectorAll('#rev-tl .rev__node').length") < 3:
-            errors.append("reverse: timeline nodes < 3 after change")
-        if "놓침 경보" not in t1:
-            errors.append("reverse: warning missing after change")
-        page.select_option("#rev-cert", "social-worker-2") if page.evaluate("() => !!document.querySelector('#rev-cert option[value=\"social-worker-2\"]')") else None
+            errors.append("diag: select care-worker did not update card")
+        if "선행 요건 먼저 확인" not in t1 or "320시간" not in t1:
+            errors.append("diag: care-worker missing prerequisite verdict / 320시간")
+        if "교육 이수 확인" not in t1:
+            errors.append("diag: care-worker missing docs chip")
+        r1 = page.inner_text("#diag-recount-out")
+        if "요양보호사" not in r1 or "✓ 화면 숫자와 같음" not in r1:
+            errors.append(f"diag: care-worker recount mismatch: {r1[:80]!r}")
+        page.select_option("#diag-cert", "industrial-safety-engineer")
         page.wait_for_timeout(150)
-        page.select_option("#rev-cert", "electrician-craftsman")
+        if "응시자격 증빙서류 제출 대상" not in page.inner_text("#diag"):
+            errors.append("diag: industrial-safety-engineer missing docs required line")
+        page.select_option("#diag-cert", "electrician-craftsman")
         page.wait_for_timeout(150)
-        if "+66일" not in page.inner_text("#rev"):
-            errors.append("reverse: electrician back to default missing +66일")
+        if "지금 접수 가능" not in page.inner_text("#diag"):
+            errors.append("diag: electrician back to default missing '지금 접수 가능'")
+        # 체크박스 저장(localStorage) 후 새로고침 유지
+        page.check("#diag-check input[data-diag-check='account']")
+        page.wait_for_timeout(150)
+        p1 = page.inner_text("#diag-progress-n").strip()
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(250)
+        p2 = page.inner_text("#diag-progress-n").strip()
+        ck = page.evaluate("() => document.querySelector(\"#diag-check input[data-diag-check='account']\").checked")
+        if p1 != "2/8" or p2 != "2/8" or not ck:
+            errors.append(f"diag: checklist after check={p1!r}, after reload={p2!r}, checked={ck}")
+        page.click("#diag-recount")
+        page.wait_for_timeout(120)
+        if "✓ 화면 숫자와 같음" not in page.inner_text("#diag-recount-out"):
+            errors.append("diag: recount button output mismatch")
         try:
             with page.expect_download(timeout=4000) as dl:
-                page.click("#rev-ics")
+                page.click("#diag-ics")
             if not dl.value.suggested_filename.endswith(".ics"):
-                errors.append(f"reverse: ics filename {dl.value.suggested_filename}")
+                errors.append(f"diag: ics filename {dl.value.suggested_filename}")
         except Exception as e:
-            errors.append(f"reverse: ics download failed {e}")
+            errors.append(f"diag: ics download failed {e}")
         if errs:
-            errors.append(f"reverse: console errors {errs[:2]}")
+            errors.append(f"diag: console errors {errs[:2]}")
         ctx.close()
 
         # 7-3) v8 /lab/ AI 답변 누락 진단기: 36답변 불러오기 → 진단서 → 36답변 전체 재집계

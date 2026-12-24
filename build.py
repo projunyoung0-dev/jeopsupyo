@@ -894,6 +894,7 @@ def build(site_url: str, today: date | None = None):
             n=len(_mention_resps),
             reg_n=sum(1 for rv in _mention_resps if rv["flags"].get("registration")),
             fee_n=sum(1 for rv in _mention_resps if rv["flags"].get("fee")),
+            elig_n=sum(1 for rv in _mention_resps if rv["flags"].get("eligibility")),
         )
         c["claims"] = cert_claims.get(c["slug"], [])
         c["rank_midlife"] = a_by_key.get("midlife", {}).get("rank")
@@ -927,6 +928,140 @@ def build(site_url: str, today: date | None = None):
             bits.append(f"다음 원서접수 {c['next_reg']['label']} {dday_text(c['next_reg']['start'], today)}")
             bits.append(f"응시자격 {c['elig']['summary']}")
         c["lede"] = " · ".join(bits) + "."
+
+    # --- v9: 실격 예방 접수 진단서 (공식 공고 23건 × GenRank API v2 36답변)
+    #   결과의 중심을 '마감 카운트다운'이 아니라 '접수 전 준비도·실격 예방'으로 옮긴다.
+    mod_names = [m.get("name") or m.get("id") for m in gr.get("models", [])]
+
+    def diag_docs(c: dict) -> dict:
+        if not c["prereq"]:
+            return dict(state="na", chip="제출 없음", value="응시자격 서류 없음",
+                        note="응시자격 서류를 제출하지 않습니다.", src=c["elig"]["source_url"], src_label=c["elig"]["source_label"])
+        if c["slug"] == "care-worker":
+            return dict(state="check", chip="교육 이수 확인", value="표준교육과정 320시간 수료 확인",
+                        note="요양보호사 교육기관에서 이수(예정) — 수료증 확인", src=SRC["law_care_320"]["url"], src_label=SRC["law_care_320"]["label"])
+        if c["slug"] == "social-worker-2":
+            return dict(state="check", chip="학위·과목 확인", value="학위 · 17과목(51학점) · 실습 160시간",
+                        note="성적·졸업 증명으로 이수 과목 확인", src=c["elig"]["source_url"], src_label=c["elig"]["source_label"])
+        return dict(state="check", chip="제출 필요", value="응시자격 증빙서류 제출 대상",
+                    note="졸업증명서·경력증명서 등 해당 경로 확인", src=SRC["qnet_elig_docs"]["url"], src_label=SRC["qnet_elig_docs"]["label"])
+
+    def diag_steps(c: dict) -> dict:
+        if c["slug"] == "social-worker-2":
+            return dict(state="check", chip="시험 없음", value="학위·과목 이수 → 협회 자격심사",
+                        note="국가시험 없이 자격심사로 발급", src=c["elig"]["source_url"], src_label=c["elig"]["source_label"])
+        if c["kind"] == "국가전문자격":
+            return dict(state="check", chip="1차·2차 각각 접수", value="1차·2차 시험을 각각 접수",
+                        note="1차 면제 시 2차만 접수", src=c["schedule"].get("source") and SRC.get(c["schedule"].get("source"), {}).get("url") or "", src_label=c["notice_label"])
+        if c["slug"] in ("computer-literacy-1", "computer-literacy-2"):
+            return dict(state="check", chip="필기 → 실기 순서", value="필기 합격 후 2년 이내 실기 접수",
+                        note="필기·실기를 각각 접수", src=c["elig"]["source_url"], src_label=c["elig"]["source_label"])
+        if c["has_practical"]:
+            return dict(state="check", chip="필기·실기 각각 접수", value="필기 접수 → 합격 후 실기 접수",
+                        note="응시료도 각각 결제", src=c["schedule"].get("source") and SRC.get(c["schedule"].get("source"), {}).get("url") or "", src_label=c["notice_label"])
+        return dict(state="ok", chip="단일 접수", value="시험 1회 접수", note="한 번에 접수",
+                    src=c["schedule"].get("source") and SRC.get(c["schedule"].get("source"), {}).get("url") or "", src_label=c["notice_label"])
+
+    def diag_window(c: dict) -> dict:
+        note = c["schedule"].get("roundNote") or ""
+        if c["examType"] == "rolling-cbt":
+            val = note or "시험 개설일 ~ 시험일 4일 전"
+            note2 = "시험장별 개설 일정에 따라 다릅니다"
+        elif c["examType"] == "always":
+            val = "회차별 접수 10:00~18:00"
+            note2 = "정원 차면 조기 마감"
+        else:
+            val = note or "접수 첫날 ~ 마지막 날 18:00"
+            note2 = "시작 시각은 공고 확인"
+        return dict(state="check", chip="접수 시간", value=val, note=note2,
+                    src=c["schedule"].get("source") and SRC.get(c["schedule"].get("source"), {}).get("url") or "", src_label=c["notice_label"])
+
+    for c in certs:
+        ac = c["ai_check"]
+        docs = diag_docs(c)
+        steps = diag_steps(c)
+        window = diag_window(c)
+        host_note = "원서접수 사이트"
+        if c["qnet"]:
+            host_note = "Q-net 원서접수 (q-net.or.kr)"
+        elif c["slug"] == "care-worker":
+            host_note = "국시원 자격시험 홈페이지 (kuksiwon.or.kr)"
+        elif c["slug"].startswith("computer-literacy"):
+            host_note = "대한상공회의소 자격평가사업단"
+        elif c["slug"] in ("sqld", "adsp"):
+            host_note = "데이터자격검정 (dataq.or.kr)"
+        elif c["slug"].startswith("computerized-accounting"):
+            host_note = "한국세무사회 전산세무회계"
+        elif c["slug"] == "certified-accounting-manager":
+            host_note = "삼일회계법인"
+        items = [
+            dict(k="elig", no="01", label="응시자격", state=("check" if c["prereq"] else "ok"),
+                 value=c["elig"]["summary"], note=(c["elig"]["bullets"][0] if c["elig"].get("bullets") else ""),
+                 src=c["elig"]["source_url"], src_label=c["elig"]["source_label"]),
+            dict(k="docs", no="02", label="응시자격 서류", **docs),
+            dict(k="host", no="03", label="접수처", state="ok", value=f"{c['host']} · {c['organizer']}", note=host_note,
+                 src=c["applyUrl"], src_label="접수처 열기"),
+            dict(k="account", no="04", label="접수 계정·본인인증", state="check", value="시행기관 회원가입·본인인증",
+                 note="시행기관 계정으로 접수", src="", src_label=""),
+            dict(k="fee", no="05", label="응시료", state="ok", value=c["fee_text"],
+                 note=(c["fee_sub"] + (" · " + c["fee"].get("note", "") if c["fee"].get("note") else "")),
+                 src=c["fee"].get("source") or "", src_label=c["fee_source_label"]),
+            dict(k="steps", no="06", label="접수 방식", **steps),
+            dict(k="window", no="07", label="접수 시간·마감", **window),
+            dict(k="notice", no="08", label="공식 공고 확인", state="ok", value=c["official_badge"],
+                 note=c["notice_label"], src=c["notice_url"], src_label="공고 원문"),
+        ]
+        _short_src = dict(elig="응시자격 안내", docs="근거 원문", host="접수처 열기", fee="수수료 조회", steps="시행 공고", window="시행 공고", notice="공고 원문")
+        for _it in items:
+            _it["src_label"] = _short_src.get(_it["k"], _it.get("src_label") or "원문")
+        checks = sum(1 for it in items if it["state"] == "check")
+        auto = sum(1 for it in items if it["state"] == "na")
+        if c["prereq"]:
+            verdict_kind, verdict_main = "check", "선행 요건 먼저 확인"
+            verdict_sub = c["elig"]["summary"]
+        else:
+            verdict_kind, verdict_main = "ok", "지금 접수 가능"
+            verdict_sub = "응시자격 제한 없음 · 제출 서류 없음" if not c["prereq"] else c["elig"]["summary"]
+        # AI 6곳 답변별 비교 (GenRank API 응답 원문에서 계산된 값)
+        ai_models = []
+        for mn in mod_names:
+            rvs = [rv for a in c["ai_appearances"] for rv in a["responses"] if rv["model_name"] == mn]
+            ai_models.append(dict(model=mn, n=len(rvs),
+                                  reg=sum(1 for rv in rvs if rv["flags"].get("registration")),
+                                  fee=sum(1 for rv in rvs if rv["flags"].get("fee")),
+                                  elig=sum(1 for rv in rvs if rv["flags"].get("eligibility"))))
+        nr = c["next_reg"]
+        next_line = (f"다음 원서접수 {nr['label']} · {nr['name']}" if nr else "2027 원서접수 일정 없음")
+        c["diag"] = dict(
+            slug=c["slug"], name=c["name"], kind=c["kind"], grade=c.get("grade", ""), organizer=c["organizer"],
+            host=c["host"], badge=c["official_badge"], noticeUrl=c["notice_url"], noticeLabel=c["notice_label"],
+            applyUrl=c["applyUrl"], url=f"{base_path}/cert/{c['slug']}/",
+            genrankQ=(c["genrank_q_midlife"] or c["genrank_q_worker"] or (c["gr_entity"]["url"] if c["gr_entity"] else "")),
+            genrankE=(c["gr_entity"]["url"] if c["gr_entity"] else ""),
+            verdictKind=verdict_kind, verdictMain=verdict_main, verdictSub=verdict_sub,
+            checks=checks, auto=auto, items=items, nextLine=next_line,
+            ai=dict(n=ac["n"], reg=ac["reg_n"], fee=ac["fee_n"], elig=ac["elig_n"], models=ai_models),
+            riskScore=(1 if c["prereq"] else 0) + (1 if docs["state"] == "check" else 0) + (1 if steps["state"] == "check" else 0) + (1 if window["state"] == "check" else 0),
+        )
+    diag_default = cert_by_slug.get("electrician-craftsman") or certs[0]
+    diag_options = [dict(slug=c["slug"], name=c["name"]) for c in certs]
+    # 실격 위험 순위 (공식 자료 기준 위험 항목 + AI 접수일 누락)
+    diag_rank = sorted(certs, key=lambda c: (-(c["diag"]["riskScore"] + (1 if c["ai_check"]["n"] and c["ai_check"]["reg_n"] == 0 else 0)),
+                                              -(c["ai_check"]["n"]), c["name"]))[:5]
+    def _why(c):
+        its = {it["k"]: it for it in c["diag"]["items"]}
+        parts = []
+        if c["prereq"]:
+            parts.append("응시자격 " + c["elig"]["summary"])
+        if its["docs"]["state"] == "check":
+            parts.append(its["docs"].get("chip") or "응시자격 서류")
+        if its["steps"]["state"] == "check":
+            parts.append(its["steps"].get("chip") or "접수 방식")
+        if its["window"]["state"] == "check" and c["examType"] == "always":
+            parts.append("조기 마감")
+        return " · ".join(parts) or "제출 서류 없음"
+    diag_rank_view = [dict(name=c["name"], slug=c["slug"], risks=c["diag"]["checks"],
+                           aiN=c["ai_check"]["n"], aiReg=c["ai_check"]["reg_n"], why=_why(c)) for c in diag_rank]
 
     # --- findings
     aud_qs = [q for q in questions if q.get("audience_key")]
@@ -1275,7 +1410,7 @@ def build(site_url: str, today: date | None = None):
                 "correctionChip": c.get("correction_chip") or "", "aiCheck": c["ai_check"],
                 "nextReg": c["next_reg"], "url": f"{base_path}/cert/{c['slug']}/", "ics": f"{base_path}/ics/{c['slug']}.ics",
                 "events": [dict(start=e["start"], end=e["end"], type=e["type"], label=e["label"]) for e in c["events"]],
-                "rev": c.get("rev"),
+                "rev": c.get("rev"), "diag": c["diag"],
             } for c in certs
         },
     }
@@ -1317,6 +1452,27 @@ def build(site_url: str, today: date | None = None):
     lab36 = dict(responses=len(lab_responses), reg_word=fc["reg_word_total"], fee_claim=fc["fee_claim_answers"],
                  elig_word=fc["elig_word_total"])
 
+    # --- v9: 홈 실격 예방 진단서가 브라우저에서 다시 계산할 GenRank API v2 원본 응답(36건)
+    gr_raw = dict(
+        source="GenRank.com API v2", generated_at=gr.get("generated_at"), week_start=gr.get("week_start"),
+        week_code=wcode, run=(gr.get("meta", {}).get("run") or {}),
+        models=mod_names, questions=[dict(slug=q["slug"], text=q["text"], role=q.get("role", "")) for q in questions],
+        certs={c["slug"]: dict(name=c["name"], aliases=[c["name"]] + list(c.get("aliases") or [])) for c in certs},
+        rules={f["key"]: f["patterns"] for f in rule_fields},
+        responses=[dict(model=(r.get("model_name") or r.get("model_id")), qslug=q["slug"],
+                        text=(r.get("response_text") or ""),
+                        entities=[e.get("name") for e in r.get("entities", [])])
+                   for q in questions for r in q.get("responses", [])],
+    )
+    gr_raw_json = json.dumps(gr_raw, ensure_ascii=False).replace("</", "<\\/")
+    gr_raw_chars = sum(len(x["text"]) for x in gr_raw["responses"])
+    gr_raw_meta = dict(responses=len(gr_raw["responses"]), chars=gr_raw_chars, questions=len(questions),
+                       models=len(gr_raw["models"]), generated_at=gr.get("generated_at"),
+                       generated_kst=(gr.get("generated_at") or "").replace("T", " ")[:16],
+                       run_id=((gr.get("meta", {}).get("run") or {}).get("id") or ""),
+                       run_at=(((gr.get("meta", {}).get("run") or {}).get("completed_at") or "").replace("T", " ")[:16]),
+                       api_calls=((gr.get("meta", {}) or {}).get("api_calls") or 0))
+
     # --- Jinja env
     env = Environment(loader=FileSystemLoader(str(TEMPLATES)), autoescape=select_autoescape(["html", "xml"]))
     env.globals.update(md=md, ymd=ymd, won=won, dday_text=lambda iso: dday_text(iso, today), today=today.isoformat(),
@@ -1342,14 +1498,67 @@ def build(site_url: str, today: date | None = None):
         site={"name": SITE_NAME, "tagline": TAGLINE, "url": site_url}, bp=base_path,
         gr=gr, sample=sample, today=today, today_long=f"{today.year}. {today.month}. {today.day}.({WEEKDAYS[today.weekday()]})",
         client_json=client_json, sources_count=len(SRC), fc=fc, headline=headline,
-        rev_default=rev_default, h1_gap=h1_gap, miss=miss,
+        rev_default=rev_default, h1_gap=h1_gap, miss=miss, gr_raw_meta=gr_raw_meta,
     )
+
+    # --- v9: 페이지별 구조화 데이터(JSON-LD) — 홈 WebApplication·ItemList, 그 밖 페이지 BreadcrumbList·WebPage
+    def ld_json(obj) -> str:
+        return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+    def ld_crumb(rel_pairs):
+        return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+                "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n,
+                                     "item": site_url + p} for i, (n, p) in enumerate(rel_pairs)]}
+
+    def ld_webpage(name, desc, path, kind="WebPage"):
+        return {"@context": "https://schema.org", "@type": kind, "name": name, "description": desc,
+                "url": site_url + path, "inLanguage": "ko",
+                "isPartOf": {"@type": "WebSite", "name": "접수표", "url": site_url + "/"}}
+
+    home_ld = ld_json([
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "접수표 — 실격 예방 접수 진단서",
+         "url": site_url + "/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
+         "browserRequirements": "HTML", "inLanguage": "ko", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+         "description": "2027 공식 공고 23건과 GenRank.com API v2 36답변으로 응시자격·제출 서류·응시료·접수처 준비도를 진단하는 실격 예방 접수 진단서",
+         "publisher": {"@type": "Organization", "name": "접수표"}},
+        {"@context": "https://schema.org", "@type": "ItemList", "name": "실격 예방 접수 진단 18종목",
+         "numberOfItems": len(certs), "itemListElement": [
+             {"@type": "ListItem", "position": i + 1, "name": c["name"],
+              "url": f"{site_url}/cert/{c['slug']}/"} for i, c in enumerate(certs)]},
+    ])
+    for c in certs:
+        c["jsonld"] = ld_json([
+            ld_crumb([("접수표", "/"), ("실격 예방 접수 진단", "/#diag"), (c["name"], f"/cert/{c['slug']}/")]),
+            ld_webpage(f"{c['name']} 2027 접수표 — 응시료 {c['fee_text']} · 원서접수 · 응시자격",
+                       f"{c['name']} 응시자격 {c['elig']['summary']} · 응시료 {c['fee_text']} · {c['official_badge']} 공식 공고 대조",
+                       f"/cert/{c['slug']}/"),
+        ])
+    for q in questions_sorted:
+        q["jsonld"] = ld_json([
+            ld_crumb([("접수표", "/"), ("질문", "/factcheck/"), (q["text"], f"/q/{q['slug']}/")]),
+            ld_webpage(q["text"], f"GenRank.com 질문 “{q['text']}”의 {gr['week_code']} AI 6모델 응답 6건과 2027 자격증 접수표 대조", f"/q/{q['slug']}/"),
+        ])
+    for c in gr.get("categories", []):
+        c["jsonld"] = ld_json([
+            ld_crumb([("접수표", "/"), ("카테고리", "/findings/"), (c.get("name_ko") or c["key"], f"/c/{c['key']}/")]),
+            ld_webpage(c.get("name_ko") or c["key"], f"GenRank.com 카테고리 {c.get('name_ko') or c['key']} 순위와 2027 접수표", f"/c/{c['key']}/"),
+        ])
+    sub_pages = {
+        "schedule": ("2027 접수·시험 달력", "2027 공식 공고 23건의 원서접수·시험·발표 일정", "/schedule/"),
+        "method": ("방법론 · API v2 경로", "세는 규칙·주장 대조·정정 기록·공식 자료", "/method/"),
+        "factcheck": ("AI 6곳 성적표 · 주장 대조", "GenRank.com 36답변의 주장 12건을 공식 공고와 대조", "/factcheck/"),
+        "findings": ("AI가 놓친 것은 무엇인가 — 발견 5건", "36답변에서 찾은 발견 5건과 근거", "/findings/"),
+        "data": ("공개 데이터 JSON·CSV", "factcheck·claims·scorecard·findings 내려받기", "/data/"),
+        "lab": ("AI 답변 누락 진단기", "내가 받은 AI 답변을 붙여넣어 빠진 접수일·응시료·응시자격을 진단", "/lab/"),
+    }
+    sub_ld = {k: ld_json([ld_crumb([("접수표", "/"), (v[0], v[2])]), ld_webpage(v[0], v[1], v[2])]) for k, v in sub_pages.items()}
 
     # --- OG images
     og_home = "/og/home.png"
-    make_og(DIST / "og" / "home.png", "접수일을 놓치면, 다음 회차 접수는 +66일 뒤",
-            "시험일에서 거꾸로 세는 2027 자격증 접수표 · AI 6곳이 접수일 말한 답변 0/36 · AI 답변 누락 진단기",
-            "전기기능사 1.5~1.8 접수 창 4일 → 놓치면 다음 회차 3.15 +66일", "GenRank.com 6모델 36답변 × 공식 공고 23건 · 출처: GenRank.com", "역산", sample=sample)
+    make_og(DIST / "og" / "home.png", "접수 전에, 실격되는 이유부터 봅니다",
+            "실격 예방 접수 진단서 — 응시자격·제출 서류·응시료·접수처 8칸 준비도 × GenRank.com 36답변 대조",
+            f"{diag_default['name']}: 지금 접수 가능 · 제출 서류 없음 · AI 접수일 0/6", "GenRank.com 6모델 36답변 × 2027 공식 공고 23건 · 출처: GenRank.com", "진단", sample=sample)
     make_og(DIST / "og" / "default.png", "접수표", "AI가 놓친 시험 일정, 2027 수험표로.",
             "응시료 · 원서접수 · 응시자격", "GenRank.com AI 추천 × 2027 공식 시험 공고", "2027", sample=sample)
     make_og(DIST / "og" / "factcheck.png", "AI 6곳 성적표",
@@ -1488,13 +1697,15 @@ def build(site_url: str, today: date | None = None):
     rev_default_cert = next((c for c in certs if rev_default and c["slug"] == rev_default["slug"]), None)
     rev_options = [dict(slug=s, name=revs[s]["name"]) for s in rev_order]
     home_ctx = dict(base_ctx,
-        canonical=f"{site_url}/", og_image=og_home,
+        canonical=f"{site_url}/", og_image=og_home, jsonld=home_ld,
         audiences=audiences, default_audience=default_audience,
         builder_default=builder_default,
         audience_questions=audience_questions,
         cert_rows=cert_rows, ranked_count=ranked_count, unranked_count=unranked_count,
         now_banner=now_banner, upcoming=upcoming, findings=findings,
-        rev_options=rev_options, rev_default_cert=rev_default_cert)
+        rev_options=rev_options, rev_default_cert=rev_default_cert,
+        diag_options=diag_options, diag_default=diag_default, diag_rank_view=diag_rank_view,
+        gr_raw_json=gr_raw_json)
     render("home.html", "index.html", home_ctx)
 
     # --- render: cert pages
@@ -1513,31 +1724,31 @@ def build(site_url: str, today: date | None = None):
                       first_genrank_q=(apps[0]["qurl"] if apps else None))
         ctx = dict(base_ctx,
             canonical=f"{site_url}/cert/{c['slug']}/", og_image=f"/og/cert-{c['slug']}.png",
-            cert=c, ai=ai_ctx,
+            cert=c, ai=ai_ctx, jsonld=c["jsonld"],
             prev_cert=(certs[i - 1] if i > 0 else None), next_cert=(certs[i + 1] if i < len(certs) - 1 else None))
         render("cert.html", f"cert/{c['slug']}/index.html", ctx)
 
     # --- render: question pages
     for q in questions_sorted:
         ctx = dict(base_ctx, canonical=f"{site_url}/q/{q['slug']}/", og_image=f"/og/q-{q['slug']}.png",
-                   q=q, other_questions=q["other_questions"])
+                   q=q, other_questions=q["other_questions"], jsonld=q["jsonld"])
         render("question.html", f"q/{q['slug']}/index.html", ctx)
 
     # --- render: category pages
     for c in categories:
         ctx = dict(base_ctx, canonical=f"{site_url}/c/{c['key']}/", og_image=f"/og/c-{c['key']}.png",
-                   cat=c, other_categories=c["other_categories"])
+                   cat=c, other_categories=c["other_categories"], jsonld=c["jsonld"])
         render("category.html", f"c/{c['key']}/index.html", ctx)
 
     # --- render: schedule
     qnet_count = sum(1 for c in certs if c["qnet"])
     other_count = len(certs) - qnet_count
-    render("schedule.html", "schedule/index.html", dict(base_ctx, canonical=f"{site_url}/schedule/", og_image="/og/schedule.png",
+    render("schedule.html", "schedule/index.html", dict(base_ctx, canonical=f"{site_url}/schedule/", og_image="/og/schedule.png", jsonld=sub_ld["schedule"],
         months=months, official_sources=official_sources, unverified_global=official["unverified_global"],
         qnet_count=qnet_count, other_count=other_count))
 
     # --- render: method
-    render("method.html", "method/index.html", dict(base_ctx, canonical=f"{site_url}/method/", og_image="/og/method.png",
+    render("method.html", "method/index.html", dict(base_ctx, canonical=f"{site_url}/method/", og_image="/og/method.png", jsonld=sub_ld["method"],
         question_count=len(questions), response_count=len(all_responses),
         models=models_view, rule_fields=rule_fields, rule_stats=rule_stats,
         rules_note=rules.get("method", ""), rules_version=rules.get("version", ""),
@@ -1548,11 +1759,11 @@ def build(site_url: str, today: date | None = None):
     question_links = [dict(slug=q["slug"], text=q["text"], role_label=q.get("role_label", ""),
                            url=gr_q_url(q["slug"]), internal=f"{base_path}/q/{q['slug']}/") for q in questions_sorted]
     render("factcheck.html", "factcheck/index.html", dict(base_ctx, canonical=f"{site_url}/factcheck/",
-        og_image="/og/factcheck.png", question_links=question_links))
+        og_image="/og/factcheck.png", jsonld=sub_ld["factcheck"], question_links=question_links))
 
     # --- render: findings
     render("findings.html", "findings/index.html", dict(base_ctx, canonical=f"{site_url}/findings/",
-        og_image="/og/findings.png", question_links=question_links))
+        og_image="/og/findings.png", jsonld=sub_ld["findings"], question_links=question_links))
 
     # --- public data downloads (JSON / CSV)
     data_dir = DIST / "data"
@@ -1635,12 +1846,12 @@ def build(site_url: str, today: date | None = None):
              desc="발견 수치 표(스프레드시트용)"),
     ]
     render("data.html", "data/index.html", dict(base_ctx, canonical=f"{site_url}/data/",
-        og_image="/og/data.png", data_files=data_files))
+        og_image="/og/data.png", jsonld=sub_ld["data"], data_files=data_files))
 
     # --- render: 404
     render("404.html", "404.html", dict(base_ctx, canonical=f"{site_url}/404.html", og_image="/og/404.png"))
     # --- render: lab (v8 AI 답변 누락 진단기)
-    render("lab.html", "lab/index.html", dict(base_ctx, canonical=f"{site_url}/lab/", og_image="/og/lab.png",
+    render("lab.html", "lab/index.html", dict(base_ctx, canonical=f"{site_url}/lab/", og_image="/og/lab.png", jsonld=sub_ld["lab"],
         lab_json=lab_json, lab36=lab36, lab_names=lab_names, lab_response_n=len(lab_responses)))
 
     # --- robots.txt & sitemap.xml

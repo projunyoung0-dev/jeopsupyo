@@ -1377,3 +1377,149 @@ a .urlpath { color: var(--navy-soft); }
   .receipt__grid--lab .receipt__v b { font-size: 15px; }
   .receipt__grid--lab .receipt__pct { font-size: 9px; }
 }
+
+/* ==========================================================================
+   v9 — 실격 예방 접수 진단서 (#diag) + 모바일 가독성(390×844 실측 기준)
+   ========================================================================== */
+.diag {
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  padding: 14px 18px 16px;
+  margin-top: 10px;
+}
+.diag__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 8px;
+}
+.diag__title { font-family: var(--serif); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; line-height: 1.2; }
+.diag__k { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0; color: var(--paper); background: var(--navy); padding: 2px 6px; vertical-align: 3px; }
+.diag__pick { display: inline-flex; }
+.diag__pick select {
+  min-height: 40px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  padding: 0 10px;
+}
+.diag__stamp { margin-left: auto; font-family: var(--mono); font-size: 12px; transform: rotate(2deg); }
+.diag__who { font-size: 13px; color: var(--ink-soft); margin-top: 8px; line-height: 1.5; }
+.diag__who b { font-size: 17px; color: var(--ink); font-family: var(--serif); }
+.diag__who a { color: var(--navy); font-weight: 700; }
+.diag__verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 6px 0 2px; }
+.diag__vt { font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1.2; color: var(--navy); letter-spacing: -0.02em; }
+.diag__verdict--check .diag__vt { color: var(--stamp); }
+.diag__vs { font-size: 13.5px; color: var(--ink-soft); }
+.diag__next { font-size: 12.5px; color: var(--soft); line-height: 1.5; }
+.diag__next a { color: var(--navy); }
+.diag__checks { margin-top: 8px; border-top: 1px solid var(--rule-soft); }
+.diag-item { padding: 6px 0; border-bottom: 1px dashed var(--rule-soft); }
+.diag-item:last-child { border-bottom: 0; }
+.diag-item__lab { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.diag-item__lab input[type="checkbox"] { width: 20px; height: 20px; flex: none; accent-color: var(--navy); cursor: pointer; }
+.diag-item__no { font-family: var(--mono); font-size: 11px; color: var(--soft); }
+.diag-item__name { font-size: 14.5px; font-weight: 700; }
+.diag-item__chip { margin-left: auto; font-size: 10.5px; font-weight: 700; border: 1px solid currentColor; padding: 1px 5px; white-space: nowrap; line-height: 1.5; }
+.diag-item__chip--check { color: var(--stamp); }
+.diag-item__chip--ok { color: var(--navy); }
+.diag-item__chip--na { color: var(--soft); }
+.diag-item__val { font-size: 13px; line-height: 1.5; padding-left: 28px; margin-top: 1px; color: var(--ink); }
+.diag-item__val b { font-weight: 700; }
+.diag-item__note { color: var(--soft); font-size: 12px; }
+.diag-item__src { font-size: 11px; color: var(--navy); white-space: normal; word-break: keep-all; }
+.diag-item[data-state="na"] .diag-item__name { color: var(--soft); }
+.diag-item[data-state="na"] .diag-item__val b { font-weight: 600; }
+.diag__progress { margin-top: 6px; font-size: 12px; color: var(--soft); line-height: 1.5; }
+.diag__progress b.num { color: var(--ink); font-size: 14px; }
+.diag__ai { margin-top: 10px; border-top: 3px double var(--ink); padding-top: 8px; }
+.diag__aihead { display: flex; flex-direction: column; gap: 2px; }
+.diag__aititle { font-family: var(--serif); font-size: 16px; font-weight: 700; }
+.diag__aisrc { font-size: 10.5px; color: var(--soft); font-family: var(--mono); line-height: 1.45; }
+.diag-ai__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--rule-soft); margin-top: 6px; }
+.diag-ai__cell { display: flex; flex-direction: column; gap: 1px; padding: 5px 8px; border-left: 1px dashed var(--rule-soft); min-width: 0; }
+.diag-ai__cell:first-child { border-left: 0; }
+.diag-ai__k { font-size: 10.5px; color: var(--soft); }
+.diag-ai__v { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
+.diag-ai__v b { font-size: 20px; color: var(--stamp); }
+.diag-ai__models { margin-top: 6px; display: grid; gap: 3px; }
+.diag-ai__m { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; font-size: 12px; }
+.diag-ai__mname { font-weight: 700; min-width: 128px; }
+.diag-ai__chk { font-size: 10.5px; border: 1px solid var(--rule-soft); padding: 0 4px; line-height: 1.5; white-space: nowrap; }
+.diag-ai__chk--on { border-color: var(--navy); color: var(--navy); font-weight: 700; }
+.diag-ai__chk--miss { border-color: var(--stamp); color: var(--stamp); font-weight: 700; }
+.diag__recount { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.diag__recountout { font-family: var(--sans); font-size: 11.5px; color: var(--navy); flex: 1 1 240px; min-width: 0; line-height: 1.45; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.diag__actions { margin-top: 10px; gap: 6px; }
+.diag__actions .btn { flex: 1 1 auto; min-height: 44px; }
+.diag-rank { margin-top: 14px; border-top: 1px solid var(--rule-soft); padding-top: 8px; }
+.diag-rank__title { font-family: var(--serif); font-size: 17px; font-weight: 700; }
+.diag-rank__list { margin-top: 4px; }
+.diag-rank__item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 4px 0; border-bottom: 1px dotted var(--rule-soft); font-size: 13px; }
+.diag-rank__item:last-child { border-bottom: 0; }
+.diag-rank__name { font-weight: 700; }
+.diag-rank__why { color: var(--ink-soft); }
+.diag-rank__n { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--stamp); white-space: nowrap; }
+.diag-rank__note { font-size: 11px; color: var(--soft); margin-top: 4px; line-height: 1.5; }
+
+@media (max-width: 639px) {
+  .masthead__title { font-size: 27px; }
+  .nav { gap: 2px 8px; }
+  .nav a { font-size: 12px; letter-spacing: -0.02em; }
+  .nav-count { font-size: 10px; padding: 1px 3px; min-width: 15px; }
+  .hero--first { padding-top: 4px; }
+  .hero--first .hero__h1 { font-size: 27px; line-height: 1.16; margin-bottom: 4px; }
+  .hero--first .hero__h1b { font-size: 13px; line-height: 1.45; margin: 0 0 3px; }
+  .hero--first .hero__sub { font-size: 12.5px; line-height: 1.5; margin-bottom: 3px; }
+  .diag { padding: 10px 12px 12px; margin-top: 8px; }
+  .diag__head { gap: 5px 8px; padding-bottom: 7px; }
+  .diag__title { font-size: 18.5px; }
+  .diag__pick { flex: 1 1 130px; }
+  .diag__pick select { width: 100%; min-height: 44px; font-size: 16px; }
+  .diag__stamp { font-size: 11px; }
+  .diag__who { font-size: 12.5px; margin-top: 7px; }
+  .diag__who b { font-size: 16px; }
+  .diag__vt { font-size: 22px; }
+  .diag__vs { font-size: 12.5px; }
+  .diag-item { padding: 7px 0; }
+  .diag-item__lab { min-height: 36px; }
+  .diag-item__name { font-size: 14.5px; }
+  .diag-item__val { font-size: 13px; padding-left: 28px; }
+  .diag-ai__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diag-ai__cell:nth-child(odd) { border-left: 0; }
+  .diag-ai__cell:nth-child(n+3) { border-top: 1px dashed var(--rule-soft); }
+  .diag-ai__mname { min-width: 0; flex: 1 1 100%; }
+  .diag__actions .btn { flex: 1 1 calc(50% - 6px); min-height: 46px; font-size: 13.5px; }
+  .diag-rank__n { margin-left: 0; }
+
+  /* v8 압축 규칙을 풀어 본문·숫자를 읽을 수 있는 크기로 되돌린다 (390×844 실측) */
+  .receipt { padding: 8px 11px 7px; }
+  .receipt-wrap--top .receipt__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .receipt-wrap--top .receipt__cell,
+  .receipt-wrap--top .receipt__cell:nth-child(2n) { padding: 4px 8px 4px 0; border-left: 0; border-bottom: 1px dashed var(--rule-soft); }
+  .receipt-wrap--top .receipt__cell:nth-child(2n) { padding-left: 8px; border-left: 1px dashed var(--rule-soft); }
+  .receipt-wrap--top .receipt__cell:nth-last-child(-n+2) { border-bottom: 0; }
+  .receipt__title { font-size: 15px; }
+  .receipt__k { font-size: 11px; line-height: 1.35; }
+  .receipt__v { font-size: 12.5px; }
+  .receipt__v b { font-size: 17px; }
+  .receipt__pct { font-size: 10px; }
+  .receipt__cell:nth-child(4) .receipt__pct { display: inline; }
+  .receipt-wrap--top .receipt__more { font-size: 11px; line-height: 1.45; margin-top: 3px; }
+  .return__now { font-size: 12.5px; line-height: 1.45; }
+  .return__text { font-size: 12.5px; }
+  .suheom__today { font-size: 12px; line-height: 1.45; }
+  .suheom__body .suheom__name { font-size: 16px; }
+  .suheom__meta { font-size: 11.5px; line-height: 1.4; }
+  .suheom__badge { font-size: 10.5px; }
+  .omit-chip--sm { font-size: 10.5px; }
+  .suheom__total { font-size: 12px; line-height: 1.4; }
+  .suheom__actions .btn { min-height: 40px; font-size: 12.5px; }
+  .finding__label { font-size: 12px; }
+  .fact__sub { font-size: 12px; }
+}

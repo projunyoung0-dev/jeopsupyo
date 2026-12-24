@@ -15,6 +15,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
+<meta property="og:image:alt" content="{{ self.title() }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ self.title() }}">
 <meta name="twitter:description" content="{{ self.description() }}">
@@ -24,6 +25,7 @@
 <link rel="preload" as="font" type="font/woff2" href="{{ bp }}/static/fonts/NotoSansKR-Regular.subset.woff2" crossorigin>
 <link rel="stylesheet" href="{{ bp }}/static/css/main.css">
 <script defer src="{{ bp }}/static/js/app.js"></script>
+{% if jsonld %}<script type="application/ld+json">{{ jsonld | safe }}</script>{% endif %}
 {% block head_extra %}{% endblock %}
 </head>
 <body data-page="{% block page_key %}{% endblock %}" data-week="{{ gr.week_start }}" data-mode="{{ gr.mode }}">
@@ -46,7 +48,7 @@
     </div>
   </div>
   <nav class="nav" aria-label="주요 메뉴">
-    <a href="{{ bp }}/"{% if page_key == 'home' %} aria-current="page"{% endif %}>수험표</a>
+    <a href="{{ bp }}/"{% if page_key == 'home' %} aria-current="page"{% endif %}>접수 진단</a>
     <a href="{{ bp }}/factcheck/"{% if page_key == 'factcheck' %} aria-current="page"{% endif %}>팩트체크</a>
     <a href="{{ bp }}/findings/"{% if page_key == 'findings' %} aria-current="page"{% endif %}>발견</a>
     <a href="{{ bp }}/schedule/"{% if page_key == 'schedule' %} aria-current="page"{% endif %}>일정표</a>

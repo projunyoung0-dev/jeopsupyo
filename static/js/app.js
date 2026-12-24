@@ -863,88 +863,175 @@
     if (countEl) countEl.textContent = n0 + "/" + inputs.length;
   }
 
-  // ------------------------------------------------------------ v8: 뒤집어 세는 접수표 (접수 역산 · 놓침 경보)
-  function initReverse() {
-    var box = document.getElementById("rev");
+  // ------------------------------------------------------------ v9: 실격 예방 접수 진단서 (공식 공고 8칸 준비도 + GenRank API 응답 원문 재계산)
+  function initDiag() {
+    var box = document.getElementById("diag");
     if (!box) return;
-    var sel = document.getElementById("rev-cert");
-    var body = document.getElementById("rev-body");
+    var sel = document.getElementById("diag-cert");
+    var body = document.getElementById("diag-body");
     if (!sel || !body) return;
-    var params = new URLSearchParams(location.search);
-    if (params.get("cert") && JEOPSU.certs[params.get("cert")] && JEOPSU.certs[params.get("cert")].rev) {
-      sel.value = params.get("cert");
+    var RAW = null;
+    var rawEl = document.getElementById("gr-raw");
+    if (rawEl) { try { RAW = JSON.parse(rawEl.textContent); } catch (e) { RAW = null; } }
+    var STORE = "jeopsupyo.diag.v1";
+    function loadChecks() {
+      try { var v = JSON.parse(localStorage.getItem(STORE) || "{}"); return (v && typeof v === "object") ? v : {}; }
+      catch (e) { return {}; }
     }
+    function saveChecks(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { /* noop */ } }
+    var params = new URLSearchParams(location.search);
+    if (params.get("cert") && JEOPSU.certs[params.get("cert")] && JEOPSU.certs[params.get("cert")].diag) sel.value = params.get("cert");
 
     function esc(s) {
       return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-    function certCtx(slug) {
-      var c = JEOPSU.certs[slug];
-      if (!c || !c.rev) return null;
-      return { c: c, r: c.rev };
+    function anyWord(text, words) {
+      var low = (text || "").toLowerCase();
+      for (var i = 0; i < (words || []).length; i++) if (low.indexOf(String(words[i]).toLowerCase()) >= 0) return true;
+      return false;
     }
-    function warnHtml(r) {
-      if (r.noteHidden) {
-        return '<b class="rev__warnk">놓침 경보</b> 이 창(' + r.windowDays + '일)을 놓치면 다음 회차는 시행기관 공고 별첨 일정에 따릅니다.';
-      }
-      var parts = (r.warn || []).map(function (w) {
-        return esc(w.label) + ' <b>' + esc(w.md) + '</b> <span class="num">' + esc(w.gap) + '</span>';
+    // GenRank API v2 응답 원문 36건에서 이 자격증의 AI 언급·접수일·응시료·응시자격을 브라우저가 직접 다시 센다
+    function recount(slug) {
+      var d = (JEOPSU.certs[slug] || {}).diag;
+      if (!RAW || !d || !RAW.responses) return null;
+      var names = {};
+      ((RAW.certs && RAW.certs[slug] && RAW.certs[slug].aliases) || [d.name]).forEach(function (a) { names[a] = true; });
+      var rules = RAW.rules || {};
+      var out = { n: 0, reg: 0, fee: 0, elig: 0, total: RAW.responses.length, models: {} };
+      (RAW.models || []).forEach(function (m) { out.models[m] = { n: 0, reg: 0, fee: 0, elig: 0 }; });
+      (RAW.responses || []).forEach(function (r) {
+        var hit = (r.entities || []).some(function (nm) { return !!names[nm]; });
+        if (!hit) return;
+        var t = r.text || "";
+        var reg = anyWord(t, rules.registration || []);
+        var fee = anyWord(t, rules.fee || []);
+        var elig = anyWord(t, rules.eligibility || []);
+        out.n += 1; if (reg) out.reg += 1; if (fee) out.fee += 1; if (elig) out.elig += 1;
+        var m = out.models[r.model] || (out.models[r.model] = { n: 0, reg: 0, fee: 0, elig: 0 });
+        m.n += 1; if (reg) m.reg += 1; if (fee) m.fee += 1; if (elig) m.elig += 1;
       });
-      return '<b class="rev__warnk">놓침 경보</b> 이 창(' + r.windowDays + '일)을 놓치면 ' + parts.join(' · ');
+      return out;
     }
+    function sameAi(js, sv) { return !!(js && sv && js.n === sv.n && js.reg === sv.reg && js.fee === sv.fee && js.elig === sv.elig); }
+    var aisrcHtml = (document.querySelector(".diag__aisrc") || {}).innerHTML || "";
+
+    function recountLine(slug, js) {
+      var d = JEOPSU.certs[slug].diag;
+      if (!js) return "GenRank.com 응답 원문이 없어 서버 계산값을 보여 드립니다.";
+      var ok = sameAi(js, d.ai);
+      var globalReg = 0;
+      (RAW.responses || []).forEach(function (r) { if (anyWord(r.text || "", (RAW.rules || {}).registration || [])) globalReg += 1; });
+      return "브라우저 재계산 — " + d.name + ": 이름 든 답변 " + js.n + "/" + js.total + " · 접수일 " + js.reg + " · 응시료 " + js.fee + " · 응시자격 " + js.elig +
+        (ok ? " ✓ 화면 숫자와 같음" : " (화면 숫자 " + d.ai.n + "/" + d.ai.reg + "/" + d.ai.fee + "/" + d.ai.elig + "과 다름)") +
+        " · 36답변 전체 원서접수 " + globalReg + "/" + js.total + " · 응답 원문 " + (RAW.responses || []).reduce(function (a, r) { return a + (r.text || "").length; }, 0).toLocaleString("ko-KR") + "자";
+    }
+
     function render() {
-      var it = certCtx(sel.value);
-      if (!it) return;
-      var c = it.c, r = it.r;
-      var today = kstToday();
-      var nodes = (r.nodes || []).map(function (n) {
-        return '<li class="rev__node rev__node--' + esc(n.cls) + '">' +
-          '<span class="rev__nk">' + esc(n.label) + '</span>' +
-          '<span class="rev__nd">' + esc(mdText(n.date)) + '</span>' +
-          '<time class="rev__dd js-dday" datetime="' + esc(n.date) + '" data-date="' + esc(n.date) + '">' + esc(ddayText(n.date, today)) + '</time>' +
-          '</li>';
-      }).join('');
-      var qurl = (c.genrankQ && (c.genrankQ.midlife || c.genrankQ.worker)) || c.genrankE || "";
-      var aic = c.aiCheck || { n: 0, reg_n: 0 };
-      var html = '';
-      html += '<p class="rev__now" id="rev-now"><b>' + esc(r.name) + '</b> ' + esc(r.roundLabel) +
-        ' · 접수 <time class="js-dday" datetime="' + esc(r.regStart) + '" data-date="' + esc(r.regStart) + '">' + esc(ddayText(r.regStart, today)) + '</time>' +
-        (r.ongoing ? ' <span class="rev__on">접수 중</span>' : '') + '</p>';
-      html += '<ol class="rev__tl rev__tl--' + Math.min(4, (r.nodes || []).length) + '" id="rev-tl">' + nodes + '</ol>';
-      if (r.examDate) {
-        html += '<p class="rev__back" id="rev-back">시험일 <b>' + esc(mdText(r.examDate)) + '</b>에서 뒤로 — 접수 시작 <b>−' + r.backStart + '일</b> · 접수 마감 <b>−' + r.backEnd + '일</b></p>';
-      }
-      html += '<p class="rev__warn" id="rev-warn">' + warnHtml(r) + '</p>';
-      if (aic.n) {
-        html += '<p class="rev__ai" id="rev-ai">AI 6곳 중 ‘<b>' + esc(r.name) + '</b>’라는 이름을 든 답변 ' + aic.n + '개에서 접수일을 말한 답변 <b class="num">' + aic.reg_n + '/' + aic.n + '</b> · ' +
-          '<a href="' + esc(c.url) + '">접수표</a>' + (qurl ? ' · <a href="' + esc(qurl) + '" target="_blank" rel="noopener">GenRank.com 질문 원문</a>' : '') + '</p>';
-      }
-      html += '<div class="actions__row rev__actions">' +
-        '<button class="btn btn--solid" type="button" id="rev-ics" aria-label="선택한 시험 접수 일정 달력 파일(.ics) 내려받기">이 접수 달력에 꽂기 (.ics)</button>' +
-        '<button class="btn" type="button" id="rev-png" aria-label="선택한 시험 역산 수험표 이미지 저장(PNG)">역산 수험표 PNG</button>' +
-        '</div>';
-      body.innerHTML = html;
-      var wEl = document.getElementById("rev-window");
-      if (wEl) wEl.textContent = "접수 창 " + r.windowDays + "일";
-      bindActions();
-    }
-    function bindActions() {
       var slug = sel.value;
-      var it = certCtx(slug);
-      if (!it) return;
-      var icsBtn = document.getElementById("rev-ics");
-      if (icsBtn) icsBtn.addEventListener("click", function () {
-        downloadBlob(new Blob([buildICS([slug])], { type: "text/calendar;charset=utf-8" }), "jeopsupyo-rev-" + slug + ".ics");
-        toast(it.c.name + " 접수 일정을 .ics로 저장했습니다.");
-      });
-      var pngBtn = document.getElementById("rev-png");
-      if (pngBtn) pngBtn.addEventListener("click", function () {
-        drawShareCard([slug], "jeopsupyo-rev-" + slug + ".png", {
-          heading: it.c.name + " 접수 역산",
-          sub: "접수 창 " + it.r.windowDays + "일 · 접수 " + mdText(it.r.regStart) + "~" + mdText(it.r.regEnd) + " · 시험 " + (it.r.examDate ? mdText(it.r.examDate) : "일정 없음")
-        });
-      });
+      var c = JEOPSU.certs[slug];
+      if (!c || !c.diag) return;
+      var d = c.diag;
+      var saved = loadChecks()[slug] || {};
+      var auto = 0, done = 0;
+      var items = (d.items || []).map(function (it) {
+        var isAuto = it.state === "na";
+        var on = isAuto || !!saved[it.k];
+        if (isAuto) auto += 1;
+        if (on) done += 1;
+        var chip = it.chip || (it.state === "check" ? "확인 필요" : (isAuto ? "해당 없음" : "확인"));
+        return '<li class="diag-item" data-k="' + esc(it.k) + '" data-state="' + esc(it.state) + '">' +
+          '<label class="diag-item__lab"><input type="checkbox" data-diag-check="' + esc(it.k) + '"' + (on ? " checked" : "") + (isAuto ? " disabled" : "") + ">" +
+          '<span class="diag-item__no">' + esc(it.no) + '</span><span class="diag-item__name">' + esc(it.label) + "</span>" +
+          '<span class="diag-item__chip diag-item__chip--' + esc(it.state) + '">' + chip + "</span></label>" +
+          '<p class="diag-item__val"><b>' + esc(it.value) + "</b>" + (it.note ? '<span class="diag-item__note"> ' + esc(it.note) + "</span>" : "") +
+          (it.src ? ' <a class="diag-item__src" href="' + esc(it.src) + '" target="_blank" rel="noopener">' + esc(it.src_label || "원문") + " ↗</a>" : "") + "</p></li>";
+      }).join("");
+      var js = recount(slug);
+      var ai = js || d.ai;
+      var modelNames = (RAW && RAW.models) ? RAW.models : (d.ai.models || []).map(function (m) { return m.model; });
+      var modelsHtml = modelNames.map(function (mn) {
+        var m = (js && js.models && js.models[mn]) || (d.ai.models || []).filter(function (x) { return x.model === mn; })[0] || { n: 0, reg: 0, fee: 0, elig: 0 };
+        if (!m.n) return '<li class="diag-ai__m"><span class="diag-ai__mname">' + esc(mn) + '</span><span class="diag-ai__chk diag-ai__chk--miss">이 이름 없음</span></li>';
+        return '<li class="diag-ai__m"><span class="diag-ai__mname">' + esc(mn) + "</span>" +
+          '<span class="diag-ai__chk diag-ai__chk--on">이름 ' + m.n + "</span>" +
+          '<span class="diag-ai__chk ' + (m.reg ? "diag-ai__chk--on" : "diag-ai__chk--miss") + '">접수일 ' + m.reg + "</span>" +
+          '<span class="diag-ai__chk ' + (m.fee ? "diag-ai__chk--on" : "diag-ai__chk--miss") + '">응시료 ' + m.fee + "</span>" +
+          '<span class="diag-ai__chk ' + (m.elig ? "diag-ai__chk--on" : "diag-ai__chk--miss") + '">응시자격 ' + m.elig + "</span></li>";
+      }).join("");
+      var total = (RAW && RAW.responses) ? RAW.responses.length : 36;
+      var html = "";
+      html += '<p class="diag__who" id="diag-who"><b>' + esc(d.name) + "</b> " + esc(d.kind) + (d.grade ? "(" + esc(d.grade) + ")" : "") + " · " + esc(d.organizer) +
+        ' · <a href="' + esc(d.noticeUrl) + '" target="_blank" rel="noopener">공식 원문 대조 · ' + esc(d.badge) + " ↗</a></p>";
+      html += '<p class="diag__verdict diag__verdict--' + esc(d.verdictKind) + '" id="diag-verdict"><span class="diag__vt">' + esc(d.verdictMain) + '</span> <span class="diag__vs">' + esc(d.verdictSub) + "</span></p>";
+      html += '<p class="diag__next" id="diag-next">' + esc(d.nextLine) + ' · <a href="' + esc(d.url) + '">접수표 상세</a>' +
+        (d.genrankQ ? ' · <a href="' + esc(d.genrankQ) + '" target="_blank" rel="noopener">GenRank.com 질문 원문</a>' : "") + "</p>";
+      html += '<ol class="diag__checks" id="diag-check">' + items + "</ol>";
+      html += '<p class="diag__progress" id="diag-progress">준비도 <b class="num" id="diag-progress-n">' + done + "/8</b> · 확인 필요 <b class=\"num\">" + d.checks + "</b>항목 · ‘확인’을 누르면 진행률이 오르고 이 기기에만 저장됩니다</p>";
+      html += '<div class="diag__ai" id="diag-ai"><p class="diag__aihead"><b class="diag__aititle">AI 6곳은 이 자격증을 어떻게 말했나</b> <span class="diag__aisrc">' + aisrcHtml + "</span></p>";
+      html += '<ul class="diag-ai__grid" id="diag-ai-grid">' +
+        '<li class="diag-ai__cell"><span class="diag-ai__k">이 이름을 든 답변</span><span class="diag-ai__v"><b class="num" id="diag-ai-n">' + ai.n + "</b>/" + total + "</span></li>" +
+        '<li class="diag-ai__cell"><span class="diag-ai__k">접수일 말한 답변</span><span class="diag-ai__v"><b class="num" id="diag-ai-reg">' + ai.reg + "</b>/" + ai.n + "</span></li>" +
+        '<li class="diag-ai__cell"><span class="diag-ai__k">응시료 말한 답변</span><span class="diag-ai__v"><b class="num" id="diag-ai-fee">' + ai.fee + "</b>/" + ai.n + "</span></li>" +
+        '<li class="diag-ai__cell"><span class="diag-ai__k">응시자격 말한 답변</span><span class="diag-ai__v"><b class="num" id="diag-ai-elig">' + ai.elig + "</b>/" + ai.n + "</span></li></ul>";
+      html += '<ol class="diag-ai__models" id="diag-ai-models">' + modelsHtml + "</ol>";
+      html += '<div class="diag__recount"><button class="btn" type="button" id="diag-recount">36답변 원문에서 지금 다시 세기</button>' +
+        '<p class="diag__recountout" id="diag-recount-out" aria-live="polite">' + esc(recountLine(slug, js)) + "</p></div></div>";
+      html += '<div class="actions__row diag__actions">' +
+        '<button class="btn btn--solid" type="button" id="diag-png" aria-label="실격 예방 접수 진단서 이미지 저장(PNG)">진단서 PNG 저장</button>' +
+        '<button class="btn" type="button" id="diag-print" aria-label="실격 예방 접수 진단서 인쇄 또는 PDF 저장">인쇄 · PDF</button>' +
+        '<button class="btn" type="button" id="diag-ics" aria-label="선택한 시험 접수 일정 달력 파일(.ics) 내려받기">접수 달력 .ics</button>' +
+        '<button class="btn btn--ghost" type="button" id="diag-add" aria-label="선택한 자격증 내 접수표에 담기">내 접수표에 담기</button></div>';
+      body.innerHTML = html;
+      var stamp = document.getElementById("diag-stamp");
+      if (stamp) stamp.textContent = "확인 필요 " + d.checks + "항목";
+      var addBtn = document.getElementById("diag-add");
+      if (addBtn) {
+        var list = loadMy();
+        addBtn.textContent = list.indexOf(slug) >= 0 ? "내 접수표에서 빼기" : "내 접수표에 담기";
+      }
     }
+
+    body.addEventListener("change", function (ev) {
+      var inp = ev.target;
+      if (!inp || !inp.getAttribute || !inp.getAttribute("data-diag-check")) return;
+      var slug = sel.value;
+      var all = loadChecks();
+      var cur = all[slug] || {};
+      cur[inp.getAttribute("data-diag-check")] = !!inp.checked;
+      all[slug] = cur;
+      saveChecks(all);
+      render();
+      toast(inp.checked ? "확인으로 표시했습니다." : "확인을 풀었습니다.");
+    });
+    body.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (!t || !t.id) return;
+      var slug = sel.value;
+      var c = JEOPSU.certs[slug];
+      if (!c || !c.diag) return;
+      var d = c.diag;
+      if (t.id === "diag-recount") {
+        var out = document.getElementById("diag-recount-out");
+        if (out) out.textContent = recountLine(slug, recount(slug));
+        toast("GenRank.com API 응답 원문 36건에서 브라우저가 다시 셌습니다.");
+      } else if (t.id === "diag-ics") {
+        downloadBlob(new Blob([buildICS([slug])], { type: "text/calendar;charset=utf-8" }), "jeopsupyo-diag-" + slug + ".ics");
+        toast(d.name + " 접수 일정을 .ics로 저장했습니다.");
+      } else if (t.id === "diag-png") {
+        var list = loadChecks()[slug] || {};
+        var auto = 0, done = 0;
+        (d.items || []).forEach(function (it) { if (it.state === "na") { auto += 1; done += 1; } else if (list[it.k]) done += 1; });
+        drawShareCard([slug], "jeopsupyo-diag-" + slug + ".png", {
+          heading: d.name + " 실격 예방 접수 진단서",
+          sub: d.verdictMain + " · 확인 필요 " + d.checks + "항목 · 준비도 " + done + "/" + (d.items || []).length + " · AI 접수일 " + d.ai.reg + "/" + d.ai.n
+        });
+      } else if (t.id === "diag-print") {
+        window.print();
+      } else if (t.id === "diag-add") {
+        addOrRemove(slug);
+        render();
+      }
+    });
     sel.addEventListener("change", function () {
       try {
         var u = new URL(location.href);
@@ -1144,7 +1231,7 @@
     initFactcheck();
     initCopy();
     initTheme();
-    initReverse();
+    initDiag();
     initLab();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

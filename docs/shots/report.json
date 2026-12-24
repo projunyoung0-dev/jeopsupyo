@@ -1,5 +1,5 @@
 {
-  "base": "http://127.0.0.1:38581",
+  "base": "http://127.0.0.1:44091",
   "shots": [
     {
       "name": "m390-home",
@@ -9,9 +9,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7338,
+      "scrollHeight": 9486,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-home-full",
@@ -21,9 +21,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7338,
+      "scrollHeight": 9486,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-home-careworker",
@@ -33,21 +33,33 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7321,
+      "scrollHeight": 9544,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
-      "name": "m390-home-rev",
+      "name": "m390-home-diag-careworker",
       "path": "/?cert=electrician-craftsman",
       "w": 390,
       "h": 844,
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7321,
+      "scrollHeight": 9544,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
+    },
+    {
+      "name": "m390-home-diag",
+      "path": "/",
+      "w": 390,
+      "h": 844,
+      "full": false,
+      "overflow": 0,
+      "errors": [],
+      "scrollHeight": 9486,
+      "visibleRows": 15,
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-lab",
@@ -57,7 +69,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 2223,
+      "scrollHeight": 2220,
       "visibleRows": 0,
       "title": "AI 답변 누락 진단기 — 붙여넣은 자격증 추천에서 접수일·응시료 빠진 것만 찍어 냅니다 | 접수표"
     },
@@ -69,7 +81,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 2223,
+      "scrollHeight": 2220,
       "visibleRows": 0,
       "title": "AI 답변 누락 진단기 — 붙여넣은 자격증 추천에서 접수일·응시료 빠진 것만 찍어 냅니다 | 접수표"
     },
@@ -81,7 +93,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4499,
+      "scrollHeight": 4510,
       "visibleRows": 0,
       "title": "AI 답변 누락 진단기 — 붙여넣은 자격증 추천에서 접수일·응시료 빠진 것만 찍어 냅니다 | 접수표"
     },
@@ -117,9 +129,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7185,
+      "scrollHeight": 9321,
       "visibleRows": 14,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-home-archive",
@@ -129,9 +141,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7338,
+      "scrollHeight": 9486,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-home-worker",
@@ -141,9 +153,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7185,
+      "scrollHeight": 9321,
       "visibleRows": 14,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-home-worker-full",
@@ -153,9 +165,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7185,
+      "scrollHeight": 9321,
       "visibleRows": 14,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-home-filter",
@@ -165,9 +177,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 6394,
+      "scrollHeight": 8542,
       "visibleRows": 8,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-factcheck",
@@ -177,7 +189,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8169,
+      "scrollHeight": 8164,
       "visibleRows": 0,
       "title": "AI 6곳 성적표 — 2027 접수표를 얼마나 맞혔나 | 접수표"
     },
@@ -189,7 +201,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8169,
+      "scrollHeight": 8164,
       "visibleRows": 0,
       "title": "AI 6곳 성적표 — 2027 접수표를 얼마나 맞혔나 | 접수표"
     },
@@ -237,7 +249,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4208,
+      "scrollHeight": 4206,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -249,7 +261,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4208,
+      "scrollHeight": 4206,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -261,7 +273,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5596,
+      "scrollHeight": 5594,
       "visibleRows": 0,
       "title": "요양보호사 2027 접수표 — 응시료 35,000원·원서접수·응시자격 | 접수표"
     },
@@ -273,7 +285,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5596,
+      "scrollHeight": 5594,
       "visibleRows": 0,
       "title": "요양보호사 2027 접수표 — 응시료 35,000원·원서접수·응시자격 | 접수표"
     },
@@ -285,7 +297,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 8475,
+      "scrollHeight": 8472,
       "visibleRows": 0,
       "title": "“중장년 재취업에 도움 되는 자격증 뭐 있어?” AI 추천 순위와 2027 접수표 | 접수표"
     },
@@ -297,7 +309,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 18392,
+      "scrollHeight": 18373,
       "visibleRows": 0,
       "title": "2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표"
     },
@@ -309,7 +321,7 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 18392,
+      "scrollHeight": 18373,
       "visibleRows": 0,
       "title": "2027년 자격증 접수 달력 — 원서접수·시험·발표 | 접수표"
     },
@@ -345,9 +357,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7338,
+      "scrollHeight": 9486,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-state-slow",
@@ -357,9 +369,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7338,
+      "scrollHeight": 9486,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-state-error",
@@ -369,9 +381,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7338,
+      "scrollHeight": 9486,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m390-404",
@@ -393,9 +405,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7534,
+      "scrollHeight": 9665,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m360-home",
@@ -405,9 +417,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 7708,
+      "scrollHeight": 9907,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "m360-cert-electrician",
@@ -417,7 +429,7 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 4403,
+      "scrollHeight": 4401,
       "visibleRows": 0,
       "title": "전기기능사 2027 접수표 — 응시료 120,700원·원서접수·응시자격 | 접수표"
     },
@@ -429,9 +441,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5464,
+      "scrollHeight": 6559,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "d1280x720-factcheck",
@@ -465,9 +477,9 @@
       "full": false,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5464,
+      "scrollHeight": 6559,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "d1280-home-full",
@@ -477,9 +489,9 @@
       "full": true,
       "overflow": 0,
       "errors": [],
-      "scrollHeight": 5464,
+      "scrollHeight": 6559,
       "visibleRows": 15,
-      "title": "접수표 — 접수일 놓치면 다음 회차 접수 +66일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단"
+      "title": "접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서"
     },
     {
       "name": "d1280-factcheck-full",

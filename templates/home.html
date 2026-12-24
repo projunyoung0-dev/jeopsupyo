@@ -1,52 +1,80 @@
 {% extends 'base.html' %}
 {% from 'macros.html' import src, stamp, fee_figure, dday %}
 {% block page_key %}home{% endblock %}
-{% block title %}접수표 — 접수일 놓치면 다음 회차 접수 +{{ h1_gap }}일 · 시험일에서 거꾸로 세는 2027 접수표·AI 답변 누락 진단{% endblock %}
-{% block description %}시험일에서 거꾸로 세는 2027 자격증 접수표. 전기기능사 1회 접수 창은 1.5~1.8 나흘, 마감을 놓치면 다음 회차 접수는 +{{ h1_gap }}일 뒤입니다. GenRank.com API v2 6모델 36답변 중 ‘원서접수’를 말한 답변은 0/36 (0%), 응시료 금액을 적은 답변은 1/36 (2.8%). 2027 공식 공고 23건(18종목·원서접수 90건)으로 대조해 접수 시작·마감·시험일을 역산하고 수험표 PNG·달력(.ics)으로 내보냅니다. 내가 받은 AI 답변을 붙여넣어 빠진 접수일·응시료를 찍어 내는 AI 답변 누락 진단기(/lab/)도 있습니다. 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
+{% block title %}접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서{% endblock %}
+{% block description %}2027 자격증 실격 예방 접수 진단서. 응시자격·제출 서류·응시료·접수처 8칸 준비도를 2027 공식 공고 23건(18종목·원서접수 90건)과 GenRank.com API v2 6모델 36답변으로 진단합니다. 전기기능사는 지금 접수 가능(제출 서류 없음)이지만 AI 6곳 중 접수일을 말한 답변은 0/6 — AI 답변 원문 36건 중 ‘원서접수’ 0/36(0%), 응시료 금액 1/36(2.8%). 내가 받은 AI 답변을 붙여넣어 빠진 접수일·응시료·응시자격을 찍어 내는 AI 답변 누락 진단기(/lab/)도 있습니다. 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
 
 {% block main %}
 <section class="hero hero--first" aria-labelledby="hero-title">
-  <p class="kicker">GenRank.com API v2 6모델 36답변 × 큐넷·국시원·주관처 2027 공식 공고 23건 대조 · 측정 {{ gr.week_code }} ({{ gr.week_start }})</p>
-  <h1 class="hero__h1" id="hero-title">접수일을 놓치면,<br>다음 회차 접수는 <span class="hero__mark">+{{ h1_gap }}일</span><span class="nb">.</span></h1>
-  <p class="hero__h1b">시험일에서 거꾸로 세는 2027 자격증 접수표 — AI 6곳이 추천한 이름 46개 중 ‘접수일’을 말한 답변은 0/36</p>
+  <p class="kicker">GenRank.com API v2 6모델 36답변 × 2027 공식 공고 23건 대조 · 실격 예방 접수 진단 · 측정 {{ gr.week_code }} ({{ gr.week_start }})</p>
+  <h1 class="hero__h1" id="hero-title">접수 전에,<br>실격되는 이유부터 봅니다<span class="nb">.</span></h1>
+  <p class="hero__h1b">2027 자격증 실격 예방 접수 진단서 — 응시자격·제출 서류·응시료·접수처 <b>8칸 준비도</b>와 AI 6곳 36답변의 누락을 한 화면에.</p>
   <p class="hero__sub"><b class="hero__when">여는 순간</b> 퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일이 안 나와 학원에 등록하기 전에 엽니다.</p>
 </section>
 
-<section class="rev" id="rev" aria-labelledby="rev-title">
-  <div class="rev__head">
-    <h2 class="rev__title" id="rev-title">뒤집어 세는 접수표 <span class="rev__k">시험 고르기</span></h2>
-    <label class="rev__pick" for="rev-cert"><span class="visually-hidden">시험 고르기</span>
-      <select id="rev-cert" aria-label="시험 고르기">
-        {% for r in rev_options %}<option value="{{ r.slug }}"{% if rev_default and r.slug == rev_default.slug %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
+<section class="diag" id="diag" aria-labelledby="diag-title">
+  <div class="diag__head">
+    <h2 class="diag__title" id="diag-title">실격 예방 접수 진단서 <span class="diag__k">시험 고르기</span></h2>
+    <label class="diag__pick" for="diag-cert"><span class="visually-hidden">시험 고르기</span>
+      <select id="diag-cert" aria-label="시험 고르기">
+        {% for r in diag_options %}<option value="{{ r.slug }}"{% if r.slug == diag_default.slug %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
       </select>
     </label>
-    {% if rev_default %}<span class="stamp rev__stamp" id="rev-window">접수 창 {{ rev_default.windowDays }}일</span>{% endif %}
+    <span class="stamp diag__stamp" id="diag-stamp">확인 필요 {{ diag_default.diag.checks }}항목</span>
   </div>
-  {% if rev_default %}
-  <div class="rev__body" id="rev-body" aria-live="polite">
-    <p class="rev__now" id="rev-now"><b>{{ rev_default.name }}</b> {{ rev_default.roundLabel }} · 접수 <time class="js-dday" datetime="{{ rev_default.regStart }}" data-date="{{ rev_default.regStart }}">{{ dday_text(rev_default.regStart) }}</time>{% if rev_default.ongoing %} <span class="rev__on">접수 중</span>{% endif %}</p>
-    <ol class="rev__tl" id="rev-tl">
-      {% for n in rev_default.nodes %}
-      <li class="rev__node rev__node--{{ n.cls }}">
-        <span class="rev__nk">{{ n.label }}</span>
-        <span class="rev__nd">{{ md(n.date) }}</span>
-        <time class="rev__dd js-dday" datetime="{{ n.date }}" data-date="{{ n.date }}">{{ dday_text(n.date) }}</time>
+  <div class="diag__body" id="diag-body" aria-live="polite">
+    <p class="diag__who" id="diag-who"><b>{{ diag_default.name }}</b> {{ diag_default.kind }}{% if diag_default.grade %}({{ diag_default.grade }}){% endif %} · {{ diag_default.organizer }} · <a href="{{ diag_default.notice_url }}" target="_blank" rel="noopener">공식 원문 대조 · {{ diag_default.official_badge }} ↗</a></p>
+    <p class="diag__verdict diag__verdict--{{ diag_default.diag.verdictKind }}" id="diag-verdict"><span class="diag__vt">{{ diag_default.diag.verdictMain }}</span> <span class="diag__vs">{{ diag_default.diag.verdictSub }}</span></p>
+    <p class="diag__next" id="diag-next">{{ diag_default.diag.nextLine }} · <a href="{{ bp }}/cert/{{ diag_default.slug }}/">접수표 상세</a>{% if diag_default.diag.genrankQ %} · <a href="{{ diag_default.diag.genrankQ }}" target="_blank" rel="noopener">GenRank.com 질문 원문</a>{% endif %}</p>
+    <ol class="diag__checks" id="diag-check">
+      {% for it in diag_default['diag']['items'] %}
+      <li class="diag-item" data-k="{{ it.k }}" data-state="{{ it.state }}">
+        <label class="diag-item__lab">
+          <input type="checkbox" data-diag-check="{{ it.k }}"{% if it.state == 'na' %} checked disabled{% endif %}>
+          <span class="diag-item__no">{{ it.no }}</span>
+          <span class="diag-item__name">{{ it.label }}</span>
+          <span class="diag-item__chip diag-item__chip--{{ it.state }}">{{ it.chip or ('확인 필요' if it.state == 'check' else ('해당 없음' if it.state == 'na' else '확인')) }}</span>
+        </label>
+        <p class="diag-item__val"><b>{{ it.value }}</b>{% if it.note %}<span class="diag-item__note"> {{ it.note }}</span>{% endif %}{% if it.src %} <a class="diag-item__src" href="{{ it.src }}" target="_blank" rel="noopener">{{ it.src_label or '원문' }} ↗</a>{% endif %}</p>
       </li>
       {% endfor %}
     </ol>
-    {% if rev_default.examDate %}
-    <p class="rev__back" id="rev-back">시험일 <b>{{ md(rev_default.examDate) }}</b>에서 뒤로 — 접수 시작 <b>−{{ rev_default.backStart }}일</b> · 접수 마감 <b>−{{ rev_default.backEnd }}일</b></p>
-    {% endif %}
-    <p class="rev__warn" id="rev-warn"><b class="rev__warnk">놓침 경보</b> 이 창({{ rev_default.windowDays }}일)을 놓치면 {% for w in rev_default.warn %}{{ w.label }} <b>{{ w.md }}</b> <span class="num">{{ w.gap }}</span>{% if not loop.last %} · {% endif %}{% endfor %}{% if rev_default.noteHidden %} — 다음 회차는 시행기관 공고 별첨 일정에 따릅니다{% endif %}</p>
-    {% if rev_default_cert %}
-    <p class="rev__ai" id="rev-ai">AI 6곳 중 ‘<b>{{ rev_default.name }}</b>’라는 이름을 든 답변 {{ rev_default_cert.ai_check.n }}개에서 접수일을 말한 답변 <b class="num">{{ rev_default_cert.ai_check.reg_n }}/{{ rev_default_cert.ai_check.n }}</b> · <a href="{{ bp }}/cert/{{ rev_default.slug }}/">접수표</a>{% if rev_default_cert.genrank_q_midlife %} · <a href="{{ rev_default_cert.genrank_q_midlife }}" target="_blank" rel="noopener">GenRank.com 질문 원문</a>{% endif %}</p>
-    {% endif %}
-    <div class="actions__row rev__actions">
-      <button class="btn btn--solid" type="button" id="rev-ics" aria-label="선택한 시험 접수 일정 달력 파일(.ics) 내려받기">이 접수 달력에 꽂기 (.ics)</button>
-      <button class="btn" type="button" id="rev-png" aria-label="선택한 시험 역산 수험표 이미지 저장(PNG)">역산 수험표 PNG</button>
+    <p class="diag__progress" id="diag-progress">준비도 <b class="num" id="diag-progress-n">{{ diag_default.diag.auto }}/8</b> · 확인 필요 <b class="num">{{ diag_default.diag.checks }}</b>항목 · ‘확인’을 누르면 진행률이 오르고 이 기기에만 저장됩니다</p>
+    <div class="diag__ai" id="diag-ai">
+      <p class="diag__aihead"><b class="diag__aititle">AI 6곳은 이 자격증을 어떻게 말했나</b> <span class="diag__aisrc">GenRank.com API v2 응답 원문 {{ gr_raw_meta.responses }}건에서 이 화면이 직접 계산 · 수신 {{ gr_raw_meta.generated_kst }} KST · run {{ gr_raw_meta.run_id[:8] }} · {{ gr_raw_meta.models }}모델 × {{ gr_raw_meta.questions }}질문 · 원문 {{ '{:,}'.format(gr_raw_meta.chars) }}자</span></p>
+      <ul class="diag-ai__grid" id="diag-ai-grid">
+        <li class="diag-ai__cell"><span class="diag-ai__k">이 이름을 든 답변</span><span class="diag-ai__v"><b class="num" id="diag-ai-n">{{ diag_default.diag.ai.n }}</b>/{{ gr_raw_meta.responses }}</span></li>
+        <li class="diag-ai__cell"><span class="diag-ai__k">접수일 말한 답변</span><span class="diag-ai__v"><b class="num" id="diag-ai-reg">{{ diag_default.diag.ai.reg }}</b>/{{ diag_default.diag.ai.n }}</span></li>
+        <li class="diag-ai__cell"><span class="diag-ai__k">응시료 말한 답변</span><span class="diag-ai__v"><b class="num" id="diag-ai-fee">{{ diag_default.diag.ai.fee }}</b>/{{ diag_default.diag.ai.n }}</span></li>
+        <li class="diag-ai__cell"><span class="diag-ai__k">응시자격 말한 답변</span><span class="diag-ai__v"><b class="num" id="diag-ai-elig">{{ diag_default.diag.ai.elig }}</b>/{{ diag_default.diag.ai.n }}</span></li>
+      </ul>
+      <ol class="diag-ai__models" id="diag-ai-models">
+        {% for m in diag_default.diag.ai.models %}
+        <li class="diag-ai__m"><span class="diag-ai__mname">{{ m.model }}</span>{% if m.n %}<span class="diag-ai__chk diag-ai__chk--on">이름 {{ m.n }}</span><span class="diag-ai__chk {{ 'diag-ai__chk--on' if m.reg else 'diag-ai__chk--miss' }}">접수일 {{ m.reg }}</span><span class="diag-ai__chk {{ 'diag-ai__chk--on' if m.fee else 'diag-ai__chk--miss' }}">응시료 {{ m.fee }}</span><span class="diag-ai__chk {{ 'diag-ai__chk--on' if m.elig else 'diag-ai__chk--miss' }}">응시자격 {{ m.elig }}</span>{% else %}<span class="diag-ai__chk diag-ai__chk--miss">이 이름 없음</span>{% endif %}</li>
+        {% endfor %}
+      </ol>
+      <div class="diag__recount">
+        <button class="btn" type="button" id="diag-recount">36답변 원문에서 지금 다시 세기</button>
+        <p class="diag__recountout" id="diag-recount-out" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="actions__row diag__actions">
+      <button class="btn btn--solid" type="button" id="diag-png" aria-label="실격 예방 접수 진단서 이미지 저장(PNG)">진단서 PNG 저장</button>
+      <button class="btn" type="button" id="diag-print" aria-label="실격 예방 접수 진단서 인쇄 또는 PDF 저장">인쇄 · PDF</button>
+      <button class="btn" type="button" id="diag-ics" aria-label="선택한 시험 접수 일정 달력 파일(.ics) 내려받기">접수 달력 .ics</button>
+      <button class="btn btn--ghost" type="button" id="diag-add" aria-label="선택한 자격증 내 접수표에 담기">내 접수표에 담기</button>
     </div>
   </div>
-  {% endif %}
+</section>
+
+<section class="diag-rank" aria-labelledby="diag-rank-title">
+  <h2 class="diag-rank__title" id="diag-rank-title">실격 위험이 큰 자격증 5 — 공식 공고의 확인 항목 + AI 접수일 누락</h2>
+  <ol class="diag-rank__list">
+    {% for r in diag_rank_view %}
+    <li class="diag-rank__item"><a class="diag-rank__name" href="{{ bp }}/cert/{{ r.slug }}/">{{ r.name }}</a> <span class="diag-rank__why">{{ r.why }}</span> <span class="diag-rank__n">확인 {{ r.risks }}항목 · AI 접수일 {{ r.aiReg }}/{{ r.aiN }}</span></li>
+    {% endfor %}
+  </ol>
+  <p class="diag-rank__note">확인 항목 = 응시자격 선행 요건 · 응시자격 서류 · 필기/실기 각각 접수 · 접수 시간(공식 공고 기준). AI 접수일 = GenRank.com 36답변 중 이 이름을 든 답변에서 ‘원서접수’ 낱말이 나온 답변 수. <a href="{{ bp }}/method/#rules">세는 규칙</a></p>
 </section>
 
 <section class="receipt-wrap receipt-wrap--top" aria-labelledby="receipt-title">
@@ -81,7 +109,7 @@
 </section>
 
 <div class="return" id="return-reason" aria-labelledby="return-title">
-  <p class="return__now" id="return-title"><b class="return__nowtitle">다시 찾아올 이유</b> 매주 월요일 08:00 KST 새 측정 주 자동 갱신 · <b>2027-01-05({{ dday_text('2027-01-05') }})</b> 등 회차별 원서접수 개시일마다 내 접수 역산·수험표·달력(.ics)을 다시 받으러 돌아옵니다</p>
+  <p class="return__now" id="return-title"><b class="return__nowtitle">다시 찾아올 이유</b> 매주 월요일 08:00 KST 새 측정 주 자동 갱신 · <b>2027-01-05({{ dday_text('2027-01-05') }})</b> 등 회차별 원서접수 개시일마다 내 접수 진단서·수험표·달력(.ics)을 다시 받으러 돌아옵니다</p>
   <ul class="return__list">
     <li class="return__item">
       <span class="return__badge">매주 월요일 08:00 KST</span>
@@ -384,4 +412,7 @@
   </div>
   <canvas id="share-canvas" width="1080" height="1350" hidden aria-hidden="true"></canvas>
 </section>
+{% endblock %}
+{% block body_extra %}
+<script id="gr-raw" type="application/json">{{ gr_raw_json | safe }}</script>
 {% endblock %}
