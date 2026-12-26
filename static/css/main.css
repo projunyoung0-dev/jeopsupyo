@@ -1523,3 +1523,74 @@ a .urlpath { color: var(--navy-soft); }
   .finding__label { font-size: 12px; }
   .fact__sub { font-size: 12px; }
 }
+
+/* ==========================================================================
+   v10 — 9주 흔들림 지도 (#sway): GenRank history 9주 × 질문 6개, 모바일 우선
+   ========================================================================== */
+.sway {
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  padding: 12px 16px 12px;
+  margin-top: 8px;
+}
+.sway__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border-bottom: 1.5px solid var(--ink); padding-bottom: 7px; }
+.sway__title { font-family: var(--serif); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; line-height: 1.2; }
+.sway__k { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0; color: var(--paper); background: var(--navy); padding: 2px 6px; vertical-align: 3px; }
+.sway__pick { display: inline-flex; }
+.sway__pick select { min-height: 40px; font-family: var(--sans); font-size: 15px; font-weight: 700; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); padding: 0 10px; }
+.sway__stamp { margin-left: auto; font-family: var(--mono); font-size: 12px; transform: rotate(2deg); }
+.sway__qtext { font-family: var(--serif); font-size: 15px; font-weight: 700; margin-top: 6px; line-height: 1.4; }
+.sway__verdict { font-size: 13px; color: var(--ink-soft); line-height: 1.45; margin: 2px 0 6px; }
+.sway__verdict b { font-family: var(--mono); color: var(--stamp); font-size: 17px; }
+.sway__grid { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--mono); font-size: 11.5px; }
+.sway__grid td, .sway__grid th { overflow: hidden; }
+.sway__grid th, .sway__grid td { text-align: center; padding: 2px 0; border-bottom: 1px solid var(--rule-soft); }
+.sway__grid thead th { font-family: var(--sans); font-size: 10px; font-weight: 700; color: var(--soft); border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+.sway__wk { display: block; font-family: var(--mono); font-size: 9.5px; line-height: 1.08; letter-spacing: -0.02em; }
+.sway__grid .sway__namecol { width: 34%; text-align: left; }
+.sway__grid tbody th { text-align: left; font-family: var(--sans); font-size: 12px; font-weight: 700; line-height: 1.25; padding-right: 2px; word-break: keep-all; overflow-wrap: anywhere; }
+.sway__grid thead th:last-child, .sway__grid td.sway__r1 { width: 30px; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--navy); border-left: 1px solid var(--rule-soft); }
+.sway__c { display: inline-block; width: 18px; height: 20px; line-height: 20px; font-family: var(--mono); font-size: 11px; }
+.sway__c--1 { background: var(--navy); color: var(--paper); font-weight: 700; }
+.sway__c--s { border: 1px solid var(--navy-soft); color: var(--navy); line-height: 18px; }
+.sway__c--0 { color: var(--rule-soft); }
+.sway__row--none th { color: var(--soft); font-weight: 600; }
+.sway__legend { font-size: 11px; color: var(--soft); line-height: 1.5; margin-top: 5px; }
+.sway__legend a { color: var(--navy); }
+.sway__legend code { font-size: 10px; }
+.sway__me { margin-top: 8px; border-top: 3px double var(--ink); padding-top: 7px; }
+.sway__melabel { display: block; font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+.sway__merow { display: flex; gap: 6px; flex-wrap: wrap; }
+.sway__merow input { flex: 1 1 150px; min-width: 0; min-height: 44px; font: inherit; font-size: 15px; padding: 0 10px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
+.sway__merow .btn { flex: 0 0 auto; min-height: 44px; }
+.sway__chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.schip { appearance: none; min-height: 44px; padding: 0 10px; border: 1px solid var(--navy-soft); background: var(--paper); color: var(--navy); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.schip:hover { background: var(--marker); }
+.sway__meout { font-size: 12.5px; line-height: 1.5; margin-top: 5px; color: var(--ink-soft); }
+.sway__meout b { color: var(--ink); }
+.sway__melist { margin-top: 4px; display: grid; gap: 4px; }
+.sway__melist li { border: 1px solid var(--rule-soft); padding: 4px 7px; font-size: 12.5px; line-height: 1.5; }
+.sway__melist .sway__mgrade { font-family: var(--mono); font-size: 11px; color: var(--stamp); font-weight: 700; }
+.sway__melist a { color: var(--navy); font-weight: 700; }
+.sway__next { font-size: 11.5px; color: var(--soft); margin-top: 6px; line-height: 1.5; }
+.sway__next a { color: var(--navy); }
+@media (max-width: 639px) {
+  .sway { padding: 9px 11px 10px; margin-top: 6px; }
+  .sway__title { font-size: 18.5px; }
+  .sway__pick { flex: 1 1 130px; }
+  .sway__pick select { width: 100%; min-height: 44px; font-size: 16px; }
+  .sway__stamp { font-size: 11px; }
+  .sway__qtext { font-size: 14px; margin-top: 5px; }
+  .sway__verdict { font-size: 12.5px; }
+  .sway__grid { font-size: 11px; }
+  .sway__grid .sway__namecol { width: 36%; }
+  .sway__grid tbody th { font-size: 12px; }
+  .sway__c { width: 18px; height: 20px; line-height: 20px; }
+  .sway__legend { font-size: 10.5px; }
+  .sway__merow .btn { flex: 1 1 100%; }
+}
+@media (max-width: 380px) {
+  .sway__c { width: 15px; font-size: 10px; }
+  .sway__grid thead th, .sway__grid tbody th { font-size: 11px; }
+  .sway__grid thead th:last-child, .sway__grid td.sway__r1 { width: 26px; font-size: 10px; }
+}

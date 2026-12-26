@@ -863,6 +863,106 @@
     if (countEl) countEl.textContent = n0 + "/" + inputs.length;
   }
 
+  // ------------------------------------------------------------ v10: 9주 흔들림 지도 (GenRank history 9주 × 질문 6개)
+  function initSway() {
+    var box = document.getElementById("sway");
+    var S = (JEOPSU && JEOPSU.sway) || null;
+    if (!box || !S || !S.questions || !S.questions.length) return;
+    var sel = document.getElementById("sway-q");
+    var qtext = document.getElementById("sway-qtext");
+    var stamp = document.getElementById("sway-stamp");
+    var verdict = document.getElementById("sway-verdict");
+    var thead = box.querySelector("#sway-grid thead tr");
+    var tbody = document.getElementById("sway-rows");
+    var legend = document.getElementById("sway-legend");
+    var inp = document.getElementById("sway-name");
+    var btn = document.getElementById("sway-check");
+    var out = document.getElementById("sway-me-out");
+    var chips = document.getElementById("sway-chips");
+    if (!sel || !tbody) return;
+
+    function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function norm(s) { return String(s || "").replace(/\s+/g, "").toLowerCase(); }
+    function findQ(slug) { for (var i = 0; i < S.questions.length; i++) if (S.questions[i].slug === slug) return S.questions[i]; return null; }
+    function headHtml(q) {
+      var h = '<th scope="col" class="sway__namecol">이름</th>';
+      for (var i = 0; i < q.weeks.length; i++) h += '<th scope="col" title="' + esc(q.weeks[i].md) + '"><span class="sway__wk">' + esc(q.weeks[i].mm) + '<br>' + esc(q.weeks[i].dd) + '</span></th>';
+      return h + '<th scope="col">1위</th>';
+    }
+    function rowHtml(n, nw) {
+      var cells = "";
+      for (var i = 0; i < n.cells.length; i++) {
+        var c = n.cells[i];
+        cells += c === 1 ? '<td data-r="1"><span class="sway__c sway__c--1">1</span></td>'
+          : c ? '<td data-r="' + c + '"><span class="sway__c sway__c--s">' + c + '</span></td>'
+          : '<td data-r="0"><span class="sway__c sway__c--0">·</span></td>';
+      }
+      return "<tr" + (n.r1 ? "" : ' class="sway__row--none"') + '><th scope="row">' + esc(n.name) + "</th>" + cells + '<td class="sway__r1">' + n.r1 + "/" + nw + "</td></tr>";
+    }
+    function renderChips(q) {
+      if (!chips) return;
+      var html = "";
+      for (var i = 0; i < q.names.length && i < 6; i++) html += '<button type="button" class="schip" data-sway-name="' + esc(q.names[i].name) + '">' + esc(q.names[i].name) + "</button>";
+      chips.innerHTML = html;
+    }
+    function render(q) {
+      if (!q) return;
+      qtext.textContent = "“" + q.text + "”";
+      stamp.textContent = "1위 교체 " + q.changes + "/" + q.transitions;
+      verdict.innerHTML = "<b>" + q.changes + "번</b> / " + q.transitions + "번의 주간 전환에서 1위가 바뀜 · 9주 내내 1위 <b>" + q.stable.length + "개</b> · 1위에 오른 이름 <b>" + q.r1_names.length + "개</b>" + (q.same_last ? " · 지난주와 이번주 1위 같음" : " · 지난주와 이번주 1위 다름");
+      thead.innerHTML = headHtml(q);
+      var rows = "";
+      for (var i = 0; i < q.names.length; i++) rows += rowHtml(q.names[i], q.n_weeks);
+      tbody.innerHTML = rows;
+      if (legend) legend.innerHTML = "열 = 주(" + esc(q.weeks[0].short) + " → " + esc(q.weeks[q.weeks.length - 1].short) + "), 칸 숫자 = 그 주 순위(1·2·3), · = 상위 3 밖. <b>행의 마지막 = 9주 중 1위였던 주 수.</b> 주간 상위 3개 이름은 GenRank.com <code>/questions/{slug}/history</code> 응답 " + q.n_weeks + "주에서 서버가 계산. <a href=\"" + esc(q.gr_url) + "\" target=\"_blank\" rel=\"noopener\">GenRank.com 질문 원문 ↗</a>";
+      renderChips(q);
+    }
+    function certFor(name) {
+      var n = norm(name), hit = null;
+      Object.keys(JEOPSU.certs || {}).forEach(function (k) {
+        var c = JEOPSU.certs[k];
+        if (!hit && c && norm(c.name) === n) hit = c;
+      });
+      return hit;
+    }
+    function lookup() {
+      var raw = (inp && inp.value ? inp.value : "").trim();
+      if (!out) return;
+      if (!raw) { out.textContent = "이름을 넣거나 위 칩을 누르면 6개 질문 9주 기록에서 몇 주 1위였는지 알려 줍니다. 기록에 없으면 “1위 없음”입니다."; return; }
+      var nq = norm(raw), hits = [];
+      S.questions.forEach(function (q) {
+        q.names.forEach(function (n) {
+          var nn = norm(n.name);
+          if (nn === nq || (nq.length >= 2 && (nn.indexOf(nq) >= 0 || nq.indexOf(nn) >= 0))) hits.push({ q: q, n: n });
+        });
+      });
+      if (!hits.length) {
+        var c0 = certFor(raw);
+        out.innerHTML = "“<b>" + esc(raw) + "</b>”은(는) 6개 질문 · 9주 주간 상위 3 기록에 없습니다 — <span class=\"sway__mgrade\">1위 없음</span>." + (c0 ? ' 2027 접수표는 <a href="' + esc(c0.url) + '">' + esc(c0.name) + ' 접수표 →</a>' : "");
+        return;
+      }
+      var html = '<ul class="sway__melist">';
+      hits.sort(function (a, b) { return b.n.r1 - a.n.r1 || b.n.top3 - a.n.top3; });
+      hits.slice(0, 8).forEach(function (h) {
+        var c = certFor(h.n.name);
+        html += "<li><b>" + esc(h.n.name) + "</b> — " + esc(h.q.short) + " · 9주 중 <b>" + h.n.r1 + "주 1위</b> (상위 3 " + h.n.top3 + "주) · <span class=\"sway__mgrade\">" + esc(h.n.grade) + "</span>" + (c ? ' · <a href="' + esc(c.url) + '">2027 접수표 →</a>' : "") + "</li>";
+      });
+      html += "</ul>";
+      out.innerHTML = html;
+    }
+    sel.addEventListener("change", function () { render(findQ(sel.value)); lookup(); });
+    if (btn) btn.addEventListener("click", lookup);
+    if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); lookup(); } });
+    if (chips) chips.addEventListener("click", function (e) {
+      var t = e.target;
+      while (t && t !== chips && !(t.getAttribute && t.getAttribute("data-sway-name"))) t = t.parentNode;
+      if (!t || t === chips) return;
+      if (inp) inp.value = t.getAttribute("data-sway-name");
+      lookup();
+    });
+    render(findQ(sel.value) || S.questions[0]);
+  }
+
   // ------------------------------------------------------------ v9: 실격 예방 접수 진단서 (공식 공고 8칸 준비도 + GenRank API 응답 원문 재계산)
   function initDiag() {
     var box = document.getElementById("diag");
@@ -1231,6 +1331,7 @@
     initFactcheck();
     initCopy();
     initTheme();
+    initSway();
     initDiag();
     initLab();
   }

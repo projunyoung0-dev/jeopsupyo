@@ -1,15 +1,53 @@
 {% extends 'base.html' %}
 {% from 'macros.html' import src, stamp, fee_figure, dday %}
 {% block page_key %}home{% endblock %}
-{% block title %}접수표 — 접수 전에 실격되는 이유부터 진단 · 2027 자격증 실격 예방 접수 진단서{% endblock %}
-{% block description %}2027 자격증 실격 예방 접수 진단서. 응시자격·제출 서류·응시료·접수처 8칸 준비도를 2027 공식 공고 23건(18종목·원서접수 90건)과 GenRank.com API v2 6모델 36답변으로 진단합니다. 전기기능사는 지금 접수 가능(제출 서류 없음)이지만 AI 6곳 중 접수일을 말한 답변은 0/6 — AI 답변 원문 36건 중 ‘원서접수’ 0/36(0%), 응시료 금액 1/36(2.8%). 내가 받은 AI 답변을 붙여넣어 빠진 접수일·응시료·응시자격을 찍어 내는 AI 답변 누락 진단기(/lab/)도 있습니다. 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
+{% block title %}접수표 — 9주 흔들림 지도: AI 추천 1위는 매주 바뀐다 · 2027 자격증 접수표{% endblock %}
+{% block description %}AI 6곳에 같은 질문을 9주({{ sway.first_week }}~{{ sway.last_week }}) 동안 {{ sway.measurements }}번 물은 GenRank.com 기록. 주간 상위 3에 오른 이름 {{ sway.distinct_total }}개 중 9주 내내 1위를 지킨 이름은 {{ sway.stable_total|length }}개({{ sway.stable_total|join('·') }})뿐이고, 지난주와 이번주 1위가 같은 질문은 {{ sway.n_questions }}개 중 {{ sway.same_last_n }}개입니다. 질문을 고르면 9주 흔들림 지도가 바로 나오고, 내가 AI에게 들은 이름을 넣으면 9주 성적표(몇 주 1위였는지)를 보여 줍니다. 2027 공식 공고 23건(18종목)의 실격 예방 접수 진단서 8칸·수험표 PNG·달력(.ics)도 함께. 측정 {{ gr.week_code }} ({{ gr.week_start }}), 매주 월요일 08:00 KST 자동 갱신. 출처: GenRank.com{% endblock %}
 
 {% block main %}
+<!-- 화면 설계: 종이 #f4efe2 바탕 · 먹 #15161a · 잉크 네이비 #1d3a5f · 도장 빨강 #c8322b · 형광펜 #f4d35e. 제목 Noto Serif KR(JS Serif), 본문 Noto Sans KR(JS Sans), 숫자 Noto Sans Mono KR(JS Mono). 390px: 좌우 여백 18px·본문 12.5~17px·터치 44px·최대폭 880px·@media 640px·780px·1024px. 첫 화면 꾸밈 규칙은 이 HTML의 <style id="first-screen-css">에 그대로 들어 있습니다(원본 static/css/critical.css). -->
 <section class="hero hero--first" aria-labelledby="hero-title">
-  <p class="kicker">GenRank.com API v2 6모델 36답변 × 2027 공식 공고 23건 대조 · 실격 예방 접수 진단 · 측정 {{ gr.week_code }} ({{ gr.week_start }})</p>
-  <h1 class="hero__h1" id="hero-title">접수 전에,<br>실격되는 이유부터 봅니다<span class="nb">.</span></h1>
-  <p class="hero__h1b">2027 자격증 실격 예방 접수 진단서 — 응시자격·제출 서류·응시료·접수처 <b>8칸 준비도</b>와 AI 6곳 36답변의 누락을 한 화면에.</p>
-  <p class="hero__sub"><b class="hero__when">여는 순간</b> 퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일이 안 나와 학원에 등록하기 전에 엽니다.</p>
+  <p class="kicker">GenRank.com API v2 · 9주({{ sway.first_week }}~{{ sway.last_week }}) × 질문 {{ sway.n_questions }}개 · {{ sway.measurements }}회 주간 측정 · 출처: GenRank.com</p>
+  <h1 class="hero__h1" id="hero-title">지난주 1위와 이번주 1위가<br>같은 질문은 {{ sway.n_questions }}개 중 {{ sway.same_last_n }}개<span class="nb">.</span></h1>
+  <p class="hero__h1b">AI 6곳에 같은 질문을 9주 동안 {{ sway.measurements }}번 물었습니다 — 주간 상위 3에 오른 이름 <b>{{ sway.distinct_total }}개</b> 중 9주 내내 1위를 지킨 이름은 <b>{{ sway.stable_total|length }}개</b>({{ sway.stable_total|join('·') }})뿐. 이번 주 추천 한 줄만 보고 자격증을 정하기 전에, 그 이름의 9주 성적표를 보세요.</p>
+  <p class="hero__sub"><b class="hero__when">여는 순간</b> 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어 1위 하나를 들고 학원 등록 버튼 앞에서 멈춘 40~50대가, “그거 몇 주나 1위였어?”를 확인하러 엽니다.</p>
+</section>
+
+<section class="sway" id="sway" aria-labelledby="sway-title">
+  <div class="sway__head">
+    <h2 class="sway__title" id="sway-title">9주 흔들림 지도 <span class="sway__k">질문 고르기</span></h2>
+    <label class="sway__pick" for="sway-q"><span class="visually-hidden">질문 고르기</span>
+      <select id="sway-q" aria-label="질문 고르기">
+        {% for q in sway.questions %}<option value="{{ q.slug }}"{% if q.slug == sway.default_slug %} selected{% endif %}>{{ q.short }}</option>{% endfor %}
+      </select>
+    </label>
+    <span class="stamp sway__stamp" id="sway-stamp">1위 교체 {{ sway.default.changes }}/{{ sway.default.transitions }}</span>
+  </div>
+  <p class="sway__qtext" id="sway-qtext">“{{ sway.default.text }}”</p>
+  <p class="sway__verdict" id="sway-verdict" aria-live="polite"><b>{{ sway.default.changes }}번</b> / {{ sway.default.transitions }}번의 주간 전환에서 1위가 바뀜 · 9주 내내 1위 <b>{{ sway.default.stable|length }}개</b> · 1위에 오른 이름 <b>{{ sway.default.r1_names|length }}개</b>{% if sway.default.same_last %} · 지난주와 이번주 1위 같음{% else %} · 지난주와 이번주 1위 다름{% endif %}</p>
+  <table class="sway__grid" id="sway-grid">
+    <caption class="visually-hidden">주별 1·2·3위 기록. 1은 그 주 1위, ·는 상위 3 밖.</caption>
+    <thead><tr><th scope="col" class="sway__namecol">이름</th>{% for w in sway.default.weeks %}<th scope="col" title="{{ w.md }}"><span class="sway__wk">{{ w.mm }}<br>{{ w.dd }}</span></th>{% endfor %}<th scope="col">1위</th></tr></thead>
+    <tbody id="sway-rows">
+      {% for n in sway.default.names %}
+      <tr{% if n.r1 == 0 %} class="sway__row--none"{% endif %}><th scope="row">{{ n.name }}</th>{% for c in n.cells %}<td data-r="{{ c }}">{% if c == 1 %}<span class="sway__c sway__c--1">1</span>{% elif c %}<span class="sway__c sway__c--s">{{ c }}</span>{% else %}<span class="sway__c sway__c--0">·</span>{% endif %}</td>{% endfor %}<td class="sway__r1">{{ n.r1 }}/{{ sway.default.n_weeks }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="sway__legend" id="sway-legend">열 = 주({{ sway.default.weeks[0].short }} → {{ sway.default.weeks[-1].short }}), 칸 숫자 = 그 주 순위(1·2·3), · = 상위 3 밖. <b>행의 마지막 = 9주 중 1위였던 주 수.</b> 주간 상위 3개 이름은 GenRank.com <code>/questions/{slug}/history</code> 응답 {{ sway.default.n_weeks }}주에서 서버가 계산. <a href="{{ sway.default.gr_url }}" target="_blank" rel="noopener">GenRank.com 질문 원문 ↗</a></p>
+  <div class="sway__me">
+    <label class="sway__melabel" for="sway-name">내가 AI에게 들은 이름</label>
+    <div class="sway__merow">
+      <input id="sway-name" type="text" list="sway-names" placeholder="예: 전기기능사" autocomplete="off" spellcheck="false">
+      <button class="btn btn--solid" type="button" id="sway-check">9주 성적표 보기</button>
+    </div>
+    <datalist id="sway-names">{% for n in sway.all_names %}<option value="{{ n }}"></option>{% endfor %}</datalist>
+    <div class="sway__chips" id="sway-chips" role="group" aria-label="이 질문의 1위 이름으로 성적표 보기">
+      {% for n in sway.default.names[:6] %}<button type="button" class="schip" data-sway-name="{{ n.name }}">{{ n.name }}</button>{% endfor %}
+    </div>
+    <p class="sway__meout" id="sway-me-out" aria-live="polite">이름을 넣거나 위 칩을 누르면 6개 질문 9주 기록에서 몇 주 1위였는지 알려 줍니다. 기록에 없으면 “1위 없음”입니다.</p>
+  </div>
+  <p class="sway__next">이번 주 1위로 정했다면 → <a href="#diag">접수 전에 실격되는 이유부터 — 18종목 8칸 준비도 진단서</a> · <a href="#maker">3번 누르면 2027 수험표 PNG·달력(.ics)</a></p>
 </section>
 
 <section class="diag" id="diag" aria-labelledby="diag-title">

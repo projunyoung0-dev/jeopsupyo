@@ -207,14 +207,19 @@ def check_static(report: dict) -> list[str]:
 
     # 3) 홈 페이지 핵심 요소 (v8: 접수 역산 헤드라인 → 뒤집어 세는 접수표 → 팩트체크 영수증 → 3단 행동 흐름 → 반전 팩트 → 아래쪽 상세 접수표)
     home = (DIST / "index.html").read_text(encoding="utf-8")
-    for needle in ["AI가 놓친", "2027 자격증 실격 예방 접수 진단서", "AI 6곳 36답변의 누락을", "3번 누르면, 내 2027 수험표 PNG·달력(.ics)", "D-day", "출처: GenRank.com", "2026-W52",
+    for needle in ["AI가 놓친", "3번 누르면, 내 2027 수험표 PNG·달력(.ics)", "D-day", "출처: GenRank.com", "2026-W52",
                    "0/36", "(0%)", "1/36", "(2.8%)", "/46", "(8.7%)", "재취업 3/25", "직장인 1/30", "3/25", "1/30",
                    "4.7배", "106,200", "22,600", "5.1배", "11종목", "6종목", "90건", "43일", "17종목", "(37%)",
                    "240→320시간", "2024년 시행 개정", "정정 기록",
                    'data-chip="midlife"', 'data-chip="worker"', 'id="jeopsu-table"', "?state=empty", "?state=error",
                    "팩트체크 영수증", 'id="suheom"', 'id="b-noprereq"', 'id="suheom-png"', 'id="suheom-ics"',
                    'id="return-reason"', "다시 찾아올 이유", "매주 월요일 08:00 KST", "VALARM",
-                   "여는 순간", "퇴직·전직을 앞둔 40~50대가 밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어봤다가 접수일이 안 나와 학원에 등록하기 전에 엽니다.",
+                   "여는 순간", "밤에 AI에게 “내년에 딸 자격증 뭐가 좋아?” 물어 1위 하나를 들고 학원 등록 버튼 앞에서 멈춘 40~50대가",
+                   # v10: 9주 흔들림 지도 — 질문 선택·주간 표·이름 성적표·첫 화면 인라인 꾸밈 규칙
+                   'id="sway"', 'id="sway-q"', 'id="sway-grid"', 'id="sway-rows"', 'id="sway-verdict"', 'id="sway-stamp"',
+                   'id="sway-name"', 'id="sway-check"', 'id="sway-me-out"', 'id="sway-chips"', 'id="sway-legend"',
+                   "9주 흔들림 지도", "지난주 1위와 이번주 1위가", "9주 내내 1위를 지킨 이름은", "1위 교체 ", 'class="sway__r1"',
+                   'class="sway__c sway__c--1"', 'id="first-screen-css"', "--paper: #f4efe2", "first-screen-css",
                    "새 측정 주 자동 갱신", "2027-01-05(", "회차별 원서접수 개시일마다 내 접수 진단서·수험표·달력(.ics)을 다시 받으러 돌아옵니다",
                    "AI 6곳 모두 접수일 미표기", "2024 개정 320시간 정정", "공식 원문 대조 · 국시원 제2026-127호",
                    "공식 원문 대조 · 큐넷 제2026-195호", "공식 원문 대조 · 큐넷 제2026-229호",
@@ -256,6 +261,17 @@ def check_static(report: dict) -> list[str]:
         err(f"index.html: diag AI model rows < 6 ({diag_html.count('class=\\"diag-ai__m\\"')})")
     if 'id="gr-raw"' not in home or '"responses"' not in home:
         err("index.html: missing embedded GenRank raw responses (#gr-raw)")
+    # v10: 9주 흔들림 지도(#sway)가 실격 예방 접수 진단서(#diag)보다 먼저 — 서버 렌더 기본 질문(재취업) 9주 표 + 질문 선택 6개 + 이름 검색
+    pos_sway = home.find('id="sway"')
+    if not (0 <= pos_sway < pos_diag):
+        err(f"index.html: section order sway({pos_sway}) < diag({pos_diag})")
+    sway_html = home[pos_sway:pos_diag] if 0 <= pos_sway < pos_diag else ""
+    if sway_html.count("<option value=") < 6:
+        err(f"index.html: sway question options < 6 ({sway_html.count('<option value=')})")
+    if sway_html.count('class="sway__r1"') < 5:
+        err(f"index.html: sway server-rendered name rows < 5 ({sway_html.count('class=\\"sway__r1\\"')})")
+    if sway_html.count('class="sway__c sway__c--1"') < 8:
+        err(f"index.html: sway 1위 cells < 8 ({sway_html.count('class=\\"sway__c sway__c--1\\"')})")
     if home.count('type="application/ld+json"') < 1:
         err("index.html: JSON-LD structured data missing")
     # v4: 첫 HTML(자바스크립트 실행 전)에 기본 조건 수험표 결과가 이미 3종목 렌더되어 있어야 한다
@@ -315,7 +331,9 @@ def check_static(report: dict) -> list[str]:
                    "docs/shots/m390-state-empty.png", "docs/shots/m390-state-slow.png", "docs/shots/m390-state-error.png",
                    "github.com/projunyoung0-dev/jeopsupyo/blob/main/docs/shots/m390-home.png",
                    "github.com/projunyoung0-dev/jeopsupyo/blob/main/.github/workflows/sync-genrank.yml", "2026-12-20",
-                   "뒤집어 세는 접수표", "놓침 경보", "AI 답변 누락 진단기", "/lab/", "+66일", "접수 창이 단 **2일**"]:
+                   "뒤집어 세는 접수표", "놓침 경보", "AI 답변 누락 진단기", "/lab/", "+66일", "접수 창이 단 **2일**",
+                   "9주 흔들림 지도", "지난주 1위와 이번주 1위가 같은 질문은 6개 중 1개", "44개 중 1개(공단기)",
+                   "41번(85%)", "70개(56%)", "first-screen-css", "initSway()", "sway__melist"]:
         if needle not in top40:
             readme_missing.append(needle)
             err(f"README.md top40: missing '{needle}'")
@@ -715,6 +733,12 @@ def check_browser(report: dict) -> list[str]:
           return {
             vh,
             h1: rect('.hero__h1'),
+            sway: rect('#sway'),
+            swaySel: rect('#sway-q'),
+            swayVerdict: rect('#sway-verdict'),
+            swayHead: rect('#sway-grid thead'),
+            swayRow1: rect('#sway-rows tr'),
+            swayCheck: rect('#sway-check'),
             diag: rect('#diag'),
             diagSel: rect('#diag-cert'),
             diagVerdict: rect('#diag-verdict'),
@@ -731,11 +755,11 @@ def check_browser(report: dict) -> list[str]:
             when: document.querySelector('.hero__when') ? document.querySelector('.hero__when').textContent : null
           };
         }""")
-        for key in ("diag", "diagSel", "diagVerdict", "diagFirst"):
+        for key in ("sway", "swaySel", "swayVerdict", "swayHead", "swayRow1"):
             box = fold.get(key)
-            if not box or box["top"] < 0 or (box["top"] > fold["vh"] if key == "diag" else box["bottom"] > fold["vh"]):
+            if not box or box["top"] < 0 or (box["top"] > fold["vh"] if key == "sway" else box["bottom"] > fold["vh"]):
                 errors.append(f"fold: {key} not visible in first 390x844 screen ({box})")
-        print("[browser] 390x844 fold:", {k: fold[k] for k in ("h1", "diag", "diagSel", "diagVerdict", "diagFirst", "diagAi", "receipt", "ret", "retNow")})
+        print("[browser] 390x844 fold:", {k: fold[k] for k in ("h1", "sway", "swaySel", "swayVerdict", "swayHead", "swayRow1", "swayCheck", "diag", "receipt", "ret", "retNow")})
         if fold.get("when") != "여는 순간":
             errors.append(f"hero: missing '여는 순간' label under h1 ({fold.get('when')})")
         rt, rc = fold.get("ret"), fold.get("receipt")
@@ -806,6 +830,48 @@ def check_browser(report: dict) -> list[str]:
             errors.append(f"factcheck: Naver AI Tab filter shows {vis2} claims (expect 3)")
         if errs:
             errors.append(f"factcheck: console errors {errs[:2]}")
+        ctx.close()
+
+        # 7-1b) v10 9주 흔들림 지도: 질문 변경 → 표·판정 갱신, 이름 입력·칩 → 9주 성적표, 기록 밖 이름 → 1위 없음
+        ctx, page, errs, resp = open_page("/")
+        s0 = page.inner_text("#sway")
+        if "9주 흔들림 지도" not in s0 or "전기기능사" not in s0:
+            errors.append("sway: default card missing title / 전기기능사")
+        if page.evaluate("() => document.querySelectorAll('#sway-q option').length") != 6:
+            errors.append("sway: question options != 6")
+        if page.evaluate("() => document.querySelectorAll('#sway-rows tr').length") < 6:
+            errors.append("sway: default table rows < 6")
+        if "8/8" not in page.inner_text("#sway-stamp"):
+            errors.append(f"sway: default stamp not 8/8 ({page.inner_text('#sway-stamp')!r})")
+        page.select_option("#sway-q", "education-certification-best-general")
+        page.wait_for_timeout(200)
+        if "공단기" not in page.inner_text("#sway-rows") or "9/9" not in page.inner_text("#sway-rows"):
+            errors.append("sway: select 9급 question did not render 공단기 9/9")
+        if "9주 내내 1위 <b>1개</b>" not in page.inner_html("#sway-verdict"):
+            errors.append(f"sway: 9급 verdict missing stable 1 ({page.inner_text('#sway-verdict')!r})")
+        page.select_option("#sway-q", "learning-best-general-2")
+        page.wait_for_timeout(200)
+        page.fill("#sway-name", "전기기능사")
+        page.click("#sway-check")
+        page.wait_for_timeout(150)
+        o1 = page.inner_text("#sway-me-out")
+        if "7주 1위" not in o1 or "단골 1위" not in o1:
+            errors.append(f"sway: lookup 전기기능사 unexpected: {o1[:90]!r}")
+        if "2027 접수표" not in o1:
+            errors.append("sway: lookup 전기기능사 missing cert link")
+        page.fill("#sway-name", "한식조리기능사")
+        page.click("#sway-check")
+        page.wait_for_timeout(150)
+        o2 = page.inner_text("#sway-me-out")
+        if "1위 없음" not in o2:
+            errors.append(f"sway: unknown name not reported as 1위 없음: {o2[:90]!r}")
+        page.click("#sway-chips .schip")
+        page.wait_for_timeout(120)
+        o3 = page.inner_text("#sway-me-out")
+        if "주 1위" not in o3:
+            errors.append(f"sway: chip click did not run lookup: {o3[:90]!r}")
+        if errs:
+            errors.append(f"sway: console errors {errs[:2]}")
         ctx.close()
 
         # 7-2) v9 실격 예방 접수 진단서: 시험 변경 → 판정·체크리스트 8칸·AI 6곳 갱신, 36답변 재계산 일치, 체크 저장, .ics 다운로드

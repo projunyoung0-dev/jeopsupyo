@@ -769,6 +769,96 @@ def build(site_url: str, today: date | None = None):
     for q in questions:
         q["gr_cats"] = [dict(key=k, name=cat_name_by_key.get(k, k), url=gr_c_url(k)) for k in q.get("categoryKeys", [])]
 
+    # --- v10: 9주 흔들림 지도 — GenRank.com /questions/{slug}/history 9주 × 질문 6개(주간 상위 3 기록)
+    SWAY_SHORT = {
+        "study:academy": "자격증 학원·인강",
+        "study:app": "자격증 기출문제 앱",
+        "study:public-academy": "9급 공무원 학원",
+        "study:public-safety": "경찰·소방 공무원 학원",
+    }
+
+    def sway_grade(r1: int, nw: int) -> str:
+        if nw and r1 == nw:
+            return "9주 내내 1위"
+        if r1 >= 7:
+            return "단골 1위"
+        if r1 >= 4:
+            return "번갈아 1위"
+        if r1 >= 2:
+            return "가끔 1위"
+        if r1 == 1:
+            return "한 주 반짝"
+        return "1위 없음"
+
+    sway_qs = []
+    _sw_names_all, _sw_stable = set(), []
+    _sw_trans = _sw_changed = _sw_keep = _sw_keep_total = 0
+    for q in questions_sorted:
+        hist = (q.get("history") or [])[-9:]
+        nw = len(hist)
+        weeks = [dict(ws=h["week_start"], short=f"{int(h['week_start'][5:7])}.{h['week_start'][8:10]}", mm=f"{int(h['week_start'][5:7]):02d}", dd=f"{int(h['week_start'][8:10]):02d}", md=md(h["week_start"])) for h in hist]
+        info, r1_sets = {}, []
+        for wi, h in enumerate(hist):
+            r1s = set()
+            for t in (h.get("top") or []):
+                nm = t["name"]
+                rk = t.get("rank") if t.get("rank") in (1, 2, 3) else 3
+                if nm not in info:
+                    info[nm] = dict(name=nm, cells=[0] * nw, r1=0, top3=0)
+                info[nm]["cells"][wi] = rk
+                info[nm]["top3"] += 1
+                if rk == 1:
+                    info[nm]["r1"] += 1
+                    r1s.add(nm)
+            r1_sets.append(r1s)
+        names = sorted(info.values(), key=lambda x: (-x["r1"], -x["top3"], x["name"]))
+        for n in names:
+            n["grade"] = sway_grade(n["r1"], nw)
+            n["pct"] = round(n["r1"] * 100 / nw) if nw else 0
+        changes = sum(1 for i in range(1, nw) if r1_sets[i] != r1_sets[i - 1])
+        keep = sum(len(r1_sets[i - 1] & r1_sets[i]) for i in range(1, nw))
+        keep_total = sum(len(r1_sets[i - 1]) for i in range(1, nw))
+        stable = [n["name"] for n in names if nw and n["r1"] == nw]
+        r1names = [n["name"] for n in names if n["r1"] > 0]
+        _sw_names_all |= set(info)
+        _sw_stable += stable
+        _sw_trans += max(0, nw - 1)
+        _sw_changed += changes
+        _sw_keep += keep
+        _sw_keep_total += keep_total
+        short = (next((a.get("short") for a in audiences if a.get("resolved_slug") == q["slug"]), None)
+                 or SWAY_SHORT.get(q.get("role", ""), None) or q.get("role_label") or q["text"][:14])
+        sway_qs.append(dict(
+            slug=q["slug"], text=q["text"], short=short, role_label=q.get("role_label", ""),
+            gr_url=q.get("genrank_url") or gr_q_url(q["slug"]),
+            weeks=weeks, names=names, n_weeks=nw, transitions=max(0, nw - 1), changes=changes,
+            same_last=bool(nw >= 2 and r1_sets[-1] == r1_sets[-2]),
+            this_w=(sorted(r1_sets[-1]) if r1_sets else []),
+            prev_w=(sorted(r1_sets[-2]) if len(r1_sets) > 1 else []),
+            stable=stable, r1_names=r1names,
+            top_name=(names[0]["name"] if names else ""), top_r1=(names[0]["r1"] if names else 0),
+            distinct=len(names), keep=keep, keep_total=keep_total,
+            keep_pct=(round(keep * 100 / keep_total) if keep_total else 0),
+            first_week=(weeks[0]["ws"] if weeks else ""), last_week=(weeks[-1]["ws"] if weeks else ""),
+        ))
+    sway_same_last = [s for s in sway_qs if s["same_last"]]
+    sway_default = next((s for s in sway_qs if audiences and s["slug"] == audiences[0].get("resolved_slug")),
+                        sway_qs[0] if sway_qs else None)
+    sway = dict(
+        questions=sway_qs, default_slug=(sway_default["slug"] if sway_default else ""), default=sway_default,
+        n_questions=len(sway_qs), n_weeks=(sway_qs[0]["n_weeks"] if sway_qs else 0),
+        measurements=sum(s["n_weeks"] for s in sway_qs),
+        distinct_total=len(_sw_names_all), stable_total=sorted(set(_sw_stable)),
+        all_names=sorted(_sw_names_all),
+        transitions=_sw_trans, changed=_sw_changed, same=_sw_trans - _sw_changed,
+        changed_pct=(round(_sw_changed * 100 / _sw_trans) if _sw_trans else 0),
+        keep=_sw_keep, keep_total=_sw_keep_total,
+        keep_pct=(round(_sw_keep * 100 / _sw_keep_total) if _sw_keep_total else 0),
+        same_last_n=len(sway_same_last), same_last_names=[s["short"] for s in sway_same_last],
+        first_week=(sway_qs[0]["first_week"] if sway_qs else ""), last_week=(sway_qs[0]["last_week"] if sway_qs else ""),
+        week_labels=[w["ws"] for w in (sway_qs[0]["weeks"] if sway_qs else [])],
+    )
+
     # --- fact-check claims (사람이 짝지은 주장 + 응답 원문 포함 검사)
     match_cert = make_cert_matcher(certs)
     resp_by_qm = {(q["slug"], (r.get("model_name") or r.get("model_id"))): r for q in questions for r in q.get("responses", [])}
@@ -1394,6 +1484,7 @@ def build(site_url: str, today: date | None = None):
         "site": {"name": SITE_NAME, "url": site_url, "base": base_path},
         "week": {"code": wcode, "start": gr["week_start"], "mode": gr["mode"]},
         "today": today.isoformat(),
+        "sway": sway,
         "certs": {
             c["slug"]: {
                 "name": c["name"], "kind": c["kind"], "grade": c.get("grade", ""),
@@ -1491,14 +1582,19 @@ def build(site_url: str, today: date | None = None):
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
     shutil.copytree(STATIC, DIST / "static", dirs_exist_ok=True)
+    # critical.css는 index.html의 <style id="first-screen-css">에 인라인되므로 dist에 따로 복사하지 않는다
+    (DIST / "static" / "css" / "critical.css").unlink(missing_ok=True)
     (DIST / "og").mkdir(exist_ok=True)
     (DIST / "ics").mkdir(exist_ok=True)
 
+    crit_path = STATIC / "css" / "critical.css"
+    critical_css = crit_path.read_text(encoding="utf-8") if crit_path.is_file() else ""
     base_ctx = dict(
         site={"name": SITE_NAME, "tagline": TAGLINE, "url": site_url}, bp=base_path,
         gr=gr, sample=sample, today=today, today_long=f"{today.year}. {today.month}. {today.day}.({WEEKDAYS[today.weekday()]})",
         client_json=client_json, sources_count=len(SRC), fc=fc, headline=headline,
         rev_default=rev_default, h1_gap=h1_gap, miss=miss, gr_raw_meta=gr_raw_meta,
+        sway=sway, critical_css=critical_css,
     )
 
     # --- v9: 페이지별 구조화 데이터(JSON-LD) — 홈 WebApplication·ItemList, 그 밖 페이지 BreadcrumbList·WebPage

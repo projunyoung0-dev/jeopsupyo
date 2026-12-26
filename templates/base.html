@@ -24,6 +24,7 @@
 <link rel="icon" href="{{ bp }}/static/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="{{ bp }}/static/fonts/NotoSansKR-Regular.subset.woff2" crossorigin>
 <link rel="stylesheet" href="{{ bp }}/static/css/main.css">
+{% if canonical == site.url ~ '/' %}<style id="first-screen-css">{{ critical_css | safe }}</style>{% endif %}
 <script defer src="{{ bp }}/static/js/app.js"></script>
 {% if jsonld %}<script type="application/ld+json">{{ jsonld | safe }}</script>{% endif %}
 {% block head_extra %}{% endblock %}
@@ -48,7 +49,7 @@
     </div>
   </div>
   <nav class="nav" aria-label="주요 메뉴">
-    <a href="{{ bp }}/"{% if page_key == 'home' %} aria-current="page"{% endif %}>접수 진단</a>
+    <a href="{{ bp }}/"{% if page_key == 'home' %} aria-current="page"{% endif %}>흔들림 지도</a>
     <a href="{{ bp }}/factcheck/"{% if page_key == 'factcheck' %} aria-current="page"{% endif %}>팩트체크</a>
     <a href="{{ bp }}/findings/"{% if page_key == 'findings' %} aria-current="page"{% endif %}>발견</a>
     <a href="{{ bp }}/schedule/"{% if page_key == 'schedule' %} aria-current="page"{% endif %}>일정표</a>
